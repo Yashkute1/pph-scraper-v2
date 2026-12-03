@@ -2,7 +2,9 @@ name: Scrape
 
 on:
   schedule:
-    - cron: '17 */6 * * *'          # every 6 hours (00:17, 06:17, 12:17, 18:17 UTC)
+    # GitHub delays or drops many scheduled runs (in Nov 2026 only one or two a day started), so it is asked every hour
+    # and the gate job below lets a run through only when the last published scrape is 5 hours old or more.
+    - cron: '17 * * * *'
   workflow_dispatch:
     inputs:
       dry_run:
@@ -25,7 +27,31 @@ env:
   QUICK: ${{ startsWith(github.ref, 'refs/heads/dryrun/') && '--max-pages 2' || '' }}   # branch tests only sample two pages per category
 
 jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      go: ${{ steps.g.outputs.go }}
+    steps:
+      - id: g
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          # Runs started by hand or by a branch push always go. A scheduled one goes when the newest scrape on the
+          # `scrapes` branch was published 5 hours ago or more (or there is none, or it cannot be read).
+          if [ "$EVENT" != schedule ]; then echo go=true >> "$GITHUB_OUTPUT"; exit 0; fi
+          created=$(gh api "repos/$REPO/contents/run.json?ref=scrapes" --jq .content 2>/dev/null | base64 -d 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin)["created"])' 2>/dev/null || true)
+          age=$(python3 -c 'import sys,datetime as d; c=sys.argv[1]; print(int((d.datetime.now(d.timezone.utc)-d.datetime.fromisoformat(c.replace("Z","+00:00"))).total_seconds()//60) if c else 99999)' "$created")
+          echo "last published scrape: ${created:-none}, ${age} minutes ago"
+          if [ "$age" -ge 300 ]; then echo go=true >> "$GITHUB_OUTPUT"; else echo go=false >> "$GITHUB_OUTPUT"; fi
+
   scrape:
+    needs: gate
+    if: ${{ needs.gate.outputs.go == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: ${{ matrix.store == 'amazon' && 200 || 60 }}
     strategy:
@@ -81,7 +107,8 @@ jobs:
   health:
     # With DB_WRITER=hostinger the roll-up runs on the server, so the 26-hour check reads the site instead of MySQL.
     # It runs as each scrape starts, so it sees what the server wrote for the runs before this one.
-    if: ${{ vars.DB_WRITER == 'hostinger' && !startsWith(github.ref, 'refs/heads/dryrun/') && inputs.dry_run != true }}
+    needs: gate
+    if: ${{ needs.gate.outputs.go == 'true' && vars.DB_WRITER == 'hostinger' && !startsWith(github.ref, 'refs/heads/dryrun/') && inputs.dry_run != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -104,7 +131,7 @@ jobs:
   write-saved:
     # Scrapes whose machine could not reach the database are written from a new machine, with a new address.
     needs: scrape
-    if: ${{ always() && vars.DB_WRITER != 'hostinger' && !startsWith(github.ref, 'refs/heads/dryrun/') && inputs.dry_run != true }}
+    if: ${{ always() && needs.scrape.result != 'skipped' && vars.DB_WRITER != 'hostinger' && !startsWith(github.ref, 'refs/heads/dryrun/') && inputs.dry_run != true }}
     runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
@@ -172,7 +199,7 @@ jobs:
 
   blocked:
     needs: scrape
-    if: ${{ always() && !startsWith(github.ref, 'refs/heads/dryrun/') && inputs.dry_run != true }}
+    if: ${{ always() && needs.scrape.result != 'skipped' && !startsWith(github.ref, 'refs/heads/dryrun/') && inputs.dry_run != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -246,7 +273,7 @@ jobs:
 
   rollup:
     needs: [scrape, retry, write-saved, write-saved-again]
-    if: ${{ always() && vars.DB_WRITER != 'hostinger' && !startsWith(github.ref, 'refs/heads/dryrun/') && inputs.dry_run != true }}
+    if: ${{ always() && needs.scrape.result != 'skipped' && vars.DB_WRITER != 'hostinger' && !startsWith(github.ref, 'refs/heads/dryrun/') && inputs.dry_run != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -303,7 +330,7 @@ jobs:
     # up and writes them to MySQL from the server itself (tools/hostinger_sync.py). The branch holds one commit,
     # replaced each run, so the repository does not grow. A store's second try, when it has one, replaces its first.
     needs: [scrape, retry]
-    if: ${{ always() && vars.DB_WRITER == 'hostinger' && !startsWith(github.ref, 'refs/heads/dryrun/') && inputs.dry_run != true }}
+    if: ${{ always() && needs.scrape.result != 'skipped' && vars.DB_WRITER == 'hostinger' && !startsWith(github.ref, 'refs/heads/dryrun/') && inputs.dry_run != true }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -336,7 +363,7 @@ jobs:
 
   report:
     needs: [scrape, retry, write-saved, write-saved-again, rollup, rollup-again, publish]
-    if: always()
+    if: ${{ always() && needs.scrape.result != 'skipped' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
