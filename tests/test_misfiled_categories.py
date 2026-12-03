@@ -6,6 +6,31 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
+    # --- 4 December 2026 audit of the live site ---
+    ('Genipap TwinBreeze X2 AA-1075 USB Dual Head Fan: 360° Rotatable 5V Cooler for Dash, Desk & Laptop AA1075 USB Fan', 'other'),
+    ('AR Tapes & Plastics Thermal Pad 12W/mK (Size-100x100x1mm) Insulated Heat Resistant 1 Fan Ergonomic Cooling Pad', 'thermal-paste'),
+    ('CORSAIR 12VHPWR 12+4pin 600W PCIe 5.0 PSU Power Cable ( Black )', 'accessories'),
+    ('ANT ESPORTS NEON GLOW 8PIN X 2 ARGB PSU 18AWG CABLE EXTENSIONS, WHITE', 'accessories'),
+    ('NZXT 12VHPWR PSU Adapter Cable', 'accessories'),
+    ('SILVERSTONE PP14-EPS 8 pin (PSU) to 12+4 Pin 12VHPWR PCIe Gen5 cable', 'accessories'),
+    ('BALRAMA Power Supply 8Ch Steel S-10B 120 Watts Computer PSU with 7 SATA Cables', 'other'),
+    ("Etzin NA 0 GB All in One PC's Blue M.2 Internal Solid State Drive (SSD) (PCI-E 1 to 4 PCI Express slots 16 x PCI-E riser card 1 X to 4 PCI-E adapter external PCIe slot multiplier card for Bitcoin Miner)", 'accessories'),
+    ('ELEPHANTBOAT N/A 0 GB Desktop Grey M.2 Internal Solid State Drive (SSD) (M2 SSD Heatsink Aluminum Cooler)', 'accessories'),
+    ("Etzin USB 3.0 0 GB All in One PC's Blue M.2 Internal Solid State Drive (SSD) (4 Port USB3.0 Hub USB 3.0 PCI-E Expansion Card Adapter Internal Header USB 3 to PCIE PCI Express Adapter Card)", 'accessories'),
+    ('Zomei Mac Pro 2009, 2010 and 2012 1 GB Desktop Black PCIe NVMe Internal Solid State Drive (SSD) (Universal M.2 NVMe to PCI-E X4 Adapter Compatible M.2 NVme 2230/2242/2260/2280)', 'accessories'),
+    ('ANJO Combo Wired LED Mouse (Black), Mouse Pad & Cleaning Gel Spray 100ml Wired Ambidextrous Optical Gaming Mouse', 'mouse'),
+    ('Koaty Combo of Mousepad & 2.4GHz Wireless Mouse WM115 with 30 lakhs click life, Ambidextrous Optical Gaming Mouse With Bluetooth', 'mouse'),
+    ('GAMDIAS ZEUS M4 RGB Wired Mouse And NYX E1 Mousepad Combo', 'mouse'),
+    ('DELL 24 ALL-IN-ONE DESKTOP EC24250-23.8-INCH FHD TOUCH DISPLAY, INTEL CORE 5 PROCESSOR 120U, INTEL GRAPHICS, 16GB DDR5 RAM, 512GB SSD, WINDOWS 11 HOME WHITE', 'desktop-pc'),
+    ('Helios - Intel i7 14700K/32GB DDR5/5060TI 16GB/1TB SSD M.2 NVME/2TB HDD Pre Built PC', 'desktop-pc'),
+    ('Anweshas Full Body Laptop Skin Sticker - Grey Bars on Multicolor Motherboard Self Adhesive Stretched Vinyl Laptop Skin Compatible for 15.6 inch', 'accessories'),
+    ('Saco Keyboard Cover Skin for 2024 New Magic Keyboard with Touch ID Numeric Keypad Model A3119 Ultra Thin Keyboard Protector Keyboard Skin', 'accessories'),
+    ('Aykait Smart CCTV WiFi Camera - 2MP Dual Light Camera 360 Degree Full HD Webcam 1080p, with Microphone, Night vision, USB Connectivity', 'other'),
+    ('ELEPHANTBOAT Webcam Cover Two Pack Privacy Shutter for Desktop and Laptop Cameras Full HD Webcam 1080p, with Microphone, Night vision, Ethernet Connectivity', 'accessories'),
+    ('ELGATO XLR SHIELDED MICROPHONE MALE TO FEMALE CABLE 10CAL9901', 'accessories'),
+    # console accessories (written for this test: the live ones are Amazon listings, which stay out of this public repo)
+    ('PS5 Slim Cooling Station with Controller Charging Station and 3 USB Hubs', 'gaming-accessories'),
+    ('PS5 Slim USB Hub, 6-in-1 Expansion Adapter with 4 USB Ports, Black', 'gaming-accessories'),
     ('Lapcare Cube IX CCTV UPS with Lithium-ion Battery | 5.2Ah Backup | Auto Switch Over | DC12V Output | Deep Discharge | Supports 6 CCTV Cameras | Compact and Portable | Made in India', 'ups'),
     ('EF ECOFLOW DELTA 2 Portable Power Station | 1-3kWh Expandable | LiFePO4 Battery, 80Min Charge | 230V/50Hz India Use | Solar Generator for Home Backup, Camping, RV', 'other'),
     # --- loose UPS batteries are accessories; UPSes that mention a battery stay UPS (Chrome deep-page pass) ---
@@ -738,6 +763,28 @@ MISFILED = [
 ]
 
 STAYS = [
+    ('Tobo Mechanical PBT Keycaps Double-Shot PBT Keycap Set, for Mechanical TD-609KM Laptop Keyboard Skin', 'keyboard'),
+    ('Zebronics Premium Power Supply, Long Flat Cables, Silent 120mm Fan, 12V 32A, 6+2 PCIe, 4+4 CPU, 4 x SATA, 2 x MOLEX, RGB', 'power-supply'),
+    ('Galaxy Lighting 300WPS 300 Watts Gaming PSU with 7 SATA Cables', 'power-supply'),
+    ('H-Hemes Mousepad for Gaming, Office & Home | Precise Mouse Control Non Slip Base Mousepad', 'mousepad'),
+    ('RSRCreations Mechanical Keyboard Keycaps Scatter / Programmer Desk Aesthetic Non Slip Base Mousepad', 'mousepad'),
+    # --- 4 December 2026 audit: these were right and must not move ---
+    ('Sabrent 1TB ROCKET NVMe PCIe Gen3 x 4 M.2 2280 Internal SSD Solid State Drive SB-ROCKET-1TB', 'ssd'),
+    ('SANDISK 1TB Optimus GX PRO 8100 Gen5 NVMe SSD (Without Heatsink) SDSP82100TAN-000E0', 'ssd'),
+    ('WD Blue SN5100 1TB NVMe Gen4 SSD (WDS100T5B0E)', 'ssd'),
+    ('Super Flower Leadex VII XP PRO 850W 80+ Platinum, Cybenetics Platinum, Full Modular, ATX 3.1 & PCIe 5.0, W/12VHPWR (2x8pin-16pin Native Cables), FDB Fan, SF-850F14XP, Black', 'power-supply'),
+    ('Cooler Master MWE Gold 1250 V2 ATX 3.1 Fully Modular Power Supply (MPE-C501-AFCAG-3EIN)', 'power-supply'),
+    ('ZEBRONICS Gold Power Supply with 3X SATA connectors,with 1.2m Power Cable 450 Watts Computer PSU with 3 SATA Cables', 'power-supply'),
+    ('Asus ROG THOR 3000W Titanium III Edition 20 ATX 3.1 Fully Modular SMPS With Magnetic OLED Display', 'power-supply'),
+    ('Cosmic Byte Firestorm Wired Ambidextrous Optical Gaming Mouse RGB, 67gms, 12400DPI, 1000Hz, Pixart 3327 Sensor, PTFE feet', 'mouse'),
+    ('AIM D GAME Premium Anime-Inspired Large Desk Mouse Pad, 23 x 11.5 inches, Gaming Mouse Pad Non Slip Base Mousepad', 'mousepad'),
+    ('kankinmart Keyboard with Joystick Compatible with Windows PC Numeric Keypad Mechanical Buttons Gaming, Keyboard Skin', 'keyboard'),
+    ('Kreo Owl Full HD Full HD Webcam 1080p, with Microphone, USB Connectivity, | 60 FPS with Auto-Focus, Built-in Privacy Shutter with 360 Rotation and Plug and Play Setup for Video Call, Streaming, YouTube and More', 'webcam'),
+    ('KADENCE K111 Wired Dynamic Vocal Mic with 10ft Cable & ON/OFF Switch Microphone', 'microphone'),
+    ('KINGSTON SSD DDR5 16 GB (Dual Channel) Laptop SODIMM (KVR56S46BS8-16)', 'memory-ram'),
+    ('ZEBRONICS NC8000 upto 17 inch, 5 Fans, Speed Control, 10 RGB Modes, Mobile Holder 5 Fan Ergonomic Cooling Pad with Adjustable Height', 'fans-cooling'),
+    ('Sony PlayStation 5 Digital Edition (Slim) Console & Twin Charging Station for Controllers', 'playstation'),
+    ('SONY PS5 Digital Astro Bot Bundle (Slim) 1000 GB with ASTRO BOT full game', 'playstation'),
     ('spincart SATA to USB 3.0 External Hard Drive Enclosure HDD/SSD, Transparent Hard Disk Box 2.5 inch Hard Drive Enclosure', 'accessories'),
     ('CADYCE USB-C 14 IN 1 WINDOWS MST DOCKING STATION CA-WINMST14', 'accessories'),
     ('J5Create JVAW56 ScreenCast HDMI Wireless Display', 'components'),

@@ -136,7 +136,8 @@ def _system(t):
 _CONSOLE_ACC = re.compile(r"controller|dualsense|dualshock|joy-?con|gamepad|charging|charger|\bstand\b|cover|skin|sticker|\bcase\b|\bbag\b|"
                           r"headset|cable|\bfan\b|\bdock\b|wheel|joystick|\bgrip|thumb|remote|camera|\bvr\b|portal|plug|dust|mount|holder|"
                           r"\bfor (sony |the |your )?(ps[45]|playstation|xbox|nintendo|switch)|compatible|protector|screen guard|tempered|"
-                          r"\bkit\b|\bssd\b(?!.{0,25}(console|all-?digital))|nvme|expansion card|memory card|battery|\bpad\b|pedal|yoke|cleaning", A)
+                          r"\bkit\b|\bssd\b(?!.{0,25}(console|all-?digital))|nvme|expansion card|memory card|battery|\bpad\b|pedal|yoke|cleaning|"
+                          r"cooling|\bhub\b|adapter|accessor", A)
 _GAME_HINT = re.compile(r"\bgame\b(?!\s*(controller|pad|chair|stand|console|card))|\bgames\b(?!\s*console)|edition|\(ps[45]\)|\| ?ps[45]|"
                         r"\bpegi\b|\bdlc\b|digital (code|key)|\bkey\b|code in a box|\bupgrade\b|game (cd|disc|chip)|\bcd\b|\bdisc\b(?! (edition|drive))", A)
 
@@ -212,6 +213,49 @@ def _misfile_sweep(t):
     head = t[:90]
     laptopish = _s(r"laptop|notebook|chromebook|macbook|thin and light|ultrabook|vivobook|zenbook|ideapad|thinkpad|thinkbook|inspiron|\bxps\b|\baspire\b|\bswift\b|handheld|\bally\b|\blegion\b|\bnitro\b|\bvictus\b", t)
     has_rating = _s(r"\d(\.\d+)? ?k?va\b|\bkva\b", t)
+    # --- 4 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
+    # desk, neck and table fans that run on USB are not PC parts
+    if _s(r"\busb (dual head )?fans?\b|\bneck fan\b|\b(table|desk|pedestal|ceiling|rechargeable|handheld) fan\b", head) \
+            and not _s(r"\bcpu\b|case fan|\b(80|92|120|140) ?mm\b|cooling pad|laptop cool|radiator|cabinet|heat ?sink|graphics|\bgpu\b|\bpc fan\b", t):
+        return 'Other'
+    # a thermal pad is a thermal interface, not a fan
+    if _s(r"^.{0,60}\bthermal (silicone |conductive )?pads?\b", head) and not _s(r"paste|compound|heat ?sink|\bcooler\b|\bssd\b|enclosure", t):
+        return 'Thermal Paste'
+    # a power cable or cable extension is an accessory; a power supply that comes with cables is not
+    if _s(r"\b(psu|power supply)\b.{0,40}\b(cables?|extensions?)\b|\b12vhpwr\b.{0,40}\bcable\b|\bcable extensions?\b", head) \
+            and not _s(r"80 ?\+|80 ?plus|modular|\batx\b|\bsmps\b|bronze|gold|platinum|titanium|\bwatts\b|psu with \d+ sata|power supply with|native cables|\bsata\b|molex|\bfan\b|\d+ ?a\b", t):
+        return 'Accessories'
+    # an 8-channel steel power supply is for CCTV cameras
+    if _s(r"\b\d+ ?ch\b", head) and _s(r"power supply|\bsmps\b|\bpsu\b", head) and not _s(r"\batx\b|modular|80 ?(\+|plus)|gaming", t):
+        return 'Other'
+    # a "0 GB solid state drive" that is really an adapter, riser, hub or heat sink
+    if _s(r"\b(n/?a |usb 3\.0 |na )?[01] gb\b", head) and _s(r"solid state drive \(ssd\) \(.*\b(adapter|heat ?sink|riser|hub|expansion|cooler|enclosure)\b", t):
+        return 'Accessories'
+    # a mouse sold with a mouse pad is a mouse
+    if _s(r"\bmouse\b(?! ?(pad|mat|control))", t) and _s(r"mouse ?pad|mousepad|mouse mat", t) \
+            and _s(r"combo|\bfree\b.{0,30}mouse ?pad|\bmouse (and|&|\+|with) (a |gaming )?(mouse ?pad|mousepad)", t) \
+            and not _s(r"keyboard|\bfor (a |your )?(gaming |wireless |wired )?mouse\b|\bbungee\b", t):
+        return 'Mouse'
+    # Flipkart ends its mousepad listings with "Non Slip Base Mousepad", whatever the print shows (keycaps, a keyboard)
+    if _s(r"non slip base( dual sided)? mousepad\s*$", t):
+        return 'Mousepad'
+    # an all-in-one or a prebuilt PC is a desktop, whatever RAM it lists
+    if _s(r"\ball-in-one desktop\b|\bpre ?built pc\b|\) gaming tower\s*$", t) and not _s(r"\b(ram|memory) for\b|\bcover\b|\bstand\b|\bmount\b", t):
+        return 'Desktop PC'
+    # keyboard covers and laptop skins are accessories (keycap sets stay with keyboards, as decided earlier)
+    if _s(r"^.{0,40}\b(keyboard cover|laptop skin|skin sticker)\b", head) and not _s(r"wireless|tri ?-?mode|\brgb\b|hot-?swap|\bknob\b|mouse ?pad|desk ?mat", t):
+        return 'Accessories'
+    # a console's hub, stand or cooling or charging station is a gaming accessory, unless the console comes with it
+    if _s(r"^\W*(ps ?5|playstation ?5|xbox series [xs]|nintendo switch|switch 2)\b.{0,40}\b(hub|cooling station|charging station|stand|dock)\b", head) and not _console(t.strip()):
+        return 'Gaming Accessories'
+    # a webcam cover is an accessory; a CCTV camera is not a PC product
+    if _s(r"^.{0,40}\b(webcam|camera) covers?\b", head):
+        return 'Accessories'
+    if _s(r"^.{0,40}\bcctv\b.{0,20}\bcamera\b", head):
+        return 'Other'
+    # a microphone cable is an accessory, a microphone that comes with one is not
+    if _s(r"^.{0,40}\b(xlr|microphone|mic)\b.{0,30}\b(male to female|cable)\b", head) and not _s(r"\bwith\b.{0,15}\bcable|condenser|dynamic|vocal|usb mic|wireless", head):
+        return 'Accessories'
     # a mini PC, Mac mini, NUC or assembled desktop is a desktop, whatever GPU or CPU it names
     if _s(r"^.{0,60}\b(mac mini|mini pc|mini gaming computers?|tiny desktop|nuc ?\d{0,2}|assembled desktop|ops-i\d)\b", head) \
             and not _s(r"cooler|\bcase\b|\bstand\b|mount|bracket|adapter|\bbag\b|cover|sleeve|\bdock\b|keyboard|ssd (for|upgrade)|ram for|memory for|\bcable\b|charger|protector|\bskin\b|compatible with|\bfor (mac|nuc|mini)|android|kitkat|tv box|\bbox\b|amlogic|allwinner|\bh616\b|streaming", head):
