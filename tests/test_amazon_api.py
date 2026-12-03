@@ -561,6 +561,17 @@ def test_an_answer_without_a_usable_price_is_an_answer_but_confirms_no_price():
     assert out[0]["api"] and "price_at" not in out[0] and out[0]["in_stock"] is False and out[0]["image"] == ""
 
 
+def test_a_photo_the_api_gives_without_a_price_is_kept_with_its_time():
+    gone = dict(with_photo(item("OUT_OF_STOCK")), asin="B000000001")
+    out, _ = enrich([scraped("B000000001")], Items(gone), now=lambda: AT)
+    assert "price_at" not in out[0] and (out[0]["image"], out[0]["image_at"]) == (PHOTO, "2026-11-25T10:30:05Z")
+
+
+def test_an_answer_without_a_photo_has_no_photo_time():
+    out, _ = enrich([scraped("B000000001")], Items(dict(item("IN_STOCK", 1499.0), asin="B000000001")), now=lambda: AT)
+    assert out[0]["image"] == "" and "image_at" not in out[0]
+
+
 def test_an_offer_the_api_did_not_answer_has_no_time_and_no_photo():
     out, _ = enrich([scraped("B000000002")], Items(), now=lambda: AT)
     assert "api" not in out[0] and "price_at" not in out[0] and out[0]["image"] == ""

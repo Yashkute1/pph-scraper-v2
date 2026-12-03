@@ -77,6 +77,18 @@ def test_no_price_from_amazon_blanks_the_row_and_waits(db, answer):
     assert run(db, Api())["asked"] == 0
 
 
+def test_a_photo_without_a_price_is_kept_with_its_time(db):
+    seed(db, 1, price_age=20)
+    run(db, Api({asin(1): with_photo(item("OUT_OF_STOCK"))}))
+    assert row(db, 1, "in_stock, price_at, image, image_at") == (0, None, PHOTO, NOW)
+
+
+def test_a_priced_answer_also_dates_its_photo(db):
+    seed(db, 1, price_age=20)
+    run(db, Api())
+    assert row(db, 1, "image, image_at") == (PHOTO, NOW)
+
+
 def test_ten_a_call(db):
     for n in range(23):
         seed(db, n, price_age=20)

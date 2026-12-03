@@ -77,6 +77,9 @@ def apply(offer, kind, price, image="", now=None):
     other leaves stock as it was. A usable price replaces the scraped one, and the mrp never ends up below it."""
     out = dict(offer, api=True, image=image)       # the API answered for this offer; only its photo is kept
     out.pop("price_at", None)
+    out.pop("image_at", None)
+    if image:                                      # a photo may be shown for a day after the API gave it, priced or not
+        out["image_at"] = (now or utcnow()).strftime("%Y-%m-%dT%H:%M:%SZ")
     if kind in ("out_of_stock", "preorder", "missing"):
         out["in_stock"] = False
     elif kind == "in_stock":

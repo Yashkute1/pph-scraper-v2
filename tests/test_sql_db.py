@@ -334,6 +334,15 @@ def test_an_unconfirmed_amazon_scrape_never_replaces_a_confirmed_price(db):
     assert row(db, 1) == (900, 900, 1, day(0), "https://m.media-amazon.com/api.jpg")
 
 
+def test_a_photo_the_api_gave_is_stored_and_read_with_its_time(db):
+    from pph.sql_db import read_offers, write_store
+    x = dict(am(3, api=True, in_stock=False), image="https://m.media-amazon.com/api.jpg", image_at="2026-10-01T05:00:00Z")
+    write_store(db, "amazon", [x], day(0), blocked=False)
+    assert row(db, 3, "price_at, image, image_at") == (None, "https://m.media-amazon.com/api.jpg", datetime(2026, 10, 1, 5))
+    got, = [r for r in read_offers(db) if r["url"].endswith("B000000003")]
+    assert got["image_at"] == datetime(2026, 10, 1, 5)
+
+
 def test_a_new_unconfirmed_amazon_offer_has_no_time_and_no_photo(db):
     from pph.sql_db import write_store
     write_store(db, "amazon", [am(2)], day(0), blocked=False)

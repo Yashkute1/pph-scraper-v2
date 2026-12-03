@@ -20,7 +20,7 @@ from .store_db import BATCH, DELETE_AFTER, MISSED_LIMIT, _history, gate, offer_i
 SIZE_BUDGET = int(2.5 * 1024 ** 3)       # Hostinger gives each database 3 GB
 
 OFFER_COLS = ["id", "store", "url", "title", "price", "mrp", "in_stock", "image", "brand", "category", "model_key",
-              "group_id", "specs", "history", "last_seen", "first_seen", "missed_runs", "price_at"]
+              "group_id", "specs", "history", "last_seen", "first_seen", "missed_runs", "price_at", "image_at"]
 PRODUCT_COLS = ["group_id", "title", "brand", "category", "category_slug", "brand_slug", "image", "best_price",
                 "best_store", "best_url", "mrp", "any_stock", "store_count", "stores", "offers", "low_90d", "updated_at",
                 "specs", "facets", "drop_pct", "spread_pct", "benchmark"]
@@ -170,6 +170,8 @@ def _add_amazon_times(cur):
     have = {r[0] for r in cur.fetchall()}
     if "api_tried" not in have:
         cur.execute("ALTER TABLE offers ADD COLUMN IF NOT EXISTS api_tried DATETIME NULL")
+    if "image_at" not in have:
+        cur.execute("ALTER TABLE offers ADD COLUMN IF NOT EXISTS image_at DATETIME NULL")
     if "price_at" not in have:
         cur.execute("ALTER TABLE offers ADD COLUMN IF NOT EXISTS price_at DATETIME NULL")
         cur.execute("UPDATE offers SET price_at=last_seen WHERE store=%s AND price_at IS NULL AND last_seen >= UTC_TIMESTAMP() - INTERVAL 24 HOUR", (AMAZON,))
@@ -188,10 +190,11 @@ def _confirmed(o, old, started):
         at = _time(o.get("price_at"))
         heard = [t for t in ((old or {}).get("price_at"), (old or {}).get("api_tried")) if t]
         if not heard or max(heard) <= (at or started):
-            return dict(o, price_at=at, image=o.get("image") or "")
+            return dict(o, price_at=at, image=o.get("image") or "", image_at=_time(o.get("image_at")) if o.get("image") else None)
     if old is None:
-        return dict(o, price_at=None, image="")
-    return dict(o, price=old["price"], mrp=old["mrp"], in_stock=bool(old["in_stock"]), price_at=old["price_at"], image=old["image"])
+        return dict(o, price_at=None, image="", image_at=None)
+    return dict(o, price=old["price"], mrp=old["mrp"], in_stock=bool(old["in_stock"]), price_at=old["price_at"], image=old["image"],
+                image_at=old.get("image_at"))
 
 
 def _upsert_offers(cur, rows):
@@ -205,7 +208,7 @@ def offer_row(oid, o):
     return [oid, o["store"], o["url"], o["title"], o["price"], o.get("mrp"), 1 if o.get("in_stock", True) else 0, o.get("image") or "",
             o.get("brand"), o.get("category"), o.get("model_key"), o.get("group_id"), _json(o.get("specs") or {}),
             _json(o.get("history") or []), o.get("last_seen"), o.get("first_seen") or o.get("last_seen"), int(o.get("missed_runs") or 0),
-            _time(o.get("price_at"))]
+            _time(o.get("price_at")), _time(o.get("image_at"))]
 
 
 def write_store(db, store, offers, now, blocked, started=None, note="", complete=True):
@@ -225,7 +228,7 @@ def write_store(db, store, offers, now, blocked, started=None, note="", complete
         run = {"store": store, "started": started or now, "finished": now, "status": status, "fetched": len(unique),
                "written": 0, "previous_count": previous, "note": note}
         if unique and status != "failed":
-            kept = {r["id"]: r for r in _rows(cur, "SELECT id, history, price, mrp, in_stock, image, price_at, api_tried FROM offers WHERE store=%s", (store,))}
+            kept = {r["id"]: r for r in _rows(cur, "SELECT id, history, price, mrp, in_stock, image, price_at, image_at, api_tried FROM offers WHERE store=%s", (store,))}
             existing = {i: r["history"] for i, r in kept.items()}
             day = now.strftime("%Y-%m-%d")
             rows = []
@@ -276,7 +279,7 @@ def stale_stores(db, stores, now, hours):
 def read_offers(db):
     """Offers in the shape group.rollup expects (the same as a MongoDB document)."""
     with db.cursor() as cur:
-        rows = _rows(cur, "SELECT id, store, url, title, price, mrp, in_stock, image, brand, category, group_id, specs, history, last_seen, price_at FROM offers")
+        rows = _rows(cur, "SELECT id, store, url, title, price, mrp, in_stock, image, brand, category, group_id, specs, history, last_seen, price_at, image_at FROM offers")
     for r in rows:
         r["_id"] = r.pop("id")
         r["in_stock"] = bool(r["in_stock"])

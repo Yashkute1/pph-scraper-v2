@@ -187,6 +187,20 @@ def test_a_part_only_amazon_sells_with_no_fresh_price_shows_none():
     assert (row["best_price"], row["any_stock"], row["mrp"], row["image"]) == (0, False, None, "")
 
 
+def _ago(h): return (NOW - timedelta(hours=h)).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def test_a_photo_the_api_gave_in_the_last_day_is_shown_without_a_price():
+    row, = rollup([amazon(800, 25, image="https://m.media-amazon.com/a.jpg", image_at=_ago(2))], NOW)
+    assert (row["best_price"], row["image"]) == (0, "https://m.media-amazon.com/a.jpg")
+    assert row["offers"][0]["image_at"] == (NOW - timedelta(hours=2)).replace(tzinfo=None)
+
+
+def test_a_photo_over_a_day_old_is_not_shown():
+    row, = rollup([amazon(800, 25, image="https://m.media-amazon.com/a.jpg", image_at=_ago(25))], NOW)
+    assert row["image"] == "" and row["offers"][0]["image_at"] is None
+
+
 def test_an_out_of_stock_store_price_ranks_above_a_blank_amazon_one():
     row, = rollup([amazon(800, 25), offer("a", 1000, in_stock=False)], NOW)
     assert (row["best_store"], row["best_price"]) == ("a", 1000)

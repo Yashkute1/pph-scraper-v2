@@ -66,13 +66,16 @@ def _utc(t):
 
 def _current(o, now):
     """The offer as it may be shown now. An Amazon price counts only for a day after the API confirmed it; after that,
-    or without a confirmation, it has no price, no stock claim and no photo."""
+    or without a confirmation, it has no price and no stock claim, and no photo unless the API gave one in the last day."""
     if o["store"] != AMAZON:
         return o
     at = _utc(o.get("price_at"))
+    pic = _utc(o.get("image_at"))
+    pic = pic if pic and _utc(now) - pic <= AMAZON_MAX_AGE else None
     if at and _utc(now) - at <= AMAZON_MAX_AGE:
-        return dict(o, last_seen=at)
-    return dict(o, price=0, mrp=None, in_stock=False, image="", last_seen=None)
+        return dict(o, last_seen=at, image_at=pic or at)
+    # no price to show; a photo the API gave in the last day still may be
+    return dict(o, price=0, mrp=None, in_stock=False, image=o.get("image") if pic else "", image_at=pic, last_seen=None)
 
 
 def _row(gid, members, now, benchmarks=None):
@@ -97,7 +100,8 @@ def _row(gid, members, now, benchmarks=None):
         "any_stock": any(o.get("in_stock") for o in offers), "store_count": len(offers),
         "stores": [o["store"] for o in offers],
         "offers": [{"id": o.get("_id"), "store": o["store"], "price": o["price"], "in_stock": bool(o.get("in_stock")),
-                    "url": o["url"], "checked": o.get("last_seen")} for o in offers],
+                    "url": o["url"], "checked": o.get("last_seen"),
+                    **({"image_at": o.get("image_at")} if o["store"] == AMAZON else {})} for o in offers],
         "low_90d": min(points + [o["price"] for o in tracked], default=None), "updated_at": now, "specs": best.get("specs") or {},
         "category_slug": slug(best.get("category")), "brand_slug": slug(best.get("brand")),
         "drop_pct": _drop_pct(members, best, now), "spread_pct": _spread_pct(offers),
