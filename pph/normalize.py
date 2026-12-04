@@ -215,11 +215,12 @@ def _misfile_sweep(t):
     has_rating = _s(r"\d(\.\d+)? ?k?va\b|\bkva\b", t)
     # --- 4 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
     # desk, neck and table fans that run on USB are not PC parts
-    if _s(r"\busb (dual head )?fans?\b|\bneck fan\b|\b(table|desk|pedestal|ceiling|rechargeable|handheld) fan\b", head) \
+    if _s(r"\busb (dual head |twinbreeze )?fans?\b|\bneck fan\b|\b(table|desk|pedestal|ceiling|rechargeable|handheld) fan\b", head) \
             and not _s(r"\bcpu\b|case fan|\b(80|92|120|140) ?mm\b|cooling pad|laptop cool|radiator|cabinet|heat ?sink|graphics|\bgpu\b|\bpc fan\b", t):
         return 'Other'
     # a thermal pad is a thermal interface, not a fan
-    if _s(r"^.{0,60}\bthermal (silicone |conductive )?pads?\b", head) and not _s(r"paste|compound|heat ?sink|\bcooler\b|\bssd\b|enclosure", t):
+    if (_s(r"^.{0,60}\bthermal (silicone |conductive )?pads?\b", head)
+            or _s(r"^.{0,60}\bthermal cooling pads?\b", head) and _s(r"\bw/?m\.?k\b|silicone pad", t)) and not _s(r"paste|compound|heat ?sink|\bcooler\b|\bssd\b|enclosure", t):
         return 'Thermal Paste'
     # a power cable or cable extension is an accessory; a power supply that comes with cables is not
     if _s(r"\b(psu|power supply)\b.{0,40}\b(cables?|extensions?)\b|\b12vhpwr\b.{0,40}\bcable\b|\bcable extensions?\b", head) \
@@ -229,8 +230,12 @@ def _misfile_sweep(t):
     if _s(r"\b\d+ ?ch\b", head) and _s(r"power supply|\bsmps\b|\bpsu\b", head) and not _s(r"\batx\b|modular|80 ?(\+|plus)|gaming", t):
         return 'Other'
     # a "0 GB solid state drive" that is really an adapter, riser, hub or heat sink
-    if _s(r"\b(n/?a |usb 3\.0 |na )?[01] gb\b", head) and _s(r"solid state drive \(ssd\) \(.*\b(adapter|heat ?sink|riser|hub|expansion|cooler|enclosure)\b", t):
+    # ...or a "NA 128 GB" one, the store's placeholder size, whose details say it is an adapter or a memory card
+    junk_size = _s(r"\b(n/?a |usb 3\.0 |na )?[01] gb\b|\b(n/?a|na) \d+ ?gb\b", head)
+    if junk_size and _s(r"solid state drive \(ssd\) \(.*\b(adapter|heat ?sink|riser|hub|expansion|cooler|enclosure)\b", t):
         return 'Accessories'
+    if junk_size and _s(r"solid state drive \(ssd\) \(.*\bmemory card\b", t):
+        return 'Pen Drive'
     # a mouse sold with a mouse pad is a mouse
     if _s(r"\bmouse\b(?! ?(pad|mat|control))", t) and _s(r"mouse ?pad|mousepad|mouse mat", t) \
             and _s(r"combo|\bfree\b.{0,30}mouse ?pad|\bmouse (and|&|\+|with) (a |gaming )?(mouse ?pad|mousepad)", t) \

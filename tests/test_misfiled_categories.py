@@ -6,6 +6,11 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
+    # --- 4 December 2026 re-audit of the live site (second pass) ---
+    ('Genipap TwinAir Pro X2 AA-63 USB TwinBreeze Fan: 360° Rotatable 5V Cooler for Dash, Desk & Laptop AA63 USB Fan', 'other'),
+    ('AR Tapes & Plastics Thermal Cooling Pads (Size 100mmx100mmx4MM) 12W/Mk Conductivity Silicone Pads 1 Fan Ergonomic Cooling Pad', 'thermal-paste'),
+    ('Geonix SSD na 64 GB Laptop Blue SATA Internal Solid State Drive (SSD) (64GB Memory Card, 70MB/s Write, 150MB/s Read, CD Card, 5Year Warranty)', 'pen-drive'),
+    ('RuhZa NA 128 GB All in One PC\'s Black IDE Internal Solid State Drive (SSD) (USB 3.1 Type C Gen 2 10Gbps NVMe , M.2 USB C to NVMe PCIe Adapter)', 'accessories'),
     # --- 4 December 2026 audit of the live site ---
     ('Genipap TwinBreeze X2 AA-1075 USB Dual Head Fan: 360° Rotatable 5V Cooler for Dash, Desk & Laptop AA1075 USB Fan', 'other'),
     ('AR Tapes & Plastics Thermal Pad 12W/mK (Size-100x100x1mm) Insulated Heat Resistant 1 Fan Ergonomic Cooling Pad', 'thermal-paste'),
