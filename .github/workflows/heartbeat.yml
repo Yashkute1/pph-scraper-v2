@@ -1,0 +1,41 @@
+name: Heartbeat
+
+# GitHub starts only one or two of Scrape's hourly scheduled runs a day, so prices went 15+ hours old. This job stays
+# running for about 5 hours 40 minutes, asks every 20 minutes whether a scrape is due (tools/heartbeat.py), starts one
+# when it is, and then starts the next heartbeat. A workflow may start another with the built-in token, so no secret
+# is needed. The schedule below only restarts the chain if it ever breaks; the concurrency group keeps one running.
+on:
+  schedule:
+    - cron: '37 */2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: heartbeat
+  cancel-in-progress: false
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  beat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: tools
+      - name: Start a scrape whenever one is due
+        run: |
+          end=$(( $(date +%s) + 340*60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            if python3 -m tools.heartbeat | tee /dev/stderr | tail -n1 | grep -qx go; then
+              gh workflow run scrape.yml --ref main -f dry_run=false && echo "started a scrape at $(date -u +%H:%MZ)"
+            fi
+            sleep 1200
+          done
+      - name: Start the next heartbeat
+        if: always()
+        run: gh workflow run heartbeat.yml --ref main
