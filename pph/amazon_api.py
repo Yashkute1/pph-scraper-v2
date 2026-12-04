@@ -94,6 +94,9 @@ def apply(offer, kind, price, image="", now=None):
 # ---- the client: credentials, token, pacing, stop rules ----
 TOKEN_HOSTS = {"3.1": "api.amazon.com", "3.2": "api.amazon.co.uk", "3.3": "api.amazon.co.jp"}
 GET_ITEMS = "https://creatorsapi.amazon/catalog/v1/getItems"
+SEARCH_ITEMS = "https://creatorsapi.amazon/catalog/v1/searchItems"
+SEARCH_PAGE = 10           # items a search page holds (the API allows 1-10)
+SEARCH_MAX_PAGES = 10      # the API serves pages 1-10 only
 MARKETPLACE = "www.amazon.in"
 PHOTO = "images.primary.large"
 RESOURCES = ["itemInfo.title", "offersV2.listings.price", "offersV2.listings.availability", PHOTO]
@@ -204,11 +207,14 @@ class AmazonApi:
 
     def _ask(self, asins, resources):
         """(status, text) of one getItems request, waiting out "too many requests"."""
-        body = {"itemIds": list(asins), "itemIdType": "ASIN", "partnerTag": self._creds["tag"],
-                "marketplace": MARKETPLACE, "resources": resources}
+        return self._send(GET_ITEMS, {"itemIds": list(asins), "itemIdType": "ASIN", "partnerTag": self._creds["tag"],
+                                      "marketplace": MARKETPLACE, "resources": resources})
+
+    def _send(self, url, body):
+        """(status, text) of one catalog request, waiting out "too many requests"."""
         for attempt in range(len(RETRY_WAITS) + 1):
             headers = {"Authorization": f"Bearer {self._bearer()}", "x-marketplace": MARKETPLACE}
-            status, text = self._call(GET_ITEMS, body, headers)
+            status, text = self._call(url, body, headers)
             if "associatenoteligible" in text.lower():
                 raise _stop(status, text, self._secrets)
             if status != 429 or attempt == len(RETRY_WAITS):
@@ -231,6 +237,23 @@ class AmazonApi:
         try:
             items = json.loads(text)["itemsResult"].get("items") or []
             return {i["asin"]: i for i in items if isinstance(i, dict) and isinstance(i.get("asin"), str)}
+        except (ValueError, KeyError, TypeError, AttributeError):
+            raise ApiStop("answer unusable") from None
+
+    def search_items(self, keywords, page):
+        """(items, total results) for one page of a keyword search on amazon.in. No results is ([], 0)."""
+        status, text = self._send(SEARCH_ITEMS, {
+            "keywords": keywords, "itemCount": SEARCH_PAGE, "itemPage": page, "partnerTag": self._creds["tag"],
+            "marketplace": MARKETPLACE, "resources": self._resources})
+        if status == 404:
+            return [], 0
+        if status != 200:
+            raise _stop(status, text, self._secrets)
+        try:
+            result = json.loads(text)["searchResult"]
+            items = [i for i in result.get("items") or [] if isinstance(i, dict) and isinstance(i.get("asin"), str)]
+            total = result.get("totalResultCount")
+            return items, total if isinstance(total, int) and not isinstance(total, bool) else len(items)
         except (ValueError, KeyError, TypeError, AttributeError):
             raise ApiStop("answer unusable") from None
 
@@ -324,3 +347,62 @@ def enrich_from_env(offers, env=os.environ, deadline=None, **kw):
         return enrich(offers, AmazonApi(creds, **kw), deadline=deadline, clock=kw.get("clock", time.monotonic))
     except Exception as e:
         return offers, f"api: unavailable ({type(e).__name__})"
+
+
+# ---- find products through the API's search, for when Amazon's own search pages are blocked or miss some ----
+def _found_offer(item, at):
+    """A confirmed offer for one search result, or None when it has no price or is not a PC part."""
+    from pph.normalize import normalize
+    kind, price = classify(item)
+    title = (((item.get("itemInfo") or {}).get("title") or {}).get("displayValue"))
+    if price is None or not isinstance(title, str):
+        return None
+    clean = normalize({"title": title, "url": f"https://www.amazon.in/dp/{item['asin']}", "price": price,
+                       "in_stock": kind == "in_stock"}, "amazon")
+    return apply(clean, kind, price, image_of(item), at) if clean else None
+
+
+def discover(api, terms, skip=(), deadline=None, clock=time.monotonic, now=utcnow, max_pages=SEARCH_MAX_PAGES):
+    """(offers, note) for products the API's search finds for each term, skipping ASINs in skip and repeats. Each
+    term is paged until its results run out or max_pages. If the API stops, or the deadline passes before a call, what
+    was found stays. The note holds only counts and the stop reason, never Amazon's text."""
+    seen, out, calls, done, reason = set(skip), [], 0, 0, ""
+    try:
+        for term in terms:
+            for page in range(1, max_pages + 1):
+                if deadline is not None and clock() >= deadline:
+                    raise ApiStop("time limit")
+                items, total = api.search_items(term, page)
+                calls += 1
+                at = now()
+                for it in items:
+                    if it["asin"] in seen:
+                        continue
+                    seen.add(it["asin"])
+                    try:
+                        offer = _found_offer(it, at)
+                    except Exception:
+                        offer = None            # one malformed item must not cost the rest
+                    if offer:
+                        out.append(offer)
+                if len(items) < SEARCH_PAGE or page * SEARCH_PAGE >= total:
+                    break
+            done += 1
+    except ApiStop as e:
+        reason = str(e)
+    if done < len(terms):
+        return out, f"search: {len(out)} found, stopped after {done} of {len(terms)} terms" + (f" ({reason})" if reason else "")
+    return out, f"search: {len(out)} found, {calls} search calls"
+
+
+def discover_from_env(terms, skip=(), env=os.environ, deadline=None, max_pages=SEARCH_MAX_PAGES, **kw):
+    """discover with credentials from the environment. No credentials: nothing found, no note. Any other trouble:
+    nothing found and the note names only the exception class."""
+    try:
+        creds = credentials(env)
+        if creds is None:
+            return [], ""
+        return discover(AmazonApi(creds, **kw), terms, skip=skip, deadline=deadline,
+                        clock=kw.get("clock", time.monotonic), max_pages=max_pages)
+    except Exception as e:
+        return [], f"search: unavailable ({type(e).__name__})"

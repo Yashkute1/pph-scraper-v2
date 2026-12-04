@@ -29,6 +29,9 @@ def env(tmp_path, monkeypatch):
     monkeypatch.setitem(R.STORES, "s", dict(CFG))
     monkeypatch.setattr(R, "OUT", tmp_path)
     monkeypatch.delenv("GITHUB_STEP_SUMMARY", raising=False)
+    for k in ("AMAZON_CREATORS_CREDENTIAL_ID", "AMAZON_CREATORS_CREDENTIAL_SECRET", "AMAZON_CREATORS_CREDENTIAL_VERSION",
+              "AMAZON_PARTNER_TAG"):
+        monkeypatch.delenv(k, raising=False)      # tests never reach the real API
     return tmp_path
 
 
@@ -292,5 +295,89 @@ def test_amazon_scrape_uses_the_api_and_still_works_without_it(env, monkeypatch)
 def test_other_stores_never_call_the_api(env, monkeypatch):
     import pph.amazon_api as A
     monkeypatch.setattr(A, "enrich_from_env", lambda offers: pytest.fail("called"))
+    monkeypatch.setattr(A, "discover_from_env", lambda *a, **k: pytest.fail("called"))
     code, run = go([raw(1)], mongomock.MongoClient().pph_site)
     assert (code, run["status"]) == (0, "ok")
+
+
+def found_offer(asin, price=2500):
+    """What API search hands back: an offer already normalized and confirmed."""
+    from pph.normalize import normalize
+    o = normalize({"title": f"Kingston Fury Beast {asin} 16GB DDR5 RAM", "price": price,
+                   "url": f"https://www.amazon.in/dp/{asin}"}, "amazon")
+    return dict(o, api=True, price_at="2026-10-04T03:00:00Z")
+
+
+def amazon_run(monkeypatch, items, error=None, found=(), search_note="search: 2 found, 31 search calls", enriched=None):
+    import pph.amazon_api as A
+    monkeypatch.setitem(R.STORES, "amazon", dict(CFG, max_pages=12))
+    asked = {}
+    def discover(terms, skip=(), deadline=None, max_pages=None):
+        asked.update(terms=list(terms), skip=set(skip), deadline=deadline, max_pages=max_pages)
+        return list(found), search_note
+    monkeypatch.setattr(A, "discover_from_env", discover)
+    monkeypatch.setattr(A, "enrich_from_env", enriched or (lambda offers, deadline=None: (offers, "")))
+    R.ADAPTERS["fake"] = adapter(items, error)
+    try:
+        db = mongomock.MongoClient().pph_site
+        code, run = R.scrape("amazon", db=db, now=NOW, fetcher=object(), clock=lambda: 1000.0)
+    finally:
+        R.ADAPTERS.pop("fake")
+    return code, run, db, asked
+
+
+def test_api_search_keeps_amazon_going_when_its_pages_are_blocked(env, monkeypatch):
+    from pph.stores import SEARCH_TERMS
+    code, run, db, asked = amazon_run(monkeypatch, [], error=BlockedError("https://www.amazon.in/s", 503, True),
+                                      found=[found_offer("B0FOUND001"), found_offer("B0FOUND002")])
+    assert (code, run["status"]) == (0, "ok")
+    assert sorted(d["url"] for d in db.offers.find()) == ["https://www.amazon.in/dp/B0FOUND001", "https://www.amazon.in/dp/B0FOUND002"]
+    assert run["note"] == "pages blocked by store; search: 2 found, 31 search calls"
+    assert asked == {"terms": SEARCH_TERMS, "skip": set(), "deadline": 1000.0 + R.DISCOVER_SECONDS, "max_pages": 10}
+
+
+def test_amazon_still_counts_as_blocked_when_search_finds_nothing(env, monkeypatch):
+    code, run, db, _ = amazon_run(monkeypatch, [], error=BlockedError("https://www.amazon.in/s", 503, True), search_note="")
+    assert (code, run["status"]) == (R.BLOCKED_EXIT, "blocked")
+    assert run["note"] == "blocked by store"
+
+
+def test_scraped_and_searched_amazon_products_are_both_kept_and_never_asked_twice(env, monkeypatch):
+    enriched = []
+    def enrich(offers, deadline=None):
+        enriched.extend(o["url"] for o in offers)
+        return offers, "api: 1 of 1 checked"
+    code, run, db, asked = amazon_run(monkeypatch, [amazon_offer("B000000001")], found=[found_offer("B0FOUND001")],
+                                      search_note="search: 1 found, 31 search calls", enriched=enrich)
+    assert (code, run["status"]) == (0, "ok")
+    assert asked["skip"] == {"B000000001"}
+    assert enriched == ["https://amazon.in/dp/B000000001"]          # search results are already confirmed
+    assert db.offers.count_documents({}) == 2
+    assert run["note"] == "api: 1 of 1 checked; search: 1 found, 31 search calls"
+
+
+def test_a_quick_amazon_run_searches_only_as_many_pages_as_it_scrapes(env, monkeypatch):
+    import pph.amazon_api as A
+    monkeypatch.setitem(R.STORES, "amazon", dict(CFG, max_pages=12))
+    asked = {}
+    monkeypatch.setattr(A, "discover_from_env", lambda terms, skip=(), deadline=None, max_pages=None: (asked.update(max_pages=max_pages), ([], ""))[1])
+    R.ADAPTERS["fake"] = adapter([], BlockedError("https://www.amazon.in/s", 503, True))
+    try:
+        R.scrape("amazon", dry_run=True, max_pages=2, fetcher=object())
+    finally:
+        R.ADAPTERS.pop("fake")
+    assert asked == {"max_pages": 2}
+
+
+def test_a_broken_search_never_fails_the_amazon_run(env, monkeypatch):
+    import pph.amazon_api as A
+    def boom(*a, **k): raise RuntimeError("secret-text")
+    code, run, db, _ = amazon_run(monkeypatch, [amazon_offer("B000000001")])
+    monkeypatch.setattr(A, "discover_from_env", boom)
+    R.ADAPTERS["fake"] = adapter([amazon_offer("B000000001")])
+    try:
+        code, run = R.scrape("amazon", db=mongomock.MongoClient().pph_site, now=NOW, fetcher=object())
+    finally:
+        R.ADAPTERS.pop("fake")
+    assert (code, run["status"]) == (0, "ok")
+    assert "RuntimeError" in run["note"] and "secret-text" not in run["note"]

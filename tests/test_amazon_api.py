@@ -585,3 +585,116 @@ def test_the_probe_asks_for_what_the_scraper_asks_for(monkeypatch):
     from pph import amazon_api
     from tools import amazon_api_probe
     assert "RESOURCES" in inspect.getsource(amazon_api_probe.main) and amazon_api_probe.RESOURCES == amazon_api.RESOURCES
+
+
+# ---- product search: finding Amazon products through the API instead of its search pages ----
+from datetime import datetime
+
+from pph.amazon_api import SEARCH_ITEMS, discover
+
+TITLE = "Zotac Gaming GeForce RTX 4060 Twin Edge 8GB GDDR6 Graphics Card"     # invented, not Amazon's text
+
+
+def found(asin, title=TITLE, type_="IN_STOCK", amount=29999.0, photo="https://m.media-amazon.com/images/I/x.jpg"):
+    it = {"asin": asin, "itemInfo": {"title": {"displayValue": title}},
+          "offersV2": {"listings": [{"availability": {"type": type_}, "isBuyBoxWinner": True, "price": {"money": {"amount": amount}}}]}}
+    if photo:
+        it["images"] = {"primary": {"large": {"url": photo}}}
+    return it
+
+
+def ok_search(items, total=None):
+    return 200, json.dumps({"searchResult": {"items": items, "totalResultCount": len(items) if total is None else total}})
+
+
+def test_search_items_asks_the_search_endpoint_and_returns_items_and_total():
+    f = Fake(TOKEN_OK, ok_search([found("B0SEARCH01"), found("B0SEARCH02")], total=25))
+    items, total = f.api().search_items("graphics card", 2)
+    assert [i["asin"] for i in items] == ["B0SEARCH01", "B0SEARCH02"] and total == 25
+    url, body, headers = f.calls[1]
+    assert url == SEARCH_ITEMS == "https://creatorsapi.amazon/catalog/v1/searchItems"
+    assert body == {"keywords": "graphics card", "itemCount": 10, "itemPage": 2, "partnerTag": "shadow-21",
+                    "marketplace": "www.amazon.in",
+                    "resources": ["itemInfo.title", "offersV2.listings.price", "offersV2.listings.availability", "images.primary.large"]}
+    assert headers["Authorization"] == "Bearer T"
+
+
+def test_a_search_with_no_results_is_empty_not_a_stop():
+    f = Fake(TOKEN_OK, (404, json.dumps({"errors": [{"code": "NoResults"}]})))
+    assert f.api().search_items("nothing like this", 1) == ([], 0)
+
+
+def test_a_refused_search_stops():
+    f = Fake(TOKEN_OK, (401, json.dumps({"errors": [{"code": "Unauthorized"}]})))
+    with pytest.raises(ApiStop):
+        f.api().search_items("graphics card", 1)
+
+
+class SearchApi:
+    """Fake client: term -> list of pages, each a list of items; total is what the API says it has."""
+    def __init__(self, pages, total=None, stop_on_call=None):
+        self.pages, self.total, self.calls, self.stop_on_call = pages, total, [], stop_on_call
+
+    def search_items(self, words, page):
+        self.calls.append((words, page))
+        if self.stop_on_call == len(self.calls):
+            raise ApiStop("HTTP 429")
+        got = self.pages.get(words, [])
+        items = got[page - 1] if page <= len(got) else []
+        return items, self.total if self.total is not None else sum(len(p) for p in got)
+
+
+NOW_ = datetime(2026, 12, 4, 15, 0)
+
+
+def test_discover_builds_confirmed_offers_from_search_results():
+    api = SearchApi({"graphics card": [[found("B0SEARCH01")]]})
+    offers, note = discover(api, ["graphics card"], now=lambda: NOW_)
+    (o,) = offers
+    assert o["url"] == "https://www.amazon.in/dp/B0SEARCH01" and o["store"] == "amazon" and o["title"] == TITLE
+    assert (o["price"], o["in_stock"], o["category"]) == (29999, True, "Graphics Card")
+    assert o["api"] is True and o["price_at"] == o["image_at"] == "2026-12-04T15:00:00Z"
+    assert o["image"] == "https://m.media-amazon.com/images/I/x.jpg"
+    assert note == "search: 1 found, 1 search calls"
+
+
+def test_discover_skips_known_and_repeated_products():
+    api = SearchApi({"ram": [[found("B0KNOWN001"), found("B0SEARCH01")]], "ddr5 ram": [[found("B0SEARCH01")]]})
+    offers, _ = discover(api, ["ram", "ddr5 ram"], skip={"B0KNOWN001"}, now=lambda: NOW_)
+    assert [o["url"] for o in offers] == ["https://www.amazon.in/dp/B0SEARCH01"]
+
+
+def test_discover_pages_until_the_results_run_out_and_never_past_the_limit():
+    ten = lambda n: [found(f"B0P{n}{i:06d}") for i in range(10)]
+    api = SearchApi({"ssd": [ten(1), ten(2), [found("B0P3000000")]]})
+    discover(api, ["ssd"], now=lambda: NOW_)
+    assert api.calls == [("ssd", 1), ("ssd", 2), ("ssd", 3)]
+    api = SearchApi({"ssd": [ten(n) for n in range(1, 13)]}, total=500)
+    discover(api, ["ssd"], max_pages=10, now=lambda: NOW_)
+    assert api.calls[-1] == ("ssd", 10) and len(api.calls) == 10
+    api = SearchApi({"ssd": [ten(1), ten(2)]}, total=20)          # the stated total is reached: no empty third ask
+    discover(api, ["ssd"], now=lambda: NOW_)
+    assert api.calls == [("ssd", 1), ("ssd", 2)]
+
+
+def test_discover_drops_what_is_not_a_pc_part_or_has_no_price():
+    api = SearchApi({"x": [[found("B0NOPRICE1", amount=None), found("B0NOTPC001", title="Cotton Bedsheet King Size Floral Print"),
+                            found("B0SEARCH01")]]})
+    offers, _ = discover(api, ["x"], now=lambda: NOW_)
+    assert [o["url"][-10:] for o in offers] == ["B0SEARCH01"]
+
+
+def test_discover_keeps_what_it_found_when_the_api_stops_or_time_runs_out():
+    api = SearchApi({"a": [[found("B0SEARCH01")]], "b": [[found("B0SEARCH02")]]}, stop_on_call=2)
+    offers, note = discover(api, ["a", "b"], now=lambda: NOW_)
+    assert len(offers) == 1 and note == "search: 1 found, stopped after 1 of 2 terms (HTTP 429)"
+    t = iter([0, 100])                                   # checked before each search call
+    api = SearchApi({"a": [[found("B0SEARCH01")]], "b": [[found("B0SEARCH02")]]})
+    offers, note = discover(api, ["a", "b"], deadline=50, clock=lambda: next(t), now=lambda: NOW_)
+    assert len(offers) == 1 and note == "search: 1 found, stopped after 1 of 2 terms (time limit)"
+
+
+def test_discover_note_never_carries_amazon_text():
+    api = SearchApi({"graphics card": [[found("B0SEARCH01")]]})
+    _, note = discover(api, ["graphics card"], now=lambda: NOW_)
+    assert TITLE not in note and "B0SEARCH01" not in note

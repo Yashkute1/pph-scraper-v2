@@ -21,6 +21,7 @@ from .stores import STORES
 from . import store_db
 
 API_SECONDS = 720          # most the Amazon API check may take after the scrape; then the scraped values stand
+DISCOVER_SECONDS = 900     # most the Amazon API search may take; what it found by then is kept
 
 OUT = pathlib.Path("out")
 BLOCKED_EXIT = 3
@@ -125,6 +126,26 @@ def _dbmod(db):
     return store_db
 
 
+def _search_amazon(offers, blocked, note, cfg, clock):
+    """Add the products the API's search finds that the page scrape did not. The two cover for each other: the search
+    pages are often blocked, and the API has a daily limit. Search results come already confirmed by the API. If the
+    pages were blocked but the search found products, the run goes on with those. A problem never fails the run."""
+    from . import amazon_api
+    from .stores import SEARCH_TERMS
+    skip = {a for a in (amazon_api.asin_of(o.get("url")) for o in offers) if a}
+    try:
+        found, search_note = amazon_api.discover_from_env(
+            SEARCH_TERMS, skip=skip, deadline=clock() + DISCOVER_SECONDS,
+            max_pages=min(amazon_api.SEARCH_MAX_PAGES, cfg.get("max_pages") or amazon_api.SEARCH_MAX_PAGES))
+    except Exception as e:
+        found, search_note = [], f"search: unavailable ({type(e).__name__})"
+    if blocked and found:
+        blocked, note = False, "pages " + note
+    if search_note:
+        note = f"{note}; {search_note}" if note else search_note
+    return offers + found, blocked, note
+
+
 def scrape(store, dry_run=False, max_pages=None, time_budget=None, db=None, now=None, fetcher=None, clock=time.monotonic,
            sleep=time.sleep, save=False):
     """Scrape one store. Returns (exit_code, run document)."""
@@ -168,6 +189,8 @@ def scrape(store, dry_run=False, max_pages=None, time_budget=None, db=None, now=
             api_note = f"api: unavailable ({type(e).__name__})"
         if api_note:
             note = f"{note}; {api_note}" if note else api_note
+    if store == "amazon":
+        offers, blocked, note = _search_amazon(offers, blocked, note, cfg, clock)
     seconds = int(clock() - t0)
     if dry_run:
         run = {"store": store, "started": started, "status": "dry-run", "fetched": len({o["url"] for o in offers}),

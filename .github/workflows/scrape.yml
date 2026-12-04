@@ -53,7 +53,7 @@ jobs:
     needs: gate
     if: ${{ needs.gate.outputs.go == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ matrix.store == 'amazon' && 200 || 60 }}
+    timeout-minutes: ${{ matrix.store == 'amazon' && 215 || 60 }}
     strategy:
       fail-fast: false
       matrix:
@@ -229,7 +229,7 @@ jobs:
     needs: blocked
     if: ${{ always() && needs.blocked.result == 'success' && needs.blocked.outputs.stores != '[]' && needs.blocked.outputs.stores != '' }}
     runs-on: ubuntu-latest
-    timeout-minutes: ${{ matrix.store == 'amazon' && 200 || 75 }}
+    timeout-minutes: ${{ matrix.store == 'amazon' && 215 || 75 }}
     strategy:
       fail-fast: false
       matrix:
