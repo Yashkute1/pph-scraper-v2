@@ -2,6 +2,7 @@
 Amazon's own error or result text, never the credentials.
 
   python tools/amazon_api_probe.py [ASIN ...]
+  python tools/amazon_api_probe.py --search "graphics card" [page]     # searchItems instead of getItems
 
 Reads AMAZON_CREATORS_CREDENTIAL_ID, AMAZON_CREATORS_CREDENTIAL_SECRET, AMAZON_CREATORS_CREDENTIAL_VERSION and
 AMAZON_PARTNER_TAG from the environment."""
@@ -16,6 +17,7 @@ import urllib.request
 # India, 3.3 Far East.
 TOKEN_HOSTS = {"3.1": "api.amazon.com", "3.2": "api.amazon.co.uk", "3.3": "api.amazon.co.jp"}
 GET_ITEMS = "https://creatorsapi.amazon/catalog/v1/getItems"
+SEARCH_ITEMS = "https://creatorsapi.amazon/catalog/v1/searchItems"
 MARKETPLACE = "www.amazon.in"
 # The same list the scraper asks for (pph/amazon_api.py), so a new name can be tried against the live API first.
 RESOURCES = ["itemInfo.title", "offersV2.listings.price", "offersV2.listings.availability", "images.primary.large"]
@@ -30,10 +32,11 @@ def post(url, body, headers):
         return e.code, e.read().decode("utf-8", "replace")
 
 
-def summarize(text):
+def summarize(text, key="itemsResult"):
     """What came back, as counts only: these logs are public, and Amazon's data may not be republished."""
     try:
-        items = json.loads(text)["itemsResult"].get("items") or []
+        result = json.loads(text)[key]
+        items = result.get("items") or []
     except (ValueError, KeyError, AttributeError, TypeError):
         return []
     kinds, photos = collections.Counter(), 0
@@ -42,7 +45,8 @@ def summarize(text):
         l = next((x for x in listings if x.get("isBuyBoxWinner")), listings[0]) if listings else None
         kinds["no-offer" if l is None else str((l.get("availability") or {}).get("type"))[:30]] += 1
         photos += bool((((item.get("images") or {}).get("primary") or {}).get("large") or {}).get("url"))
-    return [f"items: {len(items)}, with a photo address: {photos}"] + [f"{k}: {n}" for k, n in sorted(kinds.items())]
+    total = [f"total results: {result['totalResultCount']}"] if "totalResultCount" in result else []
+    return total + [f"items: {len(items)}, with a photo address: {photos}"] + [f"{k}: {n}" for k, n in sorted(kinds.items())]
 
 
 def main(asins):
@@ -67,11 +71,18 @@ def main(asins):
         print(f"token: HTTP {status} {tok.get('error', '')} {tok.get('error_description', text[:300])}")
         return 1
     print(f"token: ok (version {version}, {host}, expires in {tok.get('expires_in')} s)")
-    body = {"itemIds": asins, "itemIdType": "ASIN", "partnerTag": tag, "marketplace": MARKETPLACE,
-            "resources": RESOURCES}
-    status, text = post(GET_ITEMS, body, {"Authorization": f"Bearer {tok['access_token']}", "x-marketplace": MARKETPLACE})
-    print(f"getItems: HTTP {status}")
-    for line in summarize(text):
+    if asins[:1] == ["--search"]:
+        words, page = asins[1] if len(asins) > 1 else "graphics card", int(asins[2]) if len(asins) > 2 else 1
+        body = {"keywords": words, "itemCount": 10, "itemPage": page, "partnerTag": tag, "marketplace": MARKETPLACE,
+                "resources": RESOURCES}
+        url, name, key = SEARCH_ITEMS, f"searchItems {words!r} page {page}", "searchResult"
+    else:
+        body = {"itemIds": asins, "itemIdType": "ASIN", "partnerTag": tag, "marketplace": MARKETPLACE,
+                "resources": RESOURCES}
+        url, name, key = GET_ITEMS, "getItems", "itemsResult"
+    status, text = post(url, body, {"Authorization": f"Bearer {tok['access_token']}", "x-marketplace": MARKETPLACE})
+    print(f"{name}: HTTP {status}")
+    for line in summarize(text, key):
         print(line)
     if status != 200:
         print(text[:300])                      # Amazon's error text, which holds no product data

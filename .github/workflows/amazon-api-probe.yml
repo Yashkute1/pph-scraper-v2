@@ -7,6 +7,9 @@ on:
       asins:
         description: 'ASINs to look up, separated by spaces'
         default: 'B0CJJKF2Q2'
+      search:
+        description: 'Or search words to try searchItems with (leave empty to look up the ASINs)'
+        default: ''
 permissions: { contents: read }
 jobs:
   probe:
@@ -26,4 +29,7 @@ jobs:
           AMAZON_CREATORS_CREDENTIAL_VERSION: ${{ vars.AMAZON_CREATORS_CREDENTIAL_VERSION || secrets.AMAZON_CREATORS_CREDENTIAL_VERSION }}
           AMAZON_PARTNER_TAG: ${{ vars.AMAZON_PARTNER_TAG || secrets.AMAZON_PARTNER_TAG }}
           ASINS: ${{ inputs.asins }}
-        run: python tools/amazon_api_probe.py $ASINS
+          SEARCH: ${{ inputs.search }}
+        run: |
+          if [ -n "$SEARCH" ]; then python tools/amazon_api_probe.py --search "$SEARCH" 1 && python tools/amazon_api_probe.py --search "$SEARCH" 10
+          else python tools/amazon_api_probe.py $ASINS; fi
