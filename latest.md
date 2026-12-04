@@ -1,16 +1,16 @@
 # Scraper status
 
-Last run: 2026-12-03 08:33 UTC. 10 of 10 stores ok.
+Last run: 2026-12-04 08:21 UTC. 10 of 10 stores ok.
 
 | store | status | fetched | written | previous | seconds | note |
 |---|---|---|---|---|---|---|
-| elitehubs | saved | 13272 | 0 | 0 | 108 |  |
-| vishalperipherals | saved | 8508 | 0 | 0 | 76 |  |
-| pcstudio | saved | 2405 | 0 | 0 | 78 |  |
-| primeabgb | saved | 3388 | 0 | 0 | 501 |  |
-| vedantcomputers | saved | 488 | 0 | 0 | 169 |  |
-| theitdepot | saved | 1701 | 0 | 0 | 447 |  |
-| mdcomputers | saved | 1997 | 0 | 0 | 212 |  |
-| computech | saved | 5480 | 0 | 0 | 630 |  |
-| flipkart | saved | 6362 | 0 | 0 | 695 |  |
-| amazon | saved | 4613 | 0 | 0 | 3748 | api: 4487 of 4613 checked, 5 out of stock, 2 preorder, 126 not returned |
+| elitehubs | saved | 13273 | 0 | 0 | 108 |  |
+| vishalperipherals | saved | 8505 | 0 | 0 | 77 |  |
+| pcstudio | saved | 2407 | 0 | 0 | 77 |  |
+| primeabgb | saved | 3387 | 0 | 0 | 516 |  |
+| vedantcomputers | saved | 485 | 0 | 0 | 168 |  |
+| theitdepot | saved | 1701 | 0 | 0 | 377 |  |
+| mdcomputers | saved | 2003 | 0 | 0 | 195 |  |
+| computech | saved | 5493 | 0 | 0 | 599 |  |
+| flipkart | saved | 6247 | 0 | 0 | 678 |  |
+| amazon | saved | 4564 | 0 | 0 | 3634 | api: 4430 of 4564 checked, 2 out of stock, 3 preorder, 134 not returned |
