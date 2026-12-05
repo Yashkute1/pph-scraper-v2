@@ -35,7 +35,7 @@ CASES = [
     # Flipkart's made-up spec tails ("... DDR2 2 GB NVIDIA Chipset 0 bit 0 MHz Graphics Card")
     ("flyx E88 Pro 4K Elite Drone with Smart Sensor & Precision Gyro Hold DDR2 2 GB NVIDIA Chipset 0 bit 0 MHz Graphics Card", "Other"),
     ("Gimora M1 Professional 3-Axis Gimbals Stabilizer for Smartphone Video Recording DDR5 2 GB AMD/ATI Chipset 0 bit 0 MHz Graphics Card", "Other"),
-    ("Fyntra 3D VR Glasses For Android Mobile Phones DDR5 2 GB AMD/ATI Chipset 0 bit 0 MHz Graphics Card", "Gaming Accessories"),
+    ("Fyntra 3D VR Glasses For Android Mobile Phones DDR5 2 GB AMD/ATI Chipset 0 bit 0 MHz Graphics Card", "VR Headset"),
     ("LipiWorld VER011-PRO Riser Card 10 Capacitors PCI-E 1X to 16X Riser Card GDDR4 16 GB NVIDIA Chipset 64 bit 120 MHz Graphics Card", "Accessories"),
     ("GIGABYTE GV-N3050WF2OCV2-6GD GDDR6 6 GB NVIDIA Chipset 96 bit 1477 MHz Graphics Card", "Graphics Card"),
     ("ZOTAC ZT-T20600H-10M GDDR6 6 GB NVIDIA Chipset 192 bit 1680 MHz Graphics Card", "Graphics Card"),
@@ -126,7 +126,7 @@ def test_rollup_regroups_an_offer_whose_id_was_vague():
 
 @pytest.mark.parametrize("title,want", [
     # found in the wrong category by the October 2026 live audit
-    ("VirtuCraft VR Goggles with Wide Field of View 5.4 GHz sTR4 2 Core Processor Designed for Mobile", "Gaming Accessories"),
+    ("VirtuCraft VR Goggles with Wide Field of View 5.4 GHz sTR4 2 Core Processor Designed for Mobile", "VR Headset"),
     ("Altivus E88 Pro HD Drone with Hover Stability 2.4 GHz AM4 4 Core Processor Designed for Workstation", "Other"),
     ("markif E88 SMOOTH FLYING DRONE FOR KIDS AM1Socket ATX AMD 320 Chipset DDR2 Motherboard for Mobile", "Other"),
     ("ZEBRONICS H61-NVM2P-i3-4GB LGA 1155Socket ATX Intel H61 Chipset DDR3 Motherboard for Desktop", "Motherboard"),

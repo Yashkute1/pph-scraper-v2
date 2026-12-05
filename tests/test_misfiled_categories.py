@@ -6,8 +6,16 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
-    # --- 5 December 2026 photo check of the live site: a VR viewer under Flipkart's RAM title ---
-    ('VISONVR VR WHITE DDR2 2 GB (Dual Channel) Server VR WHITE (VR WHITE)', 'gaming-accessories'),
+    # --- 5 December 2026: VR and AR headsets get their own section ---
+    ('VISONVR VR WHITE DDR2 2 GB (Dual Channel) Server VR WHITE (VR WHITE)', 'vr-headset'),
+    ('Meta Quest 3S 128GB All-in-One VR Headset White', 'vr-headset'),
+    ('Meta Quest 3 512GB, Mixed Reality All-in-One VR Headset White', 'vr-headset'),
+    ('SONY PlayStation VR 2 Headset Motion Controller | Brand New PSVR2|Next Generation VR2 NA GB', 'vr-headset'),
+    ('ASUS ROG XREAL R1 Gaming AR Glasses', 'vr-headset'),
+    ('ANT ESPORTS OCULUS CDOQ2 QUEST 2 CHARGING DOCK', 'vr-headset'),
+    ('VIVIDVXR VR Box 3D Virtual Reality Headset & Ultrapods TWS Earbuds Entertainment Combo 2.6 GHz AM3 2 Core Processor Designed for Mobile', 'vr-headset'),
+    ('Klyron VR Headset for Immersive Gaming Movies and Virtual Reality Experience DDR5 2 GB AMD/ATI Chipset 0 bit 0 MHz Graphics Card', 'vr-headset'),
+    ('DioZone VR Headset 3D Virtual Reality Box with Adjustable Focus HD Lens 2 GB Servers Black SATA Internal Solid State Drive (SSD)', 'vr-headset'),
     # --- 4 December 2026 re-audit of the live site (second pass) ---
     ('Genipap TwinAir Pro X2 AA-63 USB TwinBreeze Fan: 360° Rotatable 5V Cooler for Dash, Desk & Laptop AA63 USB Fan', 'other'),
     ('AR Tapes & Plastics Thermal Cooling Pads (Size 100mmx100mmx4MM) 12W/Mk Conductivity Silicone Pads 1 Fan Ergonomic Cooling Pad', 'thermal-paste'),
@@ -433,8 +441,8 @@ MISFILED = [
     ('CORE i5 9th Gen Processor,H310 Motherboard, 8GB DDR4 RAM, 256GB SSD,Gaming Cabinet, HDMI, VGA, USB Ports, WiFi, Office, Study & use', 'desktop-pc'),
     ('DZAB ASSEMBLED GAMING COMPUTER 1 TB 16 GB 650 Core i5 650 (16 RAM/Nvidia Graphics Card Graphics/1 TB Hard Disk/120 GB SSD Capacity/Windows 10 Home (64-bit)/4 GB Graphics Memory) Mid Tower', 'desktop-pc'),
     ('DZAB ASSEMBLED GAMING COMPUTER 1 TB 8 GB 860 Core i7 860 (8 RAM/Nvidia Graphics Card Graphics/1 TB Hard Disk/120 GB SSD Capacity/Windows 10 Home (64-bit)/2 GB Graphics Memory) Mid Tower', 'desktop-pc'),
-    ('META QUEST 3S 128GB Console Online Gaming Mixed Reality Headset - All-in-One Motion Controller', 'gaming-accessories'),
-    ('Meta Quest 3S 128GB Mixed Reality Headset', 'gaming-accessories'),
+    ('META QUEST 3S 128GB Console Online Gaming Mixed Reality Headset - All-in-One Motion Controller', 'vr-headset'),
+    ('Meta Quest 3S 128GB Mixed Reality Headset', 'vr-headset'),
     ('ASUS B365M TUF PLUS GAMING', 'motherboard'),
     ('ASUS ROG 100W USB-C Adapter AC100-00', 'accessories'),
     ('Keychron Premium Coiled Aviator Cable, USB Type-C, 5-Pin GX16, 108cm, 480Mbps', 'accessories'),
@@ -770,6 +778,10 @@ MISFILED = [
 ]
 
 STAYS = [
+    # --- 5 December 2026: "VR", "XR" and "Vision Pro" as model names are not VR gear ---
+    ('VirtualX VR12 ( Intel Core Ultra 5 225F / AMD Radeon RX 9060 XT 8GB / 32GB RAM DDR5 / 1TB M.2 NVME Gen4 SSD ) Custom Gaming PC', 'desktop-pc'),
+    ('Montech XR Mid-Tower ATX Cabinet (White)', 'pc-case-chassis'),
+    ('GREEN SOUL Vision Pro |WFH|Memory Foam|4D Armrest Gaming Chair Gaming Chair', 'gaming-chair'),
     # --- 5 December 2026: real RAM under the same Flipkart title must stay ---
     ('EVM Laptop RAM DDR3 2 GB Laptop DDR3 (EVMT2G1600S86P)', 'memory-ram'),
     ('Hynix 10600 DDR3 2 GB PC DDR3 (2GB DDR3)', 'memory-ram'),

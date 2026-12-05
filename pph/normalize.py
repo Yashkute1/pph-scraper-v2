@@ -168,9 +168,20 @@ def _console(t):
     return ''
 
 
+# VR and AR headsets (and gear made for them) have their own section. Only titles the rules filed as gaming accessories,
+# headsets or the catch-all move: "VirtualX VR12" gaming PCs, "Montech XR" cases and "Vision Pro" chairs stay put.
+_VR = re.compile(r"\bvr\b|virtual reality|mixed reality|meta quest|\bquest [23]s?\b|\boculus\b|\bpsvr\d?\b|playstation vr|\bar glasses\b|\bxreal\b", A)
+_VR_FROM = ("Gaming Accessories", "Headset", "Components")
+# A gaming headset may list "PC/Mac/PS/VR" among what it works with, so a headset needs the product itself to be VR.
+_VR_HEADSET = re.compile(r"\bvr (box|headset|glasses|goggles|viewer)\b|virtual reality|mixed reality|meta quest|\boculus\b|\bpsvr\d?\b|playstation vr", A)
+
+
 def type_of(title):
     """The site category for a listing title, or "Other" when it is not a PC product."""
     cat = _rules_console(title, _type_of(title))
+    low = str(title).lower()
+    if cat in _VR_FROM and (_VR_HEADSET if cat == "Headset" else _VR).search(low):
+        return "VR Headset"
     # A bare brand ("ZORBES", "Case Club") lands in the catch-all; it says nothing about what the product is.
     if cat == "Components" and len(re.findall(r"[a-z0-9]+", str(title).lower())) < 3:
         return "Other"
