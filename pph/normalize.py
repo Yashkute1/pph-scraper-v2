@@ -183,6 +183,8 @@ def type_of(title):
 # Flipkart lists toys and gadgets with a made-up spec ending: "... 5.4 GHz sTR4 2 Core Processor Designed for Mobile" or
 # "... AM1Socket ATX AMD 320 Chipset DDR2 Motherboard for Mobile". The ending says nothing; the start says what it is.
 _FK_CPU = re.compile(r"\d+(\.\d+)? ghz \S+ \d+ core processor designed for (desktop|mobile|server|workstation|laptop)", A)
+# Flipkart's RAM title: "<name> DDR3 2 GB (Dual Channel) Laptop|PC|Server ...". Sellers put VR viewers there too.
+_FK_RAM = re.compile(r"\s+ddr\d\w*\s+[\d.]+\s*gb\s+(?:\((?:single|dual|quad) channel\)\s+)?(?:pc|laptop|server|desktop|mac)\b", A)
 _FK_BOARD = re.compile(r"\S*socket (e-?atx |micro ?atx |mini ?itx |atx )?(amd |intel )?\S+ chipset ddr\d motherboard for (mobile|desktop|server)", A)
 _COOLING_FAN = r"(cooling|cabinet|pwm|cpu|case|exhaust|motherboard|laptop|replacement) (cooling )?fan\b|\bfan cpu\b|\bcooling pad\b|laptop cooler\b|card cooler\b"
 _TOWER = r"\b(mid|full|mini|micro)[- ]?tower\b|\batx (mid )?(tower|case|cabinet)|\bcabinet with\b|\bcase with\b|\bchassis\b|aquarium|\b\d fans?\b.{0,20}(included|pre-?installed)"
@@ -797,6 +799,9 @@ def _type_of(title):
     fix = _misfile_sweep(t) or _audit_fixes(t)
     if fix:
         return fix
+    m = _FK_RAM.search(t)
+    if m and _s(r"\bvr\b|virtual reality|3d glasses", t[:m.start()]):
+        return 'Gaming Accessories'
     fk = _FK_GPU.search(t) or _FK_SSD.search(t)
     if fk:
         head = t[:fk.start()] + ' '

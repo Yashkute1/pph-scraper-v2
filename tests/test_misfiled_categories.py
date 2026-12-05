@@ -6,6 +6,8 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
+    # --- 5 December 2026 photo check of the live site: a VR viewer under Flipkart's RAM title ---
+    ('VISONVR VR WHITE DDR2 2 GB (Dual Channel) Server VR WHITE (VR WHITE)', 'gaming-accessories'),
     # --- 4 December 2026 re-audit of the live site (second pass) ---
     ('Genipap TwinAir Pro X2 AA-63 USB TwinBreeze Fan: 360° Rotatable 5V Cooler for Dash, Desk & Laptop AA63 USB Fan', 'other'),
     ('AR Tapes & Plastics Thermal Cooling Pads (Size 100mmx100mmx4MM) 12W/Mk Conductivity Silicone Pads 1 Fan Ergonomic Cooling Pad', 'thermal-paste'),
@@ -768,6 +770,10 @@ MISFILED = [
 ]
 
 STAYS = [
+    # --- 5 December 2026: real RAM under the same Flipkart title must stay ---
+    ('EVM Laptop RAM DDR3 2 GB Laptop DDR3 (EVMT2G1600S86P)', 'memory-ram'),
+    ('Hynix 10600 DDR3 2 GB PC DDR3 (2GB DDR3)', 'memory-ram'),
+    ('EVM 2GB 1333MHz DDR3 2 GB (Dual Channel) Laptop DDR3 (EVMT2G1333S86)', 'memory-ram'),
     ('Tobo Mechanical PBT Keycaps Double-Shot PBT Keycap Set, for Mechanical TD-609KM Laptop Keyboard Skin', 'keyboard'),
     ('Zebronics Premium Power Supply, Long Flat Cables, Silent 120mm Fan, 12V 32A, 6+2 PCIe, 4+4 CPU, 4 x SATA, 2 x MOLEX, RGB', 'power-supply'),
     ('Galaxy Lighting 300WPS 300 Watts Gaming PSU with 7 SATA Cables', 'power-supply'),
