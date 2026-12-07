@@ -1400,6 +1400,7 @@ def normalize(raw, store):
     if price > PRICE_CAP.get(category, 2500000):
         return None
     price, mrp = price or mrp, mrp or price
+    mrp = max(mrp, price)        # a "compare-at" price below the price (EliteHubs on sold-out PCs) is not an MRP
     url = str(raw.get("url") or "").strip()
     if price <= 0 or not url:
         return None

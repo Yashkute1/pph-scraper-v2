@@ -95,3 +95,12 @@ def test_a_chip_maker_named_in_passing_is_not_the_brand(title, want):
 ])
 def test_a_chip_maker_that_makes_or_names_the_product_stays(title, want):
     assert brand_of(title).lower() == want.lower()
+
+
+def test_an_mrp_below_the_price_is_not_an_mrp():
+    # EliteHubs publishes compare-at prices below the price on sold-out prebuilt PCs (price 1,91,238, "MRP" 1,22,999)
+    o = normalize({"title": "ArtisanX AG14 ( AMD Ryzen 5 7500F / NVIDIA RTX 5060 8GB / 32GB RAM DDR5 / 1TB M.2 NVME Gen4 SSD ) Custom PC",
+                   "price": "191238.00", "mrp": "122999.00", "url": "https://elitehubs.com/products/a", "in_stock": False}, "elitehubs")
+    assert (o["price"], o["mrp"]) == (191238, 191238)
+    real = normalize({"title": "AMD Ryzen 5 5600 Processor", "price": "11999", "mrp": "16999", "url": "https://a.test/p"}, "elitehubs")
+    assert (real["price"], real["mrp"]) == (11999, 16999)
