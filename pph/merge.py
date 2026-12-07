@@ -73,6 +73,9 @@ def _distinct(cs):
 
 # Laptops and PCs share processor, card and memory names across many configurations; only a full SKU joins them.
 _CONFIGURED = {"Gaming Laptop", "Desktop PC"}
+# A headset model has no part code in most titles ("Meta Quest 3S 128GB"); the model name is the code. Sizes still
+# keep 128 GB and 256 GB apart.
+_VR_MODEL = re.compile(r" (quest (?:pro|\d+s?)|ps ?vr ?2|playstation vr ?2|vision pro|pico \d+(?: ultra)?|vive (?:xr elite|focus vision|pro \d?)) ")
 SKU = 10
 
 
@@ -81,7 +84,7 @@ def merge_map(offers):
     brand and price. A page whose own listings carry two unrelated codes is mixed already and joins nothing."""
     info = defaultdict(lambda: {"codes": defaultdict(int), "prices": [], "cat": None, "brand": None, "n": 0, "chips": set(),
                                  "caps": set(), "lines": set(), "bundle": set(),
-                                 "ddr": set(), "watt": set(), "form": set()})
+                                 "ddr": set(), "watt": set(), "form": set(), "titles": set(), "size": set(), "vr": set()})
     for o in offers:
         g = o.get("group_id")
         if not g or not o.get("price"):
@@ -96,9 +99,16 @@ def merge_map(offers):
         for c in codes(o.get("title")):
             i["codes"][c] += 1
         low = " " + re.sub(r"[^a-z0-9]+", " ", str(o.get("title") or "").lower()) + " "
+        if len(low.split()) >= 3 and len(low.strip()) >= 15:
+            i["titles"].add(low.strip())
         i["caps"] |= {_gb(n, u) for n, u in _CAPACITY.findall(low)}
         if o.get("category") in _CONFIGURED:
             i["caps"] |= {f"{n}in" for n in _SCREEN.findall(low)} | {f"cpu{c}" for c in _CPU.findall(low)}
+        if o.get("category") == "VR Headset":
+            i["vr"] |= {re.sub(r"playstation vr ?2|ps ?vr ?2", "psvr2", m) for m in _VR_MODEL.findall(low)}
+        if o.get("category") not in _CONFIGURED:
+            # a 13 inch and a 16 inch bag, arm or monitor are different products even with one model code
+            i["size"] |= set(_SCREEN.findall(low))
         if o.get("category") in _DDR_CATS:
             i["ddr"] |= {a or b for a, b in _DDR.findall(low)}
         if o.get("category") == "Motherboard":
@@ -127,6 +137,12 @@ def merge_map(offers):
             if i["cat"] in _CONFIGURED and (len(c) < SKU or sum(ch.isalpha() for ch in c) < 3):
                 continue
             by_code[(i["cat"], c)].append(g)
+        # the very same title at two stores is the same product even when it carries no part code: one store gave the
+        # brand and the other did not, so their ids differ ("elgato-elgato-solid-arm" and "elgato-solid-arm")
+        for t in i["titles"]:
+            by_code[(i["cat"], "title " + t)].append(g)
+        for m in i["vr"]:
+            by_code[(i["cat"], "vr " + m)].append(g)
 
     parent = {}
 
@@ -203,7 +219,7 @@ def _conflict(info, ga, gb, exact=False):
             xb = {x for x in cb if isinstance(x, str) and (x.startswith(kind) if kind == "cpu" else x.endswith(kind))}
             if xa and xb and not (xa & xb):
                 return True
-    for key in ("ddr", "watt", "form"):
+    for key in ("ddr", "watt", "form", "size"):
         xa, xb = union(key, ga), union(key, gb)
         if xa and xb and not (xa & xb):
             return True

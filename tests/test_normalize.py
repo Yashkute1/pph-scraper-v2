@@ -67,3 +67,31 @@ def test_late_brand_names_the_part_and_keeps_it_apart_from_other_2tb_drives():
     o = normalize({"title": "EVM 2TB M.2 NVMe Internal SSD", "price": "29900", "url": "https://x.test/a"}, "mdcomputers")
     assert o["brand"] == "EVM"
     assert o["group_id"] == "ssd-2tb-evm"
+
+
+@pytest.mark.parametrize("title,want", [
+    # Flipkart's spec sheet at the end of a title names a chipset, not the maker of the thing sold
+    ("Zorbes GPU Stand DDR2 1 GB NVIDIA Chipset 0 bit 0 MHz Graphics Card", ""),
+    ("Nextar GPU Expansion Card Usb 3.0 PCI-E 1X to 16X Extender Riser Ver 009s Card GDDR4 16 GB NVIDIA Chipset 64 bit 120 MHz Graphics Card", ""),
+    ("Mak World 4 Digi PC Motherboard Diagnostic Card AM2Socket XTX Intel B65 Chipset DDR2 Motherboard for Desktop", ""),
+    ("Gadgetturbo gaming box headset for Ultra smooth vr gaming 3.6 GHz LGA 1156 1 Core Processor Designed for Desktop", ""),
+    # "Core" alone is a product name, not Intel
+    ("COCONUT Core 100M Gaming Cabinet, Mid ATX - Black", ""),
+    ("Fractal Design Pop Air RGB Orange Core TG Clear Tint Case", ""),
+    ("GS5 Pro Qylo Core X Limited Edition", ""),
+])
+def test_a_chip_maker_named_in_passing_is_not_the_brand(title, want):
+    assert brand_of(title) == want
+
+
+@pytest.mark.parametrize("title,want", [
+    ("Intel Core i5-12400F Desktop Processor", "Intel"),
+    ("Core i7 14700K Processor 20 Cores", "Intel"),
+    ("INTEL 660P 2TB M.2 NVME Gen3 Internal Solid State Drive ( SSD )", "Intel"),
+    ("nVIDIA PCI Express Multiplier Riser Card for Mining Device GDDR5 16 GB NVIDIA Chipset 64 bit 120 MHz Graphics Card", "NVIDIA"),
+    ("ZOTAC Gaming GeForce RTX 4060 8GB GDDR6 Graphics Card", "ZOTAC"),
+    ("Etzin NVIDIA 6 Port SATA 3 PCI Express Expansion Card(EPL-752PC) DDR2 1 GB NVIDIA Chipset 8 bit 60 MHz Graphics Card", "NVIDIA"),
+    ("Dell Optiplex 7010 Core i5 3rd Gen 8GB RAM Desktop", "DELL"),
+])
+def test_a_chip_maker_that_makes_or_names_the_product_stays(title, want):
+    assert brand_of(title).lower() == want.lower()

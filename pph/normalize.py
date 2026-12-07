@@ -56,13 +56,23 @@ _LEADING = sorted((b for b in BRANDS if b not in {"INTEL", "AMD", "NVIDIA", "XPG
 _LEADING_ONLY = ("TERABYTE",)
 
 
+# Flipkart's spec sheet at the end of a title ("... 16 GB NVIDIA Chipset 64 bit 120 MHz Graphics Card", "... AM2Socket XTX
+# Intel B65 Chipset DDR2 Motherboard for Desktop", "... 3.6 GHz LGA 1156 1 Core Processor Designed for Desktop") names the
+# category's chipset, not the maker of the riser, stand or headset being sold.
+_CHIP_TAIL = re.compile(r"\s(?:g?ddr\d\w*\s+)?[\d.]+\s*[gm]b\s+\S+(?:\s+\S+)?\s+chipset\s+\d+\s*bit\b.*$"
+                        r"|\s\S*socket\b.*\bchipset\b.*$|\s[\d.]+\s*ghz\b.{0,40}\b\d+\s+core processor designed for\b.*$", re.I | A)
+# "Core" is Intel only as the name of its CPU line: "Core i5", "Core Ultra 7", "Core 2 Duo", "Core 5 120U"
+_INTEL_CORE = re.compile(r" CORE (I[3579]|ULTRA|2 (DUO|QUAD)|M[357]|[3579] \d{3}|SOLO|DUO) ")
+
+
 def brand_of(title):
     """Canonical brand found in ``title`` ('' when none)."""
-    t = " " + _WSA.sub(" ", re.sub(r"[^A-Z0-9. ]+", " ", str(title or "").upper())) + " "
+    title = _CHIP_TAIL.sub("", str(title or ""))
+    t = " " + _WSA.sub(" ", re.sub(r"[^A-Z0-9. ]+", " ", title.upper())) + " "
     # A title that starts with a maker names that maker: "Sony PlayStation 5 ... & Ant Esports Dock", "LG Ultragear ...
     # HP" and "Lenovo V15 ... Arctic Grey" are Sony, LG and Lenovo. Chip makers lead PC titles ("Intel i3 ... NVIDIA"),
     # and XPG and WD_Black are ADATA's and Western Digital's own lines, so those keep the list order.
-    listed = next((BRAND_CANON.get(b) or _title_case(b) for b in BRANDS if " " + b + " " in t), "")
+    listed = next((BRAND_CANON.get(b) or _title_case(b) for b in BRANDS if " " + b + " " in t and (b != "CORE" or _INTEL_CORE.search(t))), "")
     for b in _LEADING:
         if t.startswith(" " + b + " "):
             lead = BRAND_CANON.get(b) or _title_case(b)
@@ -1197,7 +1207,7 @@ def _card_memory(title):
     return [mem.group(1) + "gb"] if chip and mem and chip.group(1) in _MULTI_MEMORY else []
 
 
-_BOARD_VARIANT = re.compile(r"\b([abhxzq]\d{3}m?)-([a-z])\b")
+_BOARD_VARIANT = re.compile(r"\b([abhxzq]\d{3}m?)[- ]([a-z])\b(?!-?atx|\s+elt\b)")       # "B650M-H" and "B650M H"; "B860M A ELT" is Aorus Elite
 _BOARD_WIFI = re.compile(r"\bwi-?fi")
 
 

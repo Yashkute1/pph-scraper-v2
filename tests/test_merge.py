@@ -108,3 +108,43 @@ def test_wifi_and_plain_boards_stay_apart():
     a = page("mb-a", "ASUS Prime Z790-P WIFI DDR5 Intel Motherboard 90MB1CJ0", 21000, "Motherboard", "ASUS")
     b = page("mb-b", "ASUS Prime Z790-P DDR5 Intel Motherboard 90MB1CJ0", 19500, "Motherboard", "ASUS")
     assert joined(a, b) == {}
+
+
+def test_the_same_title_from_two_stores_is_one_page_even_without_a_part_code():
+    # one store says the brand and one does not, so the ids differ ("elgato-elgato-..." against "elgato-...")
+    a = page("acc-elgato-elgato-arm", "Elgato Solid Arm Auxiliary Holding Arm for Cameras, Lights and More", 2400, "Accessories", "Elgato")
+    b = page("acc-elgato-arm", "ELGATO Solid Arm - Auxiliary Holding Arm for Cameras, Lights and more", 2500, "Accessories", "Generic")
+    assert set(joined(a, b).items()) <= {("acc-elgato-elgato-arm", "acc-elgato-arm"), ("acc-elgato-arm", "acc-elgato-elgato-arm")}
+    assert joined(a, b)
+
+
+def test_a_short_or_branded_differently_same_title_does_not_join():
+    a = page("m-a", "Gaming Mouse", 500, "Mouse", "Generic")
+    b = page("m-b", "Gaming Mouse", 520, "Mouse", "Generic")
+    c = page("p-a", "Racing Pedals Pro Set", 9000, "Gaming Accessories", "Moza")
+    d = page("p-b", "Racing Pedals Pro Set", 9100, "Gaming Accessories", "Fanatec")
+    e = page("x-a", "Fanatec CSL Pedals Load Cell Kit", 9000, "Gaming Accessories", "Fanatec")
+    f = page("x-b", "Fanatec CSL Pedals Load Cell Kit", 30000, "Gaming Accessories", "Generic")
+    assert joined(a, b) == {}
+    assert joined(c, d) == {}
+    assert joined(e, f) == {}
+
+
+def test_different_sizes_of_a_bag_or_arm_stay_apart():
+    a = page("acc-a", "TOMTOC DEFENDER-A14 LAPTOP BRIEFCASE 13 INCH-BLACK", 4000, "Accessories", "Tomtoc")
+    b = page("acc-b", "TOMTOC DEFENDER-A14 LAPTOP BRIEFCASE 16 INCH-BLACK", 4400, "Accessories", "Tomtoc")
+    c = page("acc-c", "Tomtoc Defender A14 Laptop Briefcase 16 inch Black", 4300, "Accessories", "Tomtoc")
+    assert joined(a, b) == {}
+    assert joined(b, c) != {}
+
+
+def test_one_vr_headset_model_and_size_is_one_page():
+    a = page("vr-a", "Meta Quest 3S 128GB All-in-One VR Headset White", 29990, "VR Headset", "Meta")
+    b = page("vr-b", "META QUEST 3S 128GB Console Online Gaming Mixed Reality Headset - All-in-One Motion Controller", 30500, "VR Headset", "Meta")
+    c = page("vr-c", "Meta Quest 3S 128GB Mixed Reality Headset", 29500, "VR Headset", "Meta")
+    big = page("vr-d", "Meta Quest 3S 256GB Mixed Reality Headset", 39000, "VR Headset", "Meta")
+    q3 = page("vr-e", "Meta Quest 3 128GB Mixed Reality Headset", 45000, "VR Headset", "Meta")
+    m = joined(a, b, c, big, q3)
+    target = lambda g: m.get(g, g)
+    assert target("vr-a") == target("vr-b") == target("vr-c")
+    assert len({target("vr-a"), target("vr-d"), target("vr-e")}) == 3

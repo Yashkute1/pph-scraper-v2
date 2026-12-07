@@ -429,3 +429,12 @@ def test_board_variant_letters_are_different_boards():
 
 def test_wifi_and_plain_versions_of_a_board_are_different_boards():
     assert _gid("ASUS PRIME B650M-A WIFI DDR5 AMD Motherboard") != _gid("ASUS PRIME B650M-A DDR5 AMD Motherboard")
+
+
+def test_a_board_variant_letter_after_a_space_is_the_same_board_as_after_a_hyphen():
+    assert _gid("GIGABYTE B650M H DDR5 AMD Motherboard") == _gid("GIGABYTE B650M-H DDR5 AMD Motherboard")
+    assert _gid("GIGABYTE B650M H DDR5 AMD Motherboard") != _gid("GIGABYTE B650M K DDR5 AMD Motherboard")
+    assert _gid("Asus ROG STRIX B760 I GAMING WIFI DDR5 Motherboard") != _gid("Asus ROG STRIX B760 F GAMING WIFI DDR5 Intel Motherboard")
+    assert _gid("MSI PRO H610M E DDR4 LGA 1700Socket Micro-ATX Intel H610 Chipset DDR4 Motherboard for Desktop").endswith("-h610me")
+    # Gigabyte's short name for Aorus Elite is "B860M A ELT": the A is not a variant letter
+    assert "b860ma" not in _gid("Gigabyte B860M Aorus Elite WiFi6E ICE LGA 1851 mATX Motherboard B860M A ELT WF6E ICE")
