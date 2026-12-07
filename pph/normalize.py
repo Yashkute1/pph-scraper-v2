@@ -259,7 +259,7 @@ def _misfile_sweep(t):
         return 'Other'
     if _s(r"^.{0,30}\bled strips?\b", head) and not _s(r"\b(cabinet|case|tower)\b.{0,10}\bwith\b|\bfan\b", head):
         return 'Accessories'
-    if _s(r"\bmonitor arms?\b|\bmonitor light ?bar\b|\bscreen ?bar\b", head):
+    if _s(r"\b(monitor arms?|monitor light ?bar|screen ?bar)\b", head) and not _s(r"\bmonitor\b.{0,40}\b(works|compatible) with\b", head):
         return 'Accessories'
     if _s(r"^.{0,40}\blaptop (handbag|briefcase|bag|sleeve|backpack)\b|^.{0,40}\b(briefcase|handbag)\b", head) and not _s(r"\bcore ?(i[3579]|ultra)\b|\bryzen\b|\d+ ?gb\b.{0,20}\b(ssd|ram)\b", t):
         return 'Accessories'
@@ -268,7 +268,7 @@ def _misfile_sweep(t):
     # a Surface type cover is a keyboard, not a laptop
     if _s(r"\bsurface pro \d+ (flex )?keyboard\b", head):
         return 'Keyboard'
-    if _s(r"\bmemory module radiator\b|\bmemory lighting kit\b|\bram (heat ?sink|cooler|lighting)\b", head):
+    if _s(r"\bmemory module radiator\b|\bmemory lighting kit\b|\bram (heat ?sink|cooler|lighting)\b", head) and not _s(r"\b([4-9]|\d\d+) ?gb\b", head):    # Flipkart lists heat sinks as "1 GB"
         return 'Accessories'
     # a keyboard, mouse and headset set
     if _s(r"^.{0,40}\b3 in 1 mechanical kit\b", head):
@@ -285,7 +285,7 @@ def _misfile_sweep(t):
     if _s(r"\b(ssd|m\.?2|nvme|hdd|hard (disk|drive)|solid state)\b|hdd_ssd", t) and (
             (_s(r"^.{0,110}\b(heat ?sinks?|heats|ssd cooler|convert adapter|extension adapter|protective case|enclsure|enclosure|sata case|3\.5 inch case|"
                 r"hard (drive|disk) (cover|casi\w*)|disk cover|for cd/dvd drive slot|tv tuner card|xpander|hyper m\.?2)\b", t[:130])
-             and not _s(r"\b\d+ ?(gb|tb)\b|without heat ?sink|\bfan\b", t[:130]))
+             and not _s(r"\b\d+ ?(gb|tb)\b", t) and not _s(r"without heat ?sink|\bfan\b", t[:130]))
             or _s(r"internal (solid state|hard disk)[^()]*\((hdd|ssd)\) \(.*\b(adapter|converter|ide|cd-rom|cable tester|heat ?sink)\b", t)
             or _s(r"internal solid state hybrid drive \(.*\bconverter\b", t)):
         return 'Accessories'
@@ -1208,7 +1208,7 @@ def _card_memory(title, key=""):
     return [size] if chip and mem and chip.group(1) in _MULTI_MEMORY and size not in str(key).split("-") else []
 
 
-_BOARD_VARIANT = re.compile(r"\b([abhxzq]\d{3}m?)[- ]([a-z])\b(?!-?atx|\s+elt\b)")       # "B650M-H" and "B650M H"; "B860M A ELT" is Aorus Elite
+_BOARD_VARIANT = re.compile(r"\b([abhxzq]\d{3}m?)[- ](?!m\b)([a-z])\b(?!-?atx|\s+elt\b)")       # "B650M-H" and "B650M H"; "B860M A ELT" is Aorus Elite
 _BOARD_WIFI = re.compile(r"\bwi-?fi")
 
 

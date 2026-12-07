@@ -456,3 +456,10 @@ def test_a_stored_id_naming_a_brand_the_title_no_longer_has_is_remade():
     # "Core" in a cabinet's name used to make it Intel's
     t = "COCONUT Core 100M Gaming Cabinet, Mid ATX - Black"
     assert recategorize(t, "PC Case/Chassis", "pc-case-chassis-intel-100m-coconut", "Generic") == ("PC Case/Chassis", "pc-case-chassis-100m")
+
+
+def test_a_spaced_m_is_the_board_size_not_a_variant():
+    from pph.normalize import _board_variant
+    assert _board_variant("Gigabyte B550 M AORUS Elite AM4 Motherboard") == []
+    assert _board_variant("Biostar H310 M.2 Motherboard") == []
+    assert _board_variant("ASUS PRIME B650M-A Motherboard") == ["b650ma"]

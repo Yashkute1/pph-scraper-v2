@@ -962,6 +962,12 @@ STAYS = [
     ('LAPCARE Cube IV Mini UPS for WiFi Router| Up to 4 Hours PowerBackup |Router UPS Compatible with 12V <3A Routers, FTTH, Modem, Set Top Box, Automatic Switching| Battery 4000mah & Smart Charging', 'ups'),
     ('TOALLIN 2K QHD Webcam for Windows Hello Face Login, IR Facial Recognition', 'webcam'),
     ('4K 3.0 Webcam Wide Angle Computer Camera for Laptops Meetings Conferences Live Streaming', 'webcam'),
+    # invented titles for the code review of 8 December 2026: a drive sold with a heat sink is still the drive, whatever
+    # length the title runs to before its capacity; a monitor that "works with monitor arms" is a monitor
+    ('Acme NV9 PRO PCIe Gen5 NVMe M.2 Internal Gaming SSD with Heatsink, Up to 12,000 MB/s, Built for Desktop PCs and Consoles, Dynamic Thermal Guard, 2TB', 'ssd'),
+    ('Acme 990 EVO Plus with Heatsink PCIe 4.0 NVMe M.2 Internal SSD for PS5 and Gaming PCs, Read Speeds Up to 7,250 MB/s, Thermal Control Coating, 4TB', 'ssd'),
+    ('Acme UltraView 27 inch QHD Gaming Monitor, VESA, works with monitor arms', 'monitor'),
+    ('Acme Vortex 32GB DDR5 6000MHz CL30 Desktop RAM with RAM Heatsink and ARGB Lighting', 'memory-ram'),
 ]
 
 

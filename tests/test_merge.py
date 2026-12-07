@@ -157,3 +157,10 @@ def test_vr_accessories_that_name_a_headset_do_not_join_it_or_each_other():
     q3s = page("vr-e", "Elite Strap for Meta Quest 3S with Battery", 2600, "VR Headset", "Generic")
     assert joined(dock, strap) == {}
     assert joined(both, q3s) == {}
+
+
+def test_memory_of_different_speeds_stays_apart():
+    # the id check splits a 5600 MHz kit off a 6000 MHz page; the join must not put it back
+    a = page("ram-a", "Acme Fury Beast 32GB Kit KF560C36 DDR5 6000MHz Desktop RAM", 10000, "Memory/RAM", "Kingston")
+    b = page("ram-b", "Acme Fury Beast 32GB Kit KF560C36 DDR5 5600MHz Desktop RAM", 9800, "Memory/RAM", "Kingston")
+    assert joined(a, b) == {}
