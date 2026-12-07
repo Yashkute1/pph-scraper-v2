@@ -420,3 +420,26 @@ def test_an_older_scrape_never_undoes_a_newer_answer_from_the_server(db, server_
     newer = day(0) + timedelta(hours=8)
     write_store(db, "amazon", [am(1, 650, newer)], day(0) + timedelta(hours=9), blocked=False)
     assert row(db, 1, "price, in_stock, price_at") == (650, 1, newer)
+
+
+def test_an_offer_a_scrape_gives_a_new_id_keeps_its_old_address(db):
+    """A rule change can give a part a new id at its next scrape; the old page address must send shoppers on."""
+    from pph.sql_db import write_rollup, write_store
+    write_store(db, "a", [o("a", 1, gid="ssd-msi-old")], T0, blocked=False)
+    write_rollup(db, T0)
+    write_store(db, "a", [o("a", 1, gid="ssd-msi-new")], day(1), blocked=False)
+    write_rollup(db, day(1))
+    assert q(db, "SELECT group_id FROM products") == (("ssd-msi-new",),)
+    assert q(db, "SELECT old_id, group_id FROM group_redirects") == (("ssd-msi-old", "ssd-msi-new"),)
+
+
+
+def test_redirect_chains_end_at_the_live_page(db):
+    from pph.sql_db import write_rollup, write_store
+    write_store(db, "a", [o("a", 1, gid="ssd-msi-v1")], T0, blocked=False)
+    write_rollup(db, T0)
+    write_store(db, "a", [o("a", 1, gid="ssd-msi-v2")], day(1), blocked=False)
+    write_rollup(db, day(1))
+    write_store(db, "a", [o("a", 1, gid="ssd-msi-v3")], day(2), blocked=False)
+    write_rollup(db, day(2))
+    assert sorted(q(db, "SELECT old_id, group_id FROM group_redirects")) == [("ssd-msi-v1", "ssd-msi-v3"), ("ssd-msi-v2", "ssd-msi-v3")]

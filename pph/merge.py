@@ -75,6 +75,8 @@ def _distinct(cs):
 _CONFIGURED = {"Gaming Laptop", "Desktop PC"}
 # A headset model has no part code in most titles ("Meta Quest 3S 128GB"); the model name is the code. Sizes still
 # keep 128 GB and 256 GB apart.
+# ...but only for the headset itself: a strap, dock or cover "for Quest 3" names the headset it fits
+_VR_PART = re.compile(r" (for|compatible|fits?|strap|dock|docking|stand|case|cover|charg\w*|lens|protector|cable|battery|controllers? only|grips?|holder) ")
 _VR_MODEL = re.compile(r" (quest (?:pro|\d+s?)|ps ?vr ?2|playstation vr ?2|vision pro|pico \d+(?: ultra)?|vive (?:xr elite|focus vision|pro \d?)) ")
 SKU = 10
 
@@ -104,7 +106,7 @@ def merge_map(offers):
         i["caps"] |= {_gb(n, u) for n, u in _CAPACITY.findall(low)}
         if o.get("category") in _CONFIGURED:
             i["caps"] |= {f"{n}in" for n in _SCREEN.findall(low)} | {f"cpu{c}" for c in _CPU.findall(low)}
-        if o.get("category") == "VR Headset":
+        if o.get("category") == "VR Headset" and not _VR_PART.search(low):
             i["vr"] |= {re.sub(r"playstation vr ?2|ps ?vr ?2", "psvr2", m) for m in _VR_MODEL.findall(low)}
         if o.get("category") not in _CONFIGURED:
             # a 13 inch and a 16 inch bag, arm or monitor are different products even with one model code

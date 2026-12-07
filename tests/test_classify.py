@@ -438,3 +438,21 @@ def test_a_board_variant_letter_after_a_space_is_the_same_board_as_after_a_hyphe
     assert _gid("MSI PRO H610M E DDR4 LGA 1700Socket Micro-ATX Intel H610 Chipset DDR4 Motherboard for Desktop").endswith("-h610me")
     # Gigabyte's short name for Aorus Elite is "B860M A ELT": the A is not a variant letter
     assert "b860ma" not in _gid("Gigabyte B860M Aorus Elite WiFi6E ICE LGA 1851 mATX Motherboard B860M A ELT WF6E ICE")
+
+
+def test_a_board_id_says_wifi_once():
+    from pph.normalize import group_id
+    assert group_id("Gigabyte", "b860m-ds3h-wifi6e", "Gigabyte B860M DS3H WIFI6E Motherboard", "Motherboard") == "motherboard-gigabyte-b860m-ds3h-wifi6e"
+    assert group_id("ASUS", "b650m-plus-tuf", "ASUS TUF B650M-Plus WiFi Motherboard", "Motherboard") == "motherboard-asus-b650m-plus-tuf-wifi"
+
+
+def test_a_card_id_says_its_memory_once():
+    from pph.normalize import group_id
+    assert group_id("MSI", "3050-8gb-ventus", "MSI RTX 3050 Ventus 8GB Graphics Card", "Graphics Card") == "graphics-card-msi-3050-8gb-ventus"
+
+
+def test_a_stored_id_naming_a_brand_the_title_no_longer_has_is_remade():
+    from pph.normalize import recategorize
+    # "Core" in a cabinet's name used to make it Intel's
+    t = "COCONUT Core 100M Gaming Cabinet, Mid ATX - Black"
+    assert recategorize(t, "PC Case/Chassis", "pc-case-chassis-intel-100m-coconut", "Generic") == ("PC Case/Chassis", "pc-case-chassis-100m")

@@ -228,7 +228,7 @@ def write_store(db, store, offers, now, blocked, started=None, note="", complete
         run = {"store": store, "started": started or now, "finished": now, "status": status, "fetched": len(unique),
                "written": 0, "previous_count": previous, "note": note}
         if unique and status != "failed":
-            kept = {r["id"]: r for r in _rows(cur, "SELECT id, history, price, mrp, in_stock, image, price_at, image_at, api_tried FROM offers WHERE store=%s", (store,))}
+            kept = {r["id"]: r for r in _rows(cur, "SELECT id, history, price, mrp, in_stock, image, price_at, image_at, api_tried, group_id FROM offers WHERE store=%s", (store,))}
             existing = {i: r["history"] for i, r in kept.items()}
             day = now.strftime("%Y-%m-%d")
             rows = []
@@ -241,6 +241,11 @@ def write_store(db, store, offers, now, blocked, started=None, note="", complete
                 rows.append(offer_row(oid, doc))
             _upsert_offers(cur, rows)
             run["written"] = len(rows)
+            # a rule change gave a part a new id: its old page address sends shoppers on (the roll-up drops the
+            # redirect again if another store still lists the part under the old id)
+            _many(cur, "REPLACE INTO group_redirects (old_id, group_id, created) VALUES (%s,%s,%s)",
+                  sorted({(kept[oid]["group_id"], o["group_id"], now) for oid, o in unique.items()
+                          if oid in kept and kept[oid].get("group_id") and o.get("group_id") and kept[oid]["group_id"] != o["group_id"]}))
         if ok:
             # Every offer this run saw now has last_seen = now, so "unseen" is everything older for this store.
             unseen = "store=%s AND (last_seen IS NULL OR last_seen<%s)"
@@ -384,6 +389,12 @@ def recategorize_offers(db, now):
               [(old, new, now) for old, new in moved.items() if old and new and old != new])
         # an address that was sent on and is now a product again needs no redirect
         cur.execute("DELETE r FROM group_redirects r JOIN offers o ON o.group_id = r.old_id")
+        # old -> new -> newer: send the old address straight to the live page
+        for _ in range(5):
+            cur.execute("UPDATE group_redirects r JOIN group_redirects n ON n.old_id = r.group_id SET r.group_id = n.group_id "
+                        "WHERE r.old_id <> n.group_id")
+            if not cur.rowcount:
+                break
     return {"recategorized": len(changed), "removed": len(gone), "redirects": len(moved), "merged": len(joined)}
 
 

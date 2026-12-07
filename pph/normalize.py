@@ -1197,26 +1197,29 @@ def _name_words(title, brand, key=""):
     return sorted(out)
 
 
-def _card_memory(title):
+def _card_memory(title, key=""):
     """["8gb"] for a card on a chip sold with more than one memory size (RTX 3050 6 GB and 8 GB are two products);
     [] otherwise, so other cards keep the page they had."""
     t = re.sub(r"(\d{3,4})\s*(ti|super|xtx|xt|gre)\b", r"\1\2", " " + _DOTS.sub(" ", str(title).lower()) + " ")
     t = re.sub(r"(\d+)\s*gb\b", r"\1gb", t)
     chip = re.search(r"\b(?:rtx|gtx|gt|rx|arc)\s*([a-z]?\d{3,4}(?:ti|super|xtx|xt|gre)?)\b", t)
     mem = re.search(r"\b(\d{1,2})gb\b", t)
-    return [mem.group(1) + "gb"] if chip and mem and chip.group(1) in _MULTI_MEMORY else []
+    size = mem and mem.group(1) + "gb"
+    return [size] if chip and mem and chip.group(1) in _MULTI_MEMORY and size not in str(key).split("-") else []
 
 
 _BOARD_VARIANT = re.compile(r"\b([abhxzq]\d{3}m?)[- ]([a-z])\b(?!-?atx|\s+elt\b)")       # "B650M-H" and "B650M H"; "B860M A ELT" is Aorus Elite
 _BOARD_WIFI = re.compile(r"\bwi-?fi")
 
 
-def _board_variant(title):
+def _board_variant(title, key=""):
     """["h610ms"] for "H610M-S": the letter after a chipset names a different board (H610M-B, -E, -G, -S). WiFi is
     a different board too ("PRIME B650M-A" and "PRIME B650M-A WIFI")."""
     low = str(title or "").lower()
     m = _BOARD_VARIANT.search(low)
-    return ([m.group(1) + m.group(2)] if m else []) + (["wifi"] if _BOARD_WIFI.search(low) else [])
+    said = str(key).split("-")
+    wifi = _BOARD_WIFI.search(low) and not any(x.startswith("wifi") for x in said)
+    return ([m.group(1) + m.group(2)] if m else []) + (["wifi"] if wifi else [])
 
 
 def group_id(brand, mk, title, category):
@@ -1229,9 +1232,9 @@ def group_id(brand, mk, title, category):
         # "120mm" or "pro" alone would put every brand's 120 mm cooler or "Pro" keyboard on one page.
         key = "-".join([key] + _name_words(title, brand, key))
     if category == "Graphics Card":
-        key = "-".join([key] + _card_memory(title))
+        key = "-".join([key] + _card_memory(title, key))
     elif category == "Motherboard":
-        key = "-".join([key] + _board_variant(title))
+        key = "-".join([key] + _board_variant(title, key))
     base = _NONALNUM.sub("-", (str(category or "") + "-" + str(brand or "") + "-" + key).lower()).strip("-")
     clean = re.sub(r"-?generic-?", "-", base, count=1).strip("-")
     return clean or _NONALNUM.sub("-", str(title or "").lower()).strip("-")[:48]
@@ -1255,6 +1258,12 @@ def _contradicts(title, category, gid, fresh, brand):
         # the part-code join puts it back
         other = next((b for b in _BRAND_SLUGS if b and rest.startswith(b + "-")), None)
         if not other or (not mine.startswith(other) and not other.startswith(mine)):
+            return True
+    elif brand in (None, "", "Generic"):
+        # a stored id naming a brand the title no longer has ("Core" in a cabinet's name once made it Intel's)
+        other = next((b for b in _BRAND_SLUGS if b and rest.startswith(b + "-")), None)
+        named = " " + _NONALNUM.sub(" ", _CHIP_TAIL.sub("", str(title or "")).lower()) + " "
+        if other and not fresh[len(prefix):].startswith(other + "-") and " " + other.replace("-", " ") + " " not in named:
             return True
     low, parts = str(title or "").lower(), gid.split("-")
     for _, in_id, in_title in _SPEC_KINDS:

@@ -104,3 +104,8 @@ def test_an_mrp_below_the_price_is_not_an_mrp():
     assert (o["price"], o["mrp"]) == (191238, 191238)
     real = normalize({"title": "AMD Ryzen 5 5600 Processor", "price": "11999", "mrp": "16999", "url": "https://a.test/p"}, "elitehubs")
     assert (real["price"], real["mrp"]) == (11999, 16999)
+
+
+def test_gamer_storm_is_deepcool():
+    # DeepCool sells its PN-series power supplies as "Gamer Storm"
+    assert brand_of("Gamer Storm PN750M 750 Watt 80 Plus Gold ATX 3.1 Power Supply") == "DeepCool"

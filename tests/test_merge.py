@@ -148,3 +148,12 @@ def test_one_vr_headset_model_and_size_is_one_page():
     target = lambda g: m.get(g, g)
     assert target("vr-a") == target("vr-b") == target("vr-c")
     assert len({target("vr-a"), target("vr-d"), target("vr-e")}) == 3
+
+
+def test_vr_accessories_that_name_a_headset_do_not_join_it_or_each_other():
+    dock = page("vr-b", "AMVR Charging Dock for Quest 3", 2600, "VR Headset", "Generic")
+    strap = page("vr-c", "KIWI design Strap for Quest 3", 2500, "VR Headset", "Generic")
+    both = page("vr-d", "Charging Dock for Meta Quest 3 and Quest 3S", 2500, "VR Headset", "Generic")
+    q3s = page("vr-e", "Elite Strap for Meta Quest 3S with Battery", 2600, "VR Headset", "Generic")
+    assert joined(dock, strap) == {}
+    assert joined(both, q3s) == {}
