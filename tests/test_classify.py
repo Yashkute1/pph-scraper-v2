@@ -121,7 +121,7 @@ def test_rollup_regroups_an_offer_whose_id_was_vague():
     cat, gid = recategorize(t, "Fans & Cooling", "fans-cooling-deepcool-120mm", "Deepcool")
     assert cat == "Fans & Cooling" and gid != "fans-cooling-deepcool-120mm" and "assassin" in gid
     # a clear model number is left alone
-    assert recategorize("MSI B550M-A Pro Motherboard", "Motherboard", "motherboard-msi-b550m", "MSI") == ("Motherboard", "motherboard-msi-b550m")
+    assert recategorize("MSI B550M PRO-VDH Motherboard", "Motherboard", "motherboard-msi-b550m", "MSI") == ("Motherboard", "motherboard-msi-b550m")
 
 
 @pytest.mark.parametrize("title,want", [
@@ -364,3 +364,68 @@ def test_terabyte_names_the_maker_only_at_the_start():
     assert len(ids) == 1 and next(iter(ids)).startswith("speakers-terabyte-")
     assert _gid("BigPlayer E-02B USB Multimedia Desktop Speakers Compact Wired Audio Pair") not in ids
     assert brand_of("Generic 1 Terabyte NVMe SSD") != "Terabyte"
+
+
+# --- 8 December 2026: a stored id that contradicts its own title is made again, so a wrongly joined page splits ---
+@pytest.mark.parametrize("title,cat,stored,brand", [
+    ("ACER Predator Hermes RGB 32GB ( 16GBx2 ) DDR5 7200MHz RAM (Black) ( CL34 )", "Memory/RAM", "memory-ram-g-skill-16gbx2-32gb-3600mhz-ddr4", "Acer"),
+    ("G.Skill Trident Z5 RGB 32GB (16GBx2) DDR5 6000MHz RAM (Matte Black) F5-6000J3636F16GX2-TZ5RK", "Memory/RAM", "memory-ram-g-skill-16gbx2-32gb-3600mhz-ddr4", "G.Skill"),
+    ("Asus Prime B760M-A DDR5 B760 Motherboard", "Motherboard", "motherboard-asus-b760m-ddr4-prime", "ASUS"),
+    ("Antec NE1300G M ATX 3.0 SMPS 1000W 80 Plus Gold Power Supply", "Power Supply", "power-supply-antec-1300w-ne1300g", "Antec"),
+    ("ASUS Dual GeForce RTX 3050 6GB Nvidia Graphic Card", "Graphics Card", "graphics-card-asus-3050-dual", "ASUS"),
+])
+def test_recategorize_splits_a_page_that_names_another_product(title, cat, stored, brand):
+    from pph.normalize import recategorize
+    new_cat, gid = recategorize(title, cat, stored, brand)
+    assert new_cat == cat and gid != stored and gid == _gid(title)
+
+
+@pytest.mark.parametrize("title,cat,stored,brand", [
+    ("Crucial P3 Plus 1TB PCIe 4.0 3D NAND NVMe M.2 SSD CT1000P3PSSD8", "SSD", "ssd-crucial-1tb-ct1000p3pssd8-p3-plus", "Crucial"),
+    ("ASUS Dual GeForce RTX 4060 OC 8GB Graphics Card", "Graphics Card", "graphics-card-asus-4060-dual", "ASUS"),
+    ("Corsair Vengeance LPX 32GB (16GBX2) DDR4 3600MHz C18RAM - Black", "Memory/RAM", "memory-ram-corsair-16gbx2-32gb-3600mhz-c18ram-ddr4", "Corsair"),
+    ("ASUS TUF Gaming B760M-Plus D4 Intel Motherboard", "Motherboard", "motherboard-asus-b760m-d4-plus-tuf", "ASUS"),
+])
+def test_recategorize_keeps_a_page_that_fits_its_title(title, cat, stored, brand):
+    from pph.normalize import recategorize
+    assert recategorize(title, cat, stored, brand) == (cat, stored)
+
+
+def test_cards_sold_with_two_memory_sizes_get_two_pages():
+    assert _gid("ASUS Dual GeForce RTX 3050 6GB Nvidia Graphic Card") != _gid("ASUS Dual GeForce RTX 3050 8GB Nvidia Graphic Card")
+    assert _gid("ASUS Dual GeForce RTX 4060 Ti 8GB Graphic Card") != _gid("ASUS Dual GeForce RTX 4060 Ti 16GB Graphic Card")
+    # a card sold with one memory size keeps the page it had
+    assert _gid("ASUS Dual GeForce RTX 4060 OC 8GB Graphics Card") == _gid("ASUS Dual GeForce RTX 4060 OC Graphics Card")
+
+
+def test_branded_kits_need_a_name_not_just_their_layout_and_timings():
+    assert _gid("Acer Predator Pallas II 32GB (16GBx2) 6000MHz CL30 DDR5 RAM") != _gid("ACER Predator Vesta II 32GB ( 16GBx2 ) 6000MHz DDR5 RAM (Black) ( CL30 )")
+
+
+def test_a_branded_listing_leaves_a_page_without_its_brand():
+    from pph.normalize import recategorize
+    t = "G.Skill Ripjaws 16GB (16GBx1) DDR4 3200MHz LAPTOP MEMORY"
+    assert recategorize(t, "Memory/RAM", "memory-ram-16gb-3200-ddr4-zm16gud320", "G.Skill") == ("Memory/RAM", _gid(t))
+
+
+def test_more_cards_sold_with_two_memory_sizes():
+    assert _gid("MSI GEFORCE GT 730 4GB GRAPHIC CARD") != _gid("MSI GeForce GT 730 OC 2GB Nvidia Graphic Card")
+    assert _gid("GIGABYTE Radeon RX 570 Gaming 4GB AMD Graphics Card") != _gid("GIGABYTE Radeon RX 570 Gaming 8GB AMD Graphic Card")
+
+
+def test_a_board_leaves_a_page_whose_id_names_no_memory_generation():
+    from pph.normalize import recategorize
+    t = "ASUS TUF Gaming B760M-Plus DDR5 Intel Motherboard"
+    assert recategorize(t, "Motherboard", "motherboard-asus-b760m-plus-tuf", "ASUS") == ("Motherboard", _gid(t))
+
+
+def test_board_variant_letters_are_different_boards():
+    assert _gid("MSI Pro H610M-B EX DDR4 Intel Motherboard") != _gid("MSI Pro H610M-S DDR4 Intel Motherboard")
+    assert _gid("Asus Prime B760M-A DDR5 B760 Motherboard") != _gid("Asus Prime B760M-K DDR5 Motherboard")
+    from pph.normalize import recategorize
+    t = "MSI PRO H610M-G DDR4 Motherboard"
+    assert recategorize(t, "Motherboard", "motherboard-msi-ddr4-h610m-pro", "MSI") == ("Motherboard", _gid(t))
+
+
+def test_wifi_and_plain_versions_of_a_board_are_different_boards():
+    assert _gid("ASUS PRIME B650M-A WIFI DDR5 AMD Motherboard") != _gid("ASUS PRIME B650M-A DDR5 AMD Motherboard")

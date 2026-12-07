@@ -62,3 +62,49 @@ def test_different_brands_never_join():
     c = page("mon-c", "Acer 27 inch LS27C310EAWXXL", 12000, "Monitor", "Acer")
     assert joined(a, c) == {}
     assert joined(a, b) == {"mon-b": "mon-a"}     # a listing with no brand can join a branded one on a long code
+
+
+# --- 8 December 2026 audit: listings that held different products ---
+def test_kit_layouts_are_specs_not_part_codes():
+    assert codes("ACER Predator Hermes RGB 32GB ( 16GBx2 ) DDR5 7200MHz RAM (Black) ( CL34 )") == set()
+    assert codes("ADATA 32GB ( 32GBx1 ) 5600MHz R-DIMM DDR5 RAM ( CL46 )") == set()
+
+
+def test_a_page_without_a_brand_cannot_bridge_two_brands():
+    plain = page("ram-a", "32GB Kit HX2X16 DDR5 6000MHz Desktop RAM", 10000, "Memory/RAM", "Generic")
+    acer = page("ram-b", "Acer Predator 32GB Kit HX2X16 DDR5 6000MHz RAM", 10200, "Memory/RAM", "Acer")
+    corsair = page("ram-c", "Corsair Vengeance 32GB Kit HX2X16 DDR5 6000MHz RAM", 10100, "Memory/RAM", "Corsair")
+    m = joined(plain, acer, corsair)
+    target = lambda g: m.get(g, g)
+    assert target("ram-b") != target("ram-c")
+
+
+def test_ddr4_and_ddr5_versions_stay_apart():
+    d4 = page("mb-a", "ASUS Prime B760M-A D4 Intel Motherboard", 11000, "Motherboard", "ASUS")
+    d5 = page("mb-b", "Asus Prime B760M-A DDR5 B760 Motherboard", 11500, "Motherboard", "ASUS")
+    d4b = page("mb-c", "ASUS Prime B760M-A DDR4 Intel Motherboard", 10900, "Motherboard", "ASUS")
+    assert joined(d4, d5) == {}
+    assert joined(d4, d4b) != {}
+
+
+def test_power_supplies_of_different_wattage_stay_apart():
+    a = page("psu-a", "Antec NE1300G M ATX 3.0 1300W 80 Plus Gold Power Supply", 16000, "Power Supply", "Antec")
+    b = page("psu-b", "Antec NE1300G M ATX 3.0 SMPS 1000W 80 Plus Gold Power Supply", 15500, "Power Supply", "Antec")
+    assert joined(a, b) == {}
+
+
+def test_sensor_names_and_weights_are_specs_not_part_codes():
+    assert codes("AULA SC800 TRI-MODE WIRELESS ULTRA-LIGHTWEIGHT GAMING MOUSE | 37GRAMS, PAW3395 Sensor") == set()
+    assert codes("Logitech G502 X Plus with HERO 25K and PMW3389") == set()
+
+
+def test_laptop_and_desktop_memory_stay_apart():
+    lap = page("ram-a", "G.Skill Ripjaws 16GB (16GBx1) DDR4 3200MHz LAPTOP MEMORY F4-3200C22S-16GRS", 4000, "Memory/RAM", "G.Skill")
+    desk = page("ram-b", "G.Skill Ripjaws V 16GB (16GBx1) DDR4 3200MHz Desktop RAM F4-3200C22S-16GRS", 4100, "Memory/RAM", "G.Skill")
+    assert joined(lap, desk) == {}
+
+
+def test_wifi_and_plain_boards_stay_apart():
+    a = page("mb-a", "ASUS Prime Z790-P WIFI DDR5 Intel Motherboard 90MB1CJ0", 21000, "Motherboard", "ASUS")
+    b = page("mb-b", "ASUS Prime Z790-P DDR5 Intel Motherboard 90MB1CJ0", 19500, "Motherboard", "ASUS")
+    assert joined(a, b) == {}

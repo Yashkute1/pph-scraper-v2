@@ -1085,9 +1085,15 @@ def model_key(title):
     return "-".join(sorted(set(tk)))[:90]
 
 
+# Graphics chips sold with more than one memory size.
+_MULTI_MEMORY = frozenset(["710", "730", "470", "570", "580", "2060super", "1050ti", "2060", "3050", "3060", "3080", "4060ti", "5060ti", "6500xt", "7600xt", "9060xt", "a770"])
+
 # Key parts that say what size or kind a thing is, not which model it is: "120mm", "1tb", "16gb", "v2", "1080p", "ps5".
 _VAGUE = re.compile(r"^(\d+(\.\d+)?(mm|cm|mb|gb|tb|kg|hz|mhz|ghz|rpm|mah|pcs|inch|ft|ml|mbps|gbps|db|w)|\d{1,3}g|v\d+|\d{3,4}p|[248]k"
-                    r"|(19|20)\d\d|ps[1-5]|usb\d?|ddr\d|gddr\d|wifi\d|\d)$")
+                    r"|(19|20)\d\d|ps[1-5]|usb\d?|ddr\d|gddr\d|wifi\d|\d"
+                    # memory kit layout, timings and speed name no model even with a brand: Acer's Pallas II and
+                    # Vesta II are both "16gbx2 6000mhz cl30"
+                    r"|\d+(gb|tb)x\d+|\d+x\d+(gb|tb)|cl\d{1,2}|\d{4,5}mts?)$")
 # Words that describe the kind of product rather than name it, left out when a name is needed to tell parts apart.
 _DESC = frozenset("""cpu gpu air cooler cooling liquid fan fans case cabinet chassis tower mid full atx matx itx eatx micro mini gaming gamer
     wireless wired bluetooth usb black white red blue grey gray silver pink green purple yellow orange rgb argb led mouse mice keyboard
@@ -1130,6 +1136,28 @@ def _name_words(title, brand, key=""):
     return sorted(out)
 
 
+def _card_memory(title):
+    """["8gb"] for a card on a chip sold with more than one memory size (RTX 3050 6 GB and 8 GB are two products);
+    [] otherwise, so other cards keep the page they had."""
+    t = re.sub(r"(\d{3,4})\s*(ti|super|xtx|xt|gre)\b", r"\1\2", " " + _DOTS.sub(" ", str(title).lower()) + " ")
+    t = re.sub(r"(\d+)\s*gb\b", r"\1gb", t)
+    chip = re.search(r"\b(?:rtx|gtx|gt|rx|arc)\s*([a-z]?\d{3,4}(?:ti|super|xtx|xt|gre)?)\b", t)
+    mem = re.search(r"\b(\d{1,2})gb\b", t)
+    return [mem.group(1) + "gb"] if chip and mem and chip.group(1) in _MULTI_MEMORY else []
+
+
+_BOARD_VARIANT = re.compile(r"\b([abhxzq]\d{3}m?)-([a-z])\b")
+_BOARD_WIFI = re.compile(r"\bwi-?fi")
+
+
+def _board_variant(title):
+    """["h610ms"] for "H610M-S": the letter after a chipset names a different board (H610M-B, -E, -G, -S). WiFi is
+    a different board too ("PRIME B650M-A" and "PRIME B650M-A WIFI")."""
+    low = str(title or "").lower()
+    m = _BOARD_VARIANT.search(low)
+    return ([m.group(1) + m.group(2)] if m else []) + (["wifi"] if _BOARD_WIFI.search(low) else [])
+
+
 def group_id(brand, mk, title, category):
     """Same part from any seller -> same id; different parts -> different ids."""
     key = str(mk or "")
@@ -1139,9 +1167,47 @@ def group_id(brand, mk, title, category):
     elif _vague_key(key, str(brand or "Generic") != "Generic"):
         # "120mm" or "pro" alone would put every brand's 120 mm cooler or "Pro" keyboard on one page.
         key = "-".join([key] + _name_words(title, brand, key))
+    if category == "Graphics Card":
+        key = "-".join([key] + _card_memory(title))
+    elif category == "Motherboard":
+        key = "-".join([key] + _board_variant(title))
     base = _NONALNUM.sub("-", (str(category or "") + "-" + str(brand or "") + "-" + key).lower()).strip("-")
     clean = re.sub(r"-?generic-?", "-", base, count=1).strip("-")
     return clean or _NONALNUM.sub("-", str(title or "").lower()).strip("-")[:48]
+
+
+_BRAND_SLUGS = frozenset(_NONALNUM.sub("-", str(b).lower()).strip("-") for b in list(BRAND_CANON.values()) + list(BRANDS))
+_SPEC_KINDS = (("ddr", re.compile(r"^(?:ddr|d)([345])$"), re.compile(r"\bddr\s?([345])\b|\bd([45])\b")),
+               ("mhz", re.compile(r"^(\d{4})mhz$"), re.compile(r"\b(\d{4})\s?mhz\b")),
+               ("watt", re.compile(r"^(\d{3,4})w$"), re.compile(r"\b(\d{3,4})\s?(?:w|watts?)\b")))
+
+
+def _contradicts(title, category, gid, fresh, brand):
+    """True when a stored id names another product than its own title: another brand, memory generation, speed or
+    wattage, or a card's memory size left out. Ids are rewritten when pages join, so a wrong join is undone here."""
+    prefix = _NONALNUM.sub("-", str(category or "").lower()).strip("-") + "-"
+    if not gid.startswith(prefix) or not fresh.startswith(prefix):
+        return False
+    rest, mine = gid[len(prefix):], _NONALNUM.sub("-", str(brand or "").lower()).strip("-")
+    if brand not in (None, "", "Generic") and mine and not rest.startswith(mine + "-"):
+        # a branded listing under a page made from another brand's or no brand's title; if it is the same product
+        # the part-code join puts it back
+        other = next((b for b in _BRAND_SLUGS if b and rest.startswith(b + "-")), None)
+        if not other or (not mine.startswith(other) and not other.startswith(mine)):
+            return True
+    low, parts = str(title or "").lower(), gid.split("-")
+    for _, in_id, in_title in _SPEC_KINDS:
+        want = {m.group(1) for x in parts for m in [in_id.match(x)] if m}
+        have = {a if isinstance(a, str) else (a[0] or a[1]) for a in in_title.findall(low)}
+        if want and have and not (want & have):
+            return True
+    # a spec the title's own id carries but the stored id leaves out: a card's memory size, a board's memory generation
+    kinds = {"Graphics Card": [r"\d{1,2}gb"], "Motherboard": [r"ddr[345]|d[45]", r"[abhxzq]\d{3}(m[a-z]|[a-ln-z])", r"wifi\w*"]}
+    for kind in kinds.get(category, []):
+        spec = [x for x in fresh.split("-") if re.fullmatch(kind, x)]
+        if spec and not any(re.fullmatch(kind, x) for x in parts):
+            return True
+    return False
 
 
 def recategorize(title, category, gid, brand=None):
@@ -1157,6 +1223,10 @@ def recategorize(title, category, gid, brand=None):
         if len(re.sub(r"[^a-z0-9]", "", mk)) >= 3 and _vague_key(mk, b != "Generic"):
             fresh = group_id(b, mk, title, new)
             if fresh != gid:
+                return new, fresh
+        if new == category:
+            fresh = group_id(b, mk, title, new)
+            if fresh != gid and _contradicts(title, new, str(gid or ""), fresh, b):
                 return new, fresh
     if new == category:
         return category, gid

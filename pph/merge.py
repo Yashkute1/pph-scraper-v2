@@ -10,11 +10,12 @@ from statistics import median
 _TOKEN = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")    # slashes separate spec lists ("265k/32gb/1tb"), not codes
 # Sizes, speeds, generations and platform names: they appear in many different products' titles.
 _NOISE = re.compile(r"^(\d+(gb|tb|mb|mm|cm|hz|mhz|ghz|w|v|a|ah|mah|p|k|ms|inch|in|th|nd|rd|st|nm|rpm|pcs|ft|m|dpi|fps|mp|wh|whr|mt|mts|gbps|mbps|kbps)"
-                    r"|\d+(x\d+)+[a-z]*|\d{4,5}[a-z]{0,3}|lga\d+|am\d|fm\d\+?|(i\d)+|(r\d)+|ddr\d+|lpddr\d+|gddr\d+x?|pcie\d+|gen\d+x?\d*|usb\d+[a-z]?|wifi\d+e?|ps\d|rtx\d+[a-z]*|gtx\d+[a-z]*"
+                    r"|\d+(x\d+)+[a-z]*|\d+(gb|tb)x\d+|\d{4,5}[a-z]{0,3}|lga\d+|am\d|fm\d\+?|(i\d)+|(r\d)+|ddr\d+|lpddr\d+|gddr\d+x?|pcie\d+|gen\d+x?\d*|usb\d+[a-z]?|wifi\d+e?|ps\d|rtx\d+[a-z]*|gtx\d+[a-z]*"
                     r"|rx\d+[a-z]*|win\d+|windows\d+|cl\d+|[a-z]\d{1,4}|\d{1,4}[a-z]{1,3}|[a-z]\d{1,3}[a-z]?|[a-z]{2}\d{1,2}[a-z]?)$")
 # Processor, card and memory names written like codes ("ultra9-290hx", "ci7-13650hx", "rtx5070ti"): specs, not part numbers.
 _SPEC = re.compile(r"^(ultra|ci|core|ryzen|rtx|gtx|rx|arc|ddr|lpddr|gddr|win|intel|amd|nvidia|geforce|radeon)\d"
-                   r"|^r\d{8}$|^eta")    # Indian BIS (R-41211141) and ETA certificate numbers cover a maker's whole range
+                   r"|^r\d{8}$|^eta"
+                   r"|^(paw|pmw|pmw|tpu)\d{3,4}|^\d+grams?$")    # mouse sensors and weights are shared by many models    # Indian BIS (R-41211141) and ETA certificate numbers cover a maker's whole range
 # The chip a card, processor or board is built on. Two pages naming different chips are different products whatever
 # part codes they share (a seller's code can cover a whole range).
 _CHIP = {
@@ -26,6 +27,13 @@ _CHIP = {
 # Checked per hyphen-separated part, so a real code that happens to contain "ssd" ("ct1000p3pssd8") is kept.
 _WORDY = re.compile(r"(processor|gaming|series|edition|inch|black|white|generation|graphics|wireless|monitor|laptop|desktop"
                     r"|\d+(gb|tb|ghz|mhz)|(rtx|gtx|win)\d*|ssd|hdd|ram)$")
+# Memory generation ("D4" on a board means DDR4) and power supply wattage: versions of one model that are different
+# products, often sold under one part code.
+_DDR = re.compile(r"\bddr\s?([345])\b|\bd([45])\b")
+_DDR_CATS = {"Memory/RAM", "Motherboard"}
+_LAPTOP_RAM = re.compile(r" (laptop|notebook|sodimm|so dimm) ")
+_DESKTOP_RAM = re.compile(r" (desktop|udimm) |(?<!so) dimm ")
+_WATT = re.compile(r"\b(\d{3,4})\s?(?:w|watts?)\b")
 _CAPACITY = re.compile(r"\b(\d{2,4}|[1-8])\s?(gb|tb)\b")
 # Card lines: two cards on the same chip from one brand are different products when their lines differ.
 _LINES = ("aero", "eagle", "windforce", "aorus elite", "aorus master", "xtreme", "master", "elite", "gaming oc", "ventus", "suprim",
@@ -72,7 +80,8 @@ def merge_map(offers):
     """{group_id: kept group_id} for pages that are the same product. offers: dicts with group_id, title, category,
     brand and price. A page whose own listings carry two unrelated codes is mixed already and joins nothing."""
     info = defaultdict(lambda: {"codes": defaultdict(int), "prices": [], "cat": None, "brand": None, "n": 0, "chips": set(),
-                                 "caps": set(), "lines": set(), "bundle": set()})
+                                 "caps": set(), "lines": set(), "bundle": set(),
+                                 "ddr": set(), "watt": set(), "form": set()})
     for o in offers:
         g = o.get("group_id")
         if not g or not o.get("price"):
@@ -90,6 +99,14 @@ def merge_map(offers):
         i["caps"] |= {_gb(n, u) for n, u in _CAPACITY.findall(low)}
         if o.get("category") in _CONFIGURED:
             i["caps"] |= {f"{n}in" for n in _SCREEN.findall(low)} | {f"cpu{c}" for c in _CPU.findall(low)}
+        if o.get("category") in _DDR_CATS:
+            i["ddr"] |= {a or b for a, b in _DDR.findall(low)}
+        if o.get("category") == "Motherboard":
+            i["form"].add("wifi" if re.search(r" wi ?fi", low) else "plain")
+        if o.get("category") == "Memory/RAM":
+            i["form"] |= ({"laptop"} if _LAPTOP_RAM.search(low) else set()) | ({"desktop"} if _DESKTOP_RAM.search(low) else set())
+        if o.get("category") == "Power Supply":
+            i["watt"] |= set(_WATT.findall(low))
         if o.get("category") == "Graphics Card":
             i["lines"] |= {w for w in _LINES if f" {w} " in low}
         if o.get("category") in _CONSOLES:
@@ -127,10 +144,11 @@ def merge_map(offers):
             a, b = find(groups[0]), find(g)
             if a == b:
                 continue
-            ia, ib = info[groups[0]], info[g]
-            if ia["brand"] and ib["brand"] and ia["brand"].lower() != ib["brand"].lower():
+            # every brand already on either side, so a page with no brand cannot join two brands through itself
+            brands = {info[x]["brand"].lower() for x in (members[a] or {a}) | (members[b] or {b}) if info[x]["brand"]}
+            if len(brands) > 1:
                 continue
-            lo, hi = sorted([ia["mid"], ib["mid"]])
+            lo, hi = sorted([info[groups[0]]["mid"], info[g]["mid"]])
             limit = MAX_PRICE if len(code) >= STRONG else SHORT_PRICE
             if hi > lo * limit:
                 continue
@@ -185,6 +203,10 @@ def _conflict(info, ga, gb, exact=False):
             xb = {x for x in cb if isinstance(x, str) and (x.startswith(kind) if kind == "cpu" else x.endswith(kind))}
             if xa and xb and not (xa & xb):
                 return True
+    for key in ("ddr", "watt", "form"):
+        xa, xb = union(key, ga), union(key, gb)
+        if xa and xb and not (xa & xb):
+            return True
     la, lb = union("lines", ga), union("lines", gb)
     if la and lb and not (la & lb):
         return True
