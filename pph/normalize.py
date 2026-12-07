@@ -231,6 +231,57 @@ def _misfile_sweep(t):
     head = t[:90]
     laptopish = _s(r"laptop|notebook|chromebook|macbook|thin and light|ultrabook|vivobook|zenbook|ideapad|thinkpad|thinkbook|inspiron|\bxps\b|\baspire\b|\bswift\b|handheld|\bally\b|\blegion\b|\bnitro\b|\bvictus\b", t)
     has_rating = _s(r"\d(\.\d+)? ?k?va\b|\bkva\b", t)
+    # --- 8 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
+    # garden, beach and plastic chairs, drawer cabinets with a USB port, and electronics-kit modules sold as a "PSU" are not PC parts
+    if _s(r"^.{0,40}\b(plastic chairs?|beach chairs?)\b|\blawn (&|and) garden\b.{0,20}\bchair\b", head) and not _s(r"\b(gaming|office|ergonomic|racing) chair\b.{0,40}(recline|armrest|lumbar|headrest)", head):
+        return 'Other'
+    if _s(r"\bdrawers?\b.{0,40}\bcabinet\b|\bdrawer cabinet\b|\bchest drawers\b", head):
+        return 'Other'
+    if _s(r"^.{0,40}\b(bread ?board|black jack|ds1307|rtc i2c|tp4056|battery case|powerbank module)\b", head) and _s(r"\bpsu\b|power supply", t):
+        return 'Other'
+    if _s(r"^.{0,30}\b\d+ ?v \d+(\.\d+)? ?a ?power adapter\b|\bpower adapter for led strips?\b", head):
+        return 'Other'
+    # a UPS's battery or its power plug adapter is a spare, not a UPS
+    if _s(r"^.{0,20}\bups battery\b|^.{0,40}\b(male|female) ?adapter\b", head) and not _s(r"\bmini ups\b|power backup for router", t):
+        return 'Accessories'
+    # a cleaning tool Flipkart lists under its processor title is not a PC part (as test_classify already says); LED strips, monitor arms and light bars, laptop bags, docks and covers, RAM heat spreaders and lights
+    if _s(r"^.{0,80}\bcleaning tool\b.{0,60}\b\d+ ghz\b", t) and _FK_CPU.search(t):
+        return 'Other'
+    if _s(r"^.{0,30}\bled strips?\b", head) and not _s(r"\b(cabinet|case|tower)\b.{0,10}\bwith\b|\bfan\b", head):
+        return 'Accessories'
+    if _s(r"\bmonitor arms?\b|\bmonitor light ?bar\b|\bscreen ?bar\b", head):
+        return 'Accessories'
+    if _s(r"^.{0,40}\blaptop (handbag|briefcase|bag|sleeve|backpack)\b|^.{0,40}\b(briefcase|handbag)\b", head) and not _s(r"\bcore ?(i[3579]|ultra)\b|\bryzen\b|\d+ ?gb\b.{0,20}\b(ssd|ram)\b", t):
+        return 'Accessories'
+    if _s(r"dock\b.{0,10}\bfor surface\b|\blcd screen back cover\b|\bback cover top cover\b", head):
+        return 'Accessories'
+    # a Surface type cover is a keyboard, not a laptop
+    if _s(r"\bsurface pro \d+ (flex )?keyboard\b", head):
+        return 'Keyboard'
+    if _s(r"\bmemory module radiator\b|\bmemory lighting kit\b|\bram (heat ?sink|cooler|lighting)\b", head):
+        return 'Accessories'
+    # a keyboard, mouse and headset set
+    if _s(r"^.{0,40}\b3 in 1 mechanical kit\b", head):
+        return 'Keyboard'
+    # a barebone mini PC is a desktop, a handheld game player is a gaming accessory, whatever RAM words they carry
+    if _s(r"\bbarebone\b", head) and _s(r"\bryzen\b|\bcore\b|\bintel\b|\bamd\b", head) and not _s(r"\bcase\b|\bchassis\b|\bcabinet\b", head):
+        return 'Desktop PC'
+    if _s(r"\bgamepad\b", t) and _s(r"\bdisplay\b", t) and _s(r"\bram chip\b", head):
+        return 'Gaming Accessories'
+    # a motherboard named by chipset whose title only lists its M.2 slot or board size
+    if _s(r"^\W*mbd\b.{0,20}\b[abhxz]\d{2,3}\b|^.{0,30}\bbattle-ax [abhxz]\d{3}m?-[a-z]\b|^.{0,20}\bgigabyte [abhxz] ?\d{3}m?\b.{0,10}\bddr[345]\b.{0,10}\bmicro atx\s*$", t):
+        return 'Motherboard'
+    # drive accessories: heat sinks, coolers, convert/extension adapters, protective cases, enclosures, caddies, expansion cards
+    if _s(r"\b(ssd|m\.?2|nvme|hdd|hard (disk|drive)|solid state)\b|hdd_ssd", t) and (
+            (_s(r"^.{0,110}\b(heat ?sinks?|heats|ssd cooler|convert adapter|extension adapter|protective case|enclsure|enclosure|sata case|3\.5 inch case|"
+                r"hard (drive|disk) (cover|casi\w*)|disk cover|for cd/dvd drive slot|tv tuner card|xpander|hyper m\.?2)\b", t[:130])
+             and not _s(r"\b\d+ ?(gb|tb)\b|without heat ?sink|\bfan\b", t[:130]))
+            or _s(r"internal (solid state|hard disk)[^()]*\((hdd|ssd)\) \(.*\b(adapter|converter|ide|cd-rom|cable tester|heat ?sink)\b", t)
+            or _s(r"internal solid state hybrid drive \(.*\bconverter\b", t)):
+        return 'Accessories'
+    # a NAS is networking storage, not a hard disk
+    if _s(r"^\W*synology\b.{0,20}\b(diskstation|ds\d{3}\w*)\b", head):
+        return 'Networking'
     # --- 4 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
     # desk, neck and table fans that run on USB are not PC parts
     if _s(r"\busb (dual head |twinbreeze )?fans?\b|\bneck fan\b|\b(table|desk|pedestal|ceiling|rechargeable|handheld) fan\b", head) \
