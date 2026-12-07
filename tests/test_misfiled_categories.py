@@ -6,16 +6,26 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
+    # --- 8 December 2026: the VR section keeps real headsets; no-name phone VR boxes (Flipkart lists them with fake
+    # processor, graphics card or RAM specs) are not PC products ---
+    ('Manni VR Headset with 360° Surround Gaming, Eye Protection and Lightweight Comfort 2.4 GHz AM3 2 Core Processor Designed for Mobile', 'other'),
+    ('VRVelora Virtual Reality Headset for Immersive Games Movies Videos and Fun DDR5 2 GB AMD/ATI Chipset 0 bit 0 MHz Graphics Card', 'other'),
+    ('DioCraft VR Headset 3D VR Box Bluetooth Gamepad and HD Lens System 2 TB Servers Black M.2 Internal Solid State Drive (SSD) (V', 'other'),
+    ('ImmersiOne VR Box Virtual Reality Headset + Ultrapods Max TWS Bluetooth Earbuds Combo 2.4 GHz AM3 1 Core Processor Designed for Mobile', 'other'),
+    ('TOTAL Virtual Reality Headset| 3D Glasses Headset |VR Set Box | Gaming Processor 0 GHz FM2+ 1 Core Processor Designed for Workstation', 'other'),
+    ('Pico 4 Ultra Enterprise VR Headset', 'vr-headset'),
+    ('HTC VIVE Focus Vision VR Headset', 'vr-headset'),
+    ('Sony PlayStation VR2 Sense Controller Charging Station', 'vr-headset'),
     # --- 5 December 2026: VR and AR headsets get their own section ---
-    ('VISONVR VR WHITE DDR2 2 GB (Dual Channel) Server VR WHITE (VR WHITE)', 'vr-headset'),
+    ('VISONVR VR WHITE DDR2 2 GB (Dual Channel) Server VR WHITE (VR WHITE)', 'other'),
     ('Meta Quest 3S 128GB All-in-One VR Headset White', 'vr-headset'),
     ('Meta Quest 3 512GB, Mixed Reality All-in-One VR Headset White', 'vr-headset'),
     ('SONY PlayStation VR 2 Headset Motion Controller | Brand New PSVR2|Next Generation VR2 NA GB', 'vr-headset'),
     ('ASUS ROG XREAL R1 Gaming AR Glasses', 'vr-headset'),
     ('ANT ESPORTS OCULUS CDOQ2 QUEST 2 CHARGING DOCK', 'vr-headset'),
-    ('VIVIDVXR VR Box 3D Virtual Reality Headset & Ultrapods TWS Earbuds Entertainment Combo 2.6 GHz AM3 2 Core Processor Designed for Mobile', 'vr-headset'),
-    ('Klyron VR Headset for Immersive Gaming Movies and Virtual Reality Experience DDR5 2 GB AMD/ATI Chipset 0 bit 0 MHz Graphics Card', 'vr-headset'),
-    ('DioZone VR Headset 3D Virtual Reality Box with Adjustable Focus HD Lens 2 GB Servers Black SATA Internal Solid State Drive (SSD)', 'vr-headset'),
+    ('VIVIDVXR VR Box 3D Virtual Reality Headset & Ultrapods TWS Earbuds Entertainment Combo 2.6 GHz AM3 2 Core Processor Designed for Mobile', 'other'),
+    ('Klyron VR Headset for Immersive Gaming Movies and Virtual Reality Experience DDR5 2 GB AMD/ATI Chipset 0 bit 0 MHz Graphics Card', 'other'),
+    ('DioZone VR Headset 3D Virtual Reality Box with Adjustable Focus HD Lens 2 GB Servers Black SATA Internal Solid State Drive (SSD)', 'other'),
     # --- 4 December 2026 re-audit of the live site (second pass) ---
     ('Genipap TwinAir Pro X2 AA-63 USB TwinBreeze Fan: 360° Rotatable 5V Cooler for Dash, Desk & Laptop AA63 USB Fan', 'other'),
     ('AR Tapes & Plastics Thermal Cooling Pads (Size 100mmx100mmx4MM) 12W/Mk Conductivity Silicone Pads 1 Fan Ergonomic Cooling Pad', 'thermal-paste'),

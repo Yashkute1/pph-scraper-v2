@@ -34,7 +34,8 @@ def test_store_fixture_parses(store):
     kept = [n for n in (normalize(o, store) for o in offers) if n]
     # real PC products survive the cleaning rules; marketplaces mix in junk (mobile VR boxes, gimbals and drones sold
     # under "graphics card" with a made-up spec sheet) that must not. This Flipkart page is about half junk.
-    assert len(kept) >= (0.5 if store == "flipkart" else 0.8) * len(offers)
+    # the captured Flipkart page is mostly no-name phone VR boxes, which are dropped since 8 Dec 2026
+    assert len(kept) >= (0.25 if store == "flipkart" else 0.8) * len(offers)
     assert not any(n["category"] == "Graphics Card" and ("gimbal" in n["title"].lower() or "drone" in n["title"].lower()) for n in kept)
 
 

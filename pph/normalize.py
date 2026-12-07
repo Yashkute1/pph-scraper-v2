@@ -175,13 +175,18 @@ _VR_FROM = ("Gaming Accessories", "Headset", "Components")
 # A gaming headset may list "PC/Mac/PS/VR" among what it works with, so a headset needs the product itself to be VR.
 _VR_HEADSET = re.compile(r"\bvr (box|headset|glasses|goggles|viewer)\b|virtual reality|mixed reality|meta quest|\boculus\b|\bpsvr\d?\b|playstation vr", A)
 
+# The section is for real headsets and their gear. A VR title that names none of these platforms is a no-name phone VR
+# box (Flipkart lists them with fake processor, graphics card or RAM specs), which is not a PC product.
+_VR_REAL = re.compile(r"\bmeta\b|\bquest\b|\boculus\b|\bpsvr\d?\b|\bps ?vr\d?\b|playstation vr|\bxreal\b|\brog\b|\bpico\b"
+                      r"|\bvive\b|valve index|apple vision pro|\bpimax\b|\bviture\b|\brokid\b|\breverb g2\b|galaxy xr", A)
+
 
 def type_of(title):
     """The site category for a listing title, or "Other" when it is not a PC product."""
     cat = _rules_console(title, _type_of(title))
     low = str(title).lower()
     if cat in _VR_FROM and (_VR_HEADSET if cat == "Headset" else _VR).search(low):
-        return "VR Headset"
+        return "VR Headset" if _VR_REAL.search(low) else "Other"
     # A bare brand ("ZORBES", "Case Club") lands in the catch-all; it says nothing about what the product is.
     if cat == "Components" and len(re.findall(r"[a-z0-9]+", str(title).lower())) < 3:
         return "Other"
