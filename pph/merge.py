@@ -36,6 +36,8 @@ _DDR_CATS = {"Memory/RAM", "Motherboard"}
 _LAPTOP_RAM = re.compile(r" (laptop|notebook|sodimm|so dimm) ")
 _DESKTOP_RAM = re.compile(r" (desktop|udimm) |(?<!so) dimm ")
 _WATT = re.compile(r"\b(\d{3,4})\s?(?:w|watts?)\b")
+_COLOURS = frozenset("black white red blue grey gray silver pink green purple yellow orange graphite rose beige cream navy mint "
+                     "lavender teal cyan brown maroon off".split())
 _MHZ = re.compile(r"\b(\d{4})\s?(?:mhz|mt/?s)\b")
 _CAPACITY = re.compile(r"\b(\d{2,4}|[1-8])\s?(gb|tb)\b")
 # Card lines: two cards on the same chip from one brand are different products when their lines differ.
@@ -89,7 +91,7 @@ def merge_map(offers):
     brand and price. A page whose own listings carry two unrelated codes is mixed already and joins nothing."""
     info = defaultdict(lambda: {"codes": defaultdict(int), "prices": [], "cat": None, "brand": None, "n": 0, "chips": set(),
                                  "caps": set(), "lines": set(), "bundle": set(),
-                                 "ddr": set(), "watt": set(), "mhz": set(), "form": set(), "titles": set(), "size": set(), "vr": set()})
+                                 "ddr": set(), "watt": set(), "mhz": set(), "form": set(), "titles": defaultdict(int), "size": set(), "vr": set()})
     for o in offers:
         g = o.get("group_id")
         if not g or not o.get("price"):
@@ -105,7 +107,7 @@ def merge_map(offers):
             i["codes"][c] += 1
         low = " " + re.sub(r"[^a-z0-9]+", " ", str(o.get("title") or "").lower()) + " "
         if len(low.split()) >= 3 and len(low.strip()) >= 15:
-            i["titles"].add(low.strip())
+            i["titles"][" ".join(w for w in low.split() if w not in _COLOURS)] += 1
         i["caps"] |= {_gb(n, u) for n, u in _CAPACITY.findall(low)}
         if o.get("category") in _CONFIGURED:
             i["caps"] |= {f"{n}in" for n in _SCREEN.findall(low)} | {f"cpu{c}" for c in _CPU.findall(low)}
@@ -145,7 +147,9 @@ def merge_map(offers):
             by_code[(i["cat"], c)].append(g)
         # the very same title at two stores is the same product even when it carries no part code: one store gave the
         # brand and the other did not, so their ids differ ("elgato-elgato-solid-arm" and "elgato-solid-arm")
-        for t in i["titles"]:
+        for t, n in i["titles"].items():
+            if n * 2 <= i["n"]:
+                continue    # a title only some of a page's listings have: the page may be mixed already
             by_code[(i["cat"], "title " + t)].append(g)
         for m in i["vr"]:
             by_code[(i["cat"], "vr " + m)].append(g)
@@ -183,6 +187,8 @@ def merge_map(offers):
             # the whole joined page must stay within the price limit, so a chain cannot drift to another product
             ga = members[a] or {a}
             gb = members[b] or {b}
+            if {base_id(x) for x in ga} & {base_id(x) for x in gb}:
+                continue    # pages split apart on purpose (split_map) stay apart
             mids = [info[x]["mid"] for x in ga | gb]
             if max(mids) > min(mids) * MAX_PRICE:
                 continue
@@ -242,3 +248,49 @@ def _keep_order(g):
     """The page that stays: one with a brand in its id before a generic one, then the shorter id, then alphabetical,
     so the same set of pages always keeps the same address."""
     return ("generic" in g, len(g), g)
+
+
+def _words(title):
+    out = set()
+    for w in re.sub(r"[^a-z0-9]+", " ", str(title or "").lower()).split():
+        if w in _COLOURS:
+            continue
+        out.add(w[:-1] if len(w) > 3 and w.endswith("s") and not w.endswith("ss") else w)
+    return frozenset(out)
+
+
+
+SPLIT = "--"    # never made by group_id, whose ids join words with single hyphens
+
+
+def base_id(gid):
+    """The page a split listing came from: "ga-fanatec-cockpit-tray--keyboard" -> "ga-fanatec-cockpit-tray"."""
+    return str(gid or "").split(SPLIT)[0]
+
+
+def split_map(offers):
+    """{offer id: group id} for listings to move because their page holds more than one product. A page built from title
+    words can put a store's "Keyboard Tray" and "PC Tray", or "Gaming X" and "Gaming Z", on one page. When a store lists
+    two titles on one page, the words its titles differ by (colours aside) name the products. Each listing goes to the page id plus the naming
+    words its title has ("...-tray--keyboard"); a listing with none keeps the page. Listings already split are counted
+    with their page, so the same listings always get the same ids. offers: dicts with id, store, group_id and title."""
+    pages = defaultdict(list)
+    for o in offers:
+        if o.get("group_id"):
+            pages[base_id(o["group_id"])].append(o)
+    out = {}
+    for base, listed in pages.items():
+        by_store = defaultdict(set)
+        for o in listed:
+            by_store[o.get("store")].add(_words(o.get("title")))
+        varied = [frozenset().union(*sets) - frozenset.intersection(*sets) for sets in by_store.values() if len(sets) > 1]
+        # one store listing a part twice in two wordings ("TT", "57 inch" and "145 cm") is not two products: on a page
+        # several stores sell, a word names a product only when two stores each list the part with and without it
+        naming = {w for w in frozenset().union(*varied) if sum(w in v for v in varied) > 1} if len(by_store) > 1 else \
+            set(varied[0]) if varied else set()
+        for o in listed:
+            key = sorted(_words(o.get("title")) & naming)[:3]
+            new = base + (SPLIT + "-".join(re.sub(r"[^a-z0-9]", "", k) for k in key) if key else "")
+            if new != o["group_id"]:
+                out[o["id"]] = new
+    return out

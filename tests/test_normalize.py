@@ -109,3 +109,7 @@ def test_an_mrp_below_the_price_is_not_an_mrp():
 def test_gamer_storm_is_deepcool():
     # DeepCool sells its PN-series power supplies as "Gamer Storm"
     assert brand_of("Gamer Storm PN750M 750 Watt 80 Plus Gold ATX 3.1 Power Supply") == "DeepCool"
+
+
+def test_moza_is_a_brand():
+    assert brand_of("MOZA SRP2 Racing Pedals") == "MOZA"

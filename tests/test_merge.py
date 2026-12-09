@@ -164,3 +164,74 @@ def test_memory_of_different_speeds_stays_apart():
     a = page("ram-a", "Acme Fury Beast 32GB Kit KF560C36 DDR5 6000MHz Desktop RAM", 10000, "Memory/RAM", "Kingston")
     b = page("ram-b", "Acme Fury Beast 32GB Kit KF560C36 DDR5 5600MHz Desktop RAM", 9800, "Memory/RAM", "Kingston")
     assert joined(a, b) == {}
+
+
+def test_a_mixed_page_does_not_join_through_a_title_only_some_of_its_listings_have():
+    mixed = [page("t-a", "Acme Racing Cockpit Keyboard Tray", 9000, "Gaming Accessories", "Acme"),
+             page("t-a", "Acme Racing Cockpit Wheel Deck Mount", 9100, "Gaming Accessories", "Acme")]
+    other = page("t-b", "Acme Racing Cockpit Wheel Deck Mount", 9050, "Gaming Accessories", "Acme")
+    assert merge_map(mixed + [other]) == {}
+    same = [page("s-a", "Acme Racing Cockpit Wheel Deck Mount", 9000, "Gaming Accessories", "Acme")] * 2
+    assert merge_map(same + [other])
+
+
+def test_colours_of_one_product_still_join_by_title():
+    page_a = [page("c-a", "Acme Racing Cockpit Wheel Deck Mount (Black)", 9000, "Gaming Accessories", "Acme"),
+              page("c-a", "Acme Racing Cockpit Wheel Deck Mount (White)", 9000, "Gaming Accessories", "Acme")]
+    other = page("c-b", "ACME Racing Cockpit Wheel Deck Mount ( Black )", 9050, "Gaming Accessories", "Generic")
+    assert merge_map(page_a + [other])
+
+
+# --- 9 December 2026: pages built from title words that hold two products ---
+def listing(oid, store, gid, title):
+    return {"id": oid, "store": store, "group_id": gid, "title": title}
+
+
+def test_a_store_listing_two_products_on_one_page_splits_it():
+    from pph.merge import split_map
+    g = "ga-acme-cockpit-tray"
+    m = split_map([listing(1, "s1", g, "Acme GT Cockpit Keyboard Tray"), listing(2, "s1", g, "Acme GT Cockpit PC Tray"),
+                   listing(3, "s2", g, "ACME GT Cockpit Keyboard Tray"), listing(4, "s2", g, "ACME GT Cockpit PC Tray (Black)")])
+    assert m == {1: g + "--keyboard", 2: g + "--pc", 3: g + "--keyboard", 4: g + "--pc"}
+
+
+def test_the_plain_model_keeps_the_page_and_the_variant_moves_off():
+    from pph.merge import split_map
+    g = "ga-acme-formula-wheel"
+    m = split_map([listing(1, "s1", g, "Acme Formula V2.5 Steering Wheel"), listing(2, "s1", g, "Acme Formula V2.5 X Steering Wheel"),
+                   listing(3, "s2", g, "Acme Formula V2.5 Steering Wheel"), listing(4, "s2", g, "ACME Formula V2.5 X Steering Wheel")])
+    assert m == {2: g + "--x", 4: g + "--x"}
+    # on a page several stores sell, one store's two wordings of one part split nothing
+    assert split_map([listing(1, "s1", g, "Acme Formula V2.5 Steering Wheel"), listing(2, "s1", g, "Acme Formula V2.5 Wheel TT Edition"),
+                      listing(3, "s2", g, "Acme Formula V2.5 Steering Wheel")]) == {}
+
+
+def test_colours_and_another_stores_wording_do_not_split_a_page():
+    from pph.merge import split_map
+    g = "ga-acme-seat"
+    assert split_map([listing(1, "s1", g, "Acme GT Cockpit Seat (Black)"), listing(2, "s1", g, "Acme GT Cockpit Seat (White)"),
+                      listing(3, "s2", g, "Acme GT Racing Cockpit Seat")]) == {}
+
+
+def test_only_the_words_every_store_varies_split_a_page():
+    from pph.merge import split_map
+    g = "ga-acme-srp2"
+    m = split_map([listing(1, "s1", g, "Acme SRP2 Clutch Pedal"), listing(2, "s1", g, "Acme SRP2 Racing Pedals"),
+                   listing(3, "s2", g, "Acme SRP2 Racing Clutch Pedal"), listing(4, "s2", g, "Acme SRP2 Racing Pedals")])
+    assert m == {1: g + "--clutch", 3: g + "--clutch"}
+
+
+def test_a_split_is_the_same_next_time_and_does_not_join_back():
+    from pph.merge import split_map
+    g = "ga-acme-gs27q"
+    first = [listing(1, "s1", g, "Acme GS27Q 27 Inch Gaming QHD Monitor"), listing(2, "s1", g, "Acme GS27Q X 27 Inch Gaming Monitor"),
+             listing(3, "s2", g, "Acme GS27Q X 27 Inch Gaming Monitor"), listing(4, "s2", g, "Acme GS27Q 27 inch Gaming Monitor")]
+    m = split_map(first)
+    assert m == {2: g + "--x", 3: g + "--x"}    # "QHD" is one store's wording
+    after = [dict(o, group_id=m.get(o["id"], o["group_id"])) for o in first]
+    assert split_map(after) == {}
+    # one store's next scrape puts its listings back on the plain id: they go back to the same pages
+    rescraped = [dict(o, group_id=g) if o["store"] == "s1" else o for o in after]
+    assert split_map(rescraped) == {2: g + "--x"}
+    pages = [dict(o, category="Monitor", brand="Acme", price=20000) for o in after]
+    assert merge_map(pages) == {}

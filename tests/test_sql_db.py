@@ -443,3 +443,25 @@ def test_redirect_chains_end_at_the_live_page(db):
     write_store(db, "a", [o("a", 1, gid="ssd-msi-v3")], day(2), blocked=False)
     write_rollup(db, day(2))
     assert sorted(q(db, "SELECT old_id, group_id FROM group_redirects")) == [("ssd-msi-v1", "ssd-msi-v3"), ("ssd-msi-v2", "ssd-msi-v3")]
+
+
+def tray(store, n, kind):
+    return dict(o(store, n, price=9000), title=f"Acme GT Racing Cockpit {kind} Tray", category="Gaming Accessories", brand="Acme",
+                model_key="", group_id="gaming-accessories-acme-cockpit-tray", specs={})
+
+
+def test_a_page_holding_two_products_splits_and_stays_split(db):
+    from pph.sql_db import write_rollup, write_store
+    g = "gaming-accessories-acme-cockpit-tray"
+    write_store(db, "a", [tray("a", 1, "Keyboard"), tray("a", 2, "PC")], T0, blocked=False)
+    write_store(db, "b", [tray("b", 1, "Keyboard"), tray("b", 2, "PC")], T0, blocked=False)
+    write_rollup(db, T0)
+    split = ((g + "--keyboard",), (g + "--pc",))
+    assert q(db, "SELECT group_id FROM products ORDER BY group_id") == split
+    assert q(db, "SELECT old_id, group_id FROM group_redirects") == ((g, g + "--keyboard"),)
+    # the next scrape gives store a's listings the plain id again; the roll-up puts them back
+    write_store(db, "a", [tray("a", 1, "Keyboard"), tray("a", 2, "PC")], day(1), blocked=False)
+    write_rollup(db, day(1))
+    assert q(db, "SELECT group_id FROM products ORDER BY group_id") == split
+    assert q(db, "SELECT DISTINCT group_id FROM offers ORDER BY group_id") == split
+    assert q(db, "SELECT old_id, group_id FROM group_redirects") == ((g, g + "--keyboard"),)

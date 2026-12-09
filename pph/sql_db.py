@@ -7,13 +7,14 @@ reading JSON), scrape_runs, benchmarks and legacy_redirects. Lists and objects a
 The roll-up builds fresh copies of the three product tables and swaps them in with one RENAME, so the site never
 reads a half-written catalogue."""
 import json
+from collections import defaultdict
 import re
 from datetime import datetime, timedelta
 from urllib.parse import unquote, urlsplit
 
 from .benchmarks import build_lookup
 from .group import AMAZON, AMAZON_MAX_AGE, rollup
-from .merge import merge_map
+from .merge import merge_map, split_map
 from .normalize import recategorize
 from .store_db import BATCH, DELETE_AFTER, MISSED_LIMIT, _history, gate, offer_id  # noqa: F401  (shared rules)
 
@@ -348,11 +349,11 @@ def recategorize_offers(db, now):
     instead of store by store. Offers that are no longer PC products are removed. A part whose id changes keeps its
     old address working: the site sends it on to the new one."""
     with db.cursor() as cur:
-        cur.execute("SELECT id, title, category, group_id, brand, price FROM offers")
+        cur.execute("SELECT id, title, category, group_id, brand, price, store FROM offers")
         rows = cur.fetchall()
         changed, gone, moved = {}, [], {}
         live = []
-        for oid, title, cat, gid, brand, price in rows:
+        for oid, title, cat, gid, brand, price, store in rows:
             r = recategorize(title, cat, gid, brand or "Generic")
             if r is None:
                 gone.append((oid,))
@@ -361,7 +362,26 @@ def recategorize_offers(db, now):
                 changed[oid] = r
                 if r[1] != gid:
                     moved[gid] = r[1]
-            live.append({"id": oid, "title": title, "category": r[0], "group_id": r[1], "brand": brand, "price": price, "was": gid})
+            live.append({"id": oid, "title": title, "category": r[0], "group_id": r[1], "brand": brand, "price": price, "was": gid,
+                         "store": store})
+        # a page built from title words that holds two products ("Keyboard Tray" and "PC Tray"): one page each
+        split = split_map(live)
+        if split:
+            left, went = defaultdict(int), defaultdict(lambda: defaultdict(int))
+            for o in live:
+                new = split.get(o["id"])
+                if new:
+                    went[o["group_id"]][new] += 1
+                    changed[o["id"]] = (o["category"], new)
+                    if o["was"] != new:
+                        moved[o["was"]] = new
+                    o["group_id"] = new
+                else:
+                    left[o["group_id"]] += 1
+            # a page none of whose listings stayed sends its address to the biggest of the pages it became
+            for gid, outs in went.items():
+                if not left.get(gid):
+                    moved[gid] = min(outs, key=lambda x: (-outs[x], x))
         # the same product listed by several stores under different titles: one page, the others redirect to it
         joined = merge_map(live)
         for o in live:
