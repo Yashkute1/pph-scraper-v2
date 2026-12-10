@@ -253,6 +253,10 @@ def _misfile_sweep(t):
     if _s(r"^.{0,90}\b(combs?|hair (colou?r|dye)|dye stick|grey root|root (cover|touch)|mirror set)\b", t) and not has_rating \
             and not _s(r"\bcable combs?\b|\bcombs? \d+ ?cm\b|\bsleeved\b", t):
         return 'Other'
+    # "quick touch ups" on a cleaning product is not a UPS either
+    if _s(r"\btouch[- ]?ups?\b", t) and _s(r"\b(toilet|cleaner|cleaning|brush|mop|wipes?|refills?)\b", t) and not has_rating \
+            and not _s(r"uninterrupt|power (backup|supply)|\bbattery\b|\brouter\b", t):
+        return 'Other'
     # a tube of thermal paste is thermal paste, whichever parts its title says it is for
     if _s(r"^.{0,50}\b(thermal|heat ?sink)\b.{0,25}\b(paste|grease|compound)\b", head) and not _s(r"^.{0,50}\b(cooler|aio|liquid|heat ?sink)\b.{0,40}\bwith\b", head):
         return 'Thermal Paste'

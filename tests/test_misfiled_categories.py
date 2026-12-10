@@ -10,6 +10,8 @@ MISFILED = [
     # was a comb, a tube of paste, a printer board, a VR adapter or a candle, and "from Rs X" quoted it ---
     ('Acme 2-in-1 Foldable Comb and Mirror Set for Travel and Quick Touch-UPS', 'other'),
     ('Acme Hair Colour Comb Stick for Grey Root Touch-UPS, Temporary Black Dye Applicator', 'other'),
+    ('Acme 10 Pcs Disposable Toilet Cleaner Brush Refill Heads with Handle, for Bowl Cleaning and Quick Touch UPS', 'other'),
+    ('Acme Microfiber Cleaning Cloth Set for Kitchen Spills and Quick Touch-Ups', 'other'),
     ('Acme Non Conductive Thermal Cooling Paste Syringe 30 g, Compatible for CPU, GPU, PC, Console Processor', 'thermal-paste'),
     ('Acme 10g Thermal Heatsink Paste Components for CPU Fan, White (Pack of 2)', 'thermal-paste'),
     ('for Acme Radeon RX6400 4GB OC Graphics Card Replacement Fan T1234 12V', 'accessories'),
@@ -880,6 +882,7 @@ STAYS = [
     # --- 10 December 2026 audit (invented): the real products next to the junk that moved ---
     ('Acme Easy UPS 600VA 360W Line Interactive UPS with AVR, Touch Screen Display', 'ups'),
     ('Acme Mini UPS for WiFi Router 12V 2A, Power Backup up to 4 Hours', 'ups'),
+    ('(2 pc) Acme 5V 1A UPS Uninterruptible Power Supply Module', 'ups'),
     ('Acme RX 6400 4GB GDDR6 Graphics Card with Dual Fan Cooler', 'graphics-card'),
     ('Acme GT 610 2GB DDR3 Graphics Card', 'graphics-card'),
     ('Acme AK400 CPU Air Cooler with Pre-Applied Thermal Paste, 120mm Fan', 'fans-cooling'),
