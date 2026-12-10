@@ -6,6 +6,30 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
+    # --- 10 December 2026 audit (invented titles shaped like the live junk): the cheapest listing of a category
+    # was a comb, a tube of paste, a printer board, a VR adapter or a candle, and "from Rs X" quoted it ---
+    ('Acme 2-in-1 Foldable Comb and Mirror Set for Travel and Quick Touch-UPS', 'other'),
+    ('Acme Hair Colour Comb Stick for Grey Root Touch-UPS, Temporary Black Dye Applicator', 'other'),
+    ('Acme Non Conductive Thermal Cooling Paste Syringe 30 g, Compatible for CPU, GPU, PC, Console Processor', 'thermal-paste'),
+    ('Acme 10g Thermal Heatsink Paste Components for CPU Fan, White (Pack of 2)', 'thermal-paste'),
+    ('for Acme Radeon RX6400 4GB OC Graphics Card Replacement Fan T1234 12V', 'accessories'),
+    ('Replacement Motherboard for Acme EC-58 / Acme H-58 58mm USB + BT Thermal Receipt Printer', 'other'),
+    ('Acme Right Joystick Replacement Kit for PS Portal Console/PS5 VR2 Controller, Analog Thumb Stick', 'gaming-accessories'),
+    ('Acme USB 3.0 Compatible with PSVR Camera Adapter for PS5 Console, for Using PS VR on PS5', 'gaming-accessories'),
+    ('Acme Cooling Stand for PS5 Slim and PS5 Console, 4 Speed Vertical Cooling Station with Charging Dock for PSVR2 Controllers', 'gaming-accessories'),
+    ('Acme Clear Rubber Bumper Pads 100 Pcs, Self Adhesive Silicone Door Stopper Dots, Cabinet Door Bumpers', 'other'),
+    ('Acme 100 Inch Fan Duster Mop with Long Handle, Microfiber Ceiling Fan Cleaner for Cabinet Tops', 'other'),
+    ('CANDLE CABINETS 1 pcs Christmas Scented Candles Gifts for Women', 'other'),
+    ('Acme Refrigerator Liners Mats 7 Pcs Washable Fridge Mats Set for Cabinet Shelves', 'other'),
+    ('Acme 228PCS Computer Screw Set for Desktop PC Cabinet | Motherboard Standoff Kit, Spacers, HDD Screws', 'accessories'),
+    ('Acme Motherboard to USB 3.0 2 Port for Small Cabinet (Blue), Front Panel Expansion', 'accessories'),
+    ('Acme Adjustable Computer Case CPU Rolling Holder Bracket Stand Desktop Mainframe Storage', 'accessories'),
+    ('Acme M.2 NVMe SSD Hard Drive Conversion Adapter for Mac-Book Air Pro Retina Mid 2013 2014', 'accessories'),
+    ('Acme M.2 NGFF M-Key NVMe SSD Convertor Card Replacement for Mac Mini Late 2014 A1347', 'accessories'),
+    ('Acme Dual WiFi Antenna Kit compatible with Intel WiFi Cards, M.2 NGFF', 'networking'),
+    ('Acme Dual External WiFi Antenna Kit for Mini PC with M.2 NGFF MHF4/IPEX4 SSD Slot', 'networking'),
+    ('Replacement Motherboard for Acme EC-58 / Acme 58 / Acme H-58 58mm USB + BT Printers', 'other'),
+    ('for MacBook Air Pro 2013 2014 2015 A1465 A1466 to NVMe M-Key M.2 PCIe 4.0 SSD Hard Drive 2280 Adapter Converter Expansion Card', 'accessories'),
     # --- 8 December 2026 audit: things that are not the product their category says ---
     ('numixx Mini PC Desktop Laptop Dust Cleaning Tool for Motherboard and Processor 0 GHz AM2 2 Core Processor Designed for Desktop, Laptop', 'other'),
     ('HOMIBOSS Plastic chair set of 2 , chair for home, outdoor and living room, lawn & garden Gaming Chair', 'other'),
@@ -853,6 +877,20 @@ MISFILED = [
 ]
 
 STAYS = [
+    # --- 10 December 2026 audit (invented): the real products next to the junk that moved ---
+    ('Acme Easy UPS 600VA 360W Line Interactive UPS with AVR, Touch Screen Display', 'ups'),
+    ('Acme Mini UPS for WiFi Router 12V 2A, Power Backup up to 4 Hours', 'ups'),
+    ('Acme RX 6400 4GB GDDR6 Graphics Card with Dual Fan Cooler', 'graphics-card'),
+    ('Acme GT 610 2GB DDR3 Graphics Card', 'graphics-card'),
+    ('Acme AK400 CPU Air Cooler with Pre-Applied Thermal Paste, 120mm Fan', 'fans-cooling'),
+    ('Acme 120mm ARGB Case Fan, Pack of 3, with Hub', 'fans-cooling'),
+    ('Acme H61 Micro-ATX Motherboard, LGA 1155, DDR3', 'motherboard'),
+    ('Meta Quest 3S 128GB All-in-One VR Headset with Touch Plus Controllers', 'vr-headset'),
+    ('PlayStation VR2 Headset with Sense Controllers and Charging Station', 'vr-headset'),
+    ('Acme 990 PRO 2TB PCIe 4.0 NVMe M.2 Internal SSD', 'ssd'),
+    ('Acme 128GB mSATA Internal SSD', 'ssd'),
+    ('Acme H510 Mid Tower ATX Cabinet with Tempered Glass, Front USB 3.0 Port', 'pc-case-chassis'),
+    ('Acme 2.4GHz WiFi 6 PCIe Card with Antennas and Bluetooth 5.2', 'networking'),
     # --- 8 December 2026 audit: the real products next to the junk that moved ---
     ('Cougar Overlord Sofa CGR-OVL-ORB', 'gaming-chair'),
     ('NZXT H710i ATX Mid Tower Cabinet With Tempered Glass And ARGB LED Strip (Matte White)', 'pc-case-chassis'),

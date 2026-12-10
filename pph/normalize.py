@@ -191,11 +191,18 @@ _VR_REAL = re.compile(r"\bmeta\b|\bquest\b|\boculus\b|\bpsvr\d?\b|\bps ?vr\d?\b|
                       r"|\bvive\b|valve index|apple vision pro|\bpimax\b|\bviture\b|\brokid\b|\breverb g2\b|galaxy xr", A)
 
 
+_VR_SPARE = re.compile(r"\b(camera adapter|adapter|cooling stand|joystick|thumb ?sticks?|replacement kit|lens (protector|cover)|face (cover|pad|cushion)|head ?strap|grips?)\b", A)
+
+
 def type_of(title):
     """The site category for a listing title, or "Other" when it is not a PC product."""
     cat = _rules_console(title, _type_of(title))
     low = str(title).lower()
     if cat in _VR_FROM and (_VR_HEADSET if cat == "Headset" else _VR).search(low):
+        # adapters, cooling stands and controller spares for a headset are gaming accessories; the headset stays, and so
+        # do official charging docks (kept in the VR section on 8 December 2026)
+        if _VR_SPARE.search(low[:90]) and not re.search(r"^.{0,60}\b(headset|glasses)\b", low):
+            return "Gaming Accessories"
         return "VR Headset" if _VR_REAL.search(low) else "Other"
     # A bare brand ("ZORBES", "Case Club") lands in the catch-all; it says nothing about what the product is.
     if cat == "Components" and len(re.findall(r"[a-z0-9]+", str(title).lower())) < 3:
@@ -241,6 +248,34 @@ def _misfile_sweep(t):
     head = t[:90]
     laptopish = _s(r"laptop|notebook|chromebook|macbook|thin and light|ultrabook|vivobook|zenbook|ideapad|thinkpad|thinkbook|inspiron|\bxps\b|\baspire\b|\bswift\b|handheld|\bally\b|\blegion\b|\bnitro\b|\bvictus\b", t)
     has_rating = _s(r"\d(\.\d+)? ?k?va\b|\bkva\b", t)
+    # --- 10 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
+    # hair combs and dye sticks sold for grey-root "touch-ups" are not a UPS
+    if _s(r"^.{0,90}\b(combs?|hair (colou?r|dye)|dye stick|grey root|root (cover|touch)|mirror set)\b", t) and not has_rating \
+            and not _s(r"\bcable combs?\b|\bcombs? \d+ ?cm\b|\bsleeved\b", t):
+        return 'Other'
+    # a tube of thermal paste is thermal paste, whichever parts its title says it is for
+    if _s(r"^.{0,50}\b(thermal|heat ?sink)\b.{0,25}\b(paste|grease|compound)\b", head) and not _s(r"^.{0,50}\b(cooler|aio|liquid|heat ?sink)\b.{0,40}\bwith\b", head):
+        return 'Thermal Paste'
+    # a spare fan for a graphics card is an accessory, not a card
+    if _s(r"\bgraphics card replacement fans?\b|\b(gpu|vga) replacement fans?\b|^\W*for\b.{0,60}\bgraphics card\b.{0,20}\bfans?\b", head):
+        return 'Accessories'
+    # household goods that matched "cabinet" or "fan": bumper pads, candles, fridge liners, dusters
+    if _s(r"^.{0,90}\b(bumper pads?|door stopper|scented candles?|candles?|refrigerator|fridge|duster|mop|liners? mats?)\b", t) and not _s(r"candle-?stick", t):
+        return 'Other'
+    # cabinet screws, front-panel USB ports and CPU stands are accessories, not cabinets
+    if _s(r"\bscrew (set|kit)\b|\bstandoff kit\b|^.{0,40}\bmotherboard to usb\b|\brolling holder\b|\b(cpu|tower) (stand|trolley)\b|\bmainframe (storage|holder|stand)\b", head):
+        return 'Accessories'
+    # Wi-Fi antennas for M.2 cards are networking; M.2 adapters for Macs are drive accessories
+    if _s(r"\b(wi-?fi|wireless|m\.?2|ngff|ipex\d?|mhf\d?)\b.{0,30}\bantennas?\b|\bantennas?\b.{0,30}\b(wi-?fi|m\.?2|ngff|ipex\d?|mhf\d?)\b", head) \
+            and not _s(r"\bpcie?\b.{0,20}\bcard\b.{0,30}\bwith (dual |2 )?antennas?\b|\b(router|adapter|access point)\b", head):
+        return 'Networking'
+    if _s(r"\b(conversion|convertor|converter) (adapter|card)\b|\badapter for mac\b", head) and _s(r"\b(ssd|m\.?2|nvme|ngff|hdd|hard (disk|drive))\b", t):
+        return 'Accessories'
+    if _s(r"^\W*for (mac ?book|mac mini|imac)\b.{0,140}\b(adapter|converter)\b", t) and _s(r"\b(ssd|m\.?2|nvme|ngff)\b", t):
+        return 'Accessories'
+    # a spare board for a receipt printer is not a PC motherboard
+    if _s(r"^.{0,30}\breplacement motherboard for\b.{0,80}\b(\d{2} ?mm|printers?|pos)\b|\breceipt printers?\b", t):
+        return 'Other'
     # --- 8 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
     # garden, beach and plastic chairs, drawer cabinets with a USB port, and electronics-kit modules sold as a "PSU" are not PC parts
     if _s(r"^.{0,40}\b(plastic chairs?|beach chairs?)\b|\blawn (&|and) garden\b.{0,20}\bchair\b", head) and not _s(r"\b(gaming|office|ergonomic|racing) chair\b.{0,40}(recline|armrest|lumbar|headrest)", head):
