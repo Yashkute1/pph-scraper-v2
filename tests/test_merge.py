@@ -235,3 +235,62 @@ def test_a_split_is_the_same_next_time_and_does_not_join_back():
     assert split_map(rescraped) == {2: g + "--x"}
     pages = [dict(o, category="Monitor", brand="Acme", price=20000) for o in after]
     assert merge_map(pages) == {}
+
+
+# SSDs listed without the maker's part code ("Samsung 990 Pro 4TB M.2 NVMe Gen4 SSD") still name the product: brand,
+# model number, line and size. December 2026 audit: the same 990 Pro had two pages ₹15,400 apart.
+def ssd(gid, title, price, brand="Samsung"):
+    return page(gid, title, price, "SSD", brand)
+
+
+def test_ssd_without_part_code_joins_the_coded_page():
+    m = joined(ssd("ssd-samsung-4tb-990-pro-v9p4t0bw", "Samsung 990 Pro 4Tb Nvme M.2 Gen 4.0 Internal Ssd (MZ-V9P4T0BW)", 80000),
+               ssd("ssd-samsung-4tb-990-pro-v9p4t0bw", "SAMSUNG 990 PRO SSD 4TB - MZ-V9P4T0BW, BLACK", 89098),
+               ssd("ssd-samsung-4tb-990-gen4-pro", "Samsung 990 Pro 4TB M.2 NVMe Gen4 SSD", 86199),
+               ssd("ssd-samsung-4tb-990-gen4-pro", "SAMSUNG 990 Pro 4TB M.2 NVMe Gen4 Internal Solid State Drive (SSD)", 92999))
+    assert m == {"ssd-samsung-4tb-990-pro-v9p4t0bw": "ssd-samsung-4tb-990-gen4-pro"}
+
+
+def test_ssd_names_keep_lines_sizes_and_heatsinks_apart():
+    pro = ssd("a", "Samsung 990 Pro 2TB M.2 NVMe Gen4 SSD", 48860)
+    for other in ("SAMSUNG 990 EVO Plus 2TB M.2 NVMe SSD", "Samsung 990 Pro 4TB M.2 NVMe Gen4 SSD",
+                  "Samsung 990 Pro 2TB M.2 NVMe Gen4 SSD (with Heatsink)", "Samsung 990 2TB PCIe 4.0 NVMe M.2 SSD"):
+        assert joined(pro, ssd("b", other, 48000)) == {}, other
+
+
+def test_ssd_name_join_needs_close_prices():
+    a = ssd("a", "Samsung 990 Pro 1TB M.2 NVMe Gen4 SSD", 23398)
+    assert joined(a, ssd("b", "Samsung 990 Pro 1Tb Nvme M.2 Internal Ssd", 24200))
+    assert joined(a, ssd("b", "Samsung 990 Pro 1Tb Nvme M.2 Internal Ssd", 29299)) == {}
+
+
+def test_ssd_pages_with_different_part_codes_do_not_join_by_name():
+    red = ssd("a", "Samsung 500GB T7 Portable SSD (Red) MU-PC500R/WW", 5576)
+    blue = ssd("b", "Samsung 500GB T7 Portable SSD (Blue) MU-PC500H/WW", 5821)
+    assert joined(red, blue) == {}
+    m2 = ssd("c", "ADATA Ultimate SU650 1TB M.2 SATA Internal SSD ASU650NS38-1TT-C", 16260, "Adata")
+    sata = ssd("d", "ADATA Ultimate SU650 1TB SATA SSD ASU650SS-1TT-R", 15806, "Adata")
+    assert joined(m2, sata) == {}
+
+
+def test_sata_ssd_name_needs_its_form_factor():
+    m2 = ssd("a", "CRUCIAL MX500 250GB M.2 SATA SATA 3 Solid State Drive ( SSD )", 2849, "Crucial")
+    disk = ssd("b", "CRUCIAL MX500 250GB 2.5 SATA SATA 3 Solid State Drive (SSD)", 2899, "Crucial")
+    vague = ssd("c", "CRUCIAL MX500 250GB SATA SSD", 2870, "Crucial")
+    assert joined(m2, disk) == {} and joined(m2, vague) == {} and joined(disk, vague) == {}
+    assert joined(disk, ssd("d", "Crucial MX500 250GB 2.5 inch SATA Internal SSD", 2950, "Crucial"))
+
+
+def test_wd_colours_are_product_lines():
+    blue = ssd("a", "Western Digital Blue SA510 1TB 2.5 inch SATA SSD", 7000, "Western Digital")
+    red = ssd("b", "Western Digital Red SA510 1TB 2.5 inch SATA SSD", 7100, "Western Digital")
+    assert joined(blue, red) == {}
+    assert joined(blue, ssd("c", "WESTERN DIGITAL BLUE SA510 1TB 2.5 SATA INTERNAL SSD", 7050, "Western Digital"))
+
+
+def test_ssd_name_needs_a_model_and_keeps_short_model_names():
+    assert joined(ssd("a", "Zion 256GB 2.5 inch Internal SATA SSD", 3100, "Zion"),
+                  ssd("b", "Zion 256GB 2.5 inch SATA Solid State Drive", 3150, "Zion")) == {}
+    black = ssd("c", "Kingston 2TB XS1000 USB-A 3.2 Gen 2 External SSD SXS1000/2000GA", 28520, "Kingston")
+    red = ssd("d", "Kingston 2TB XS1000 USB-A 3.2 Gen 2 External SSD SXS1000R/2000GA", 29140, "Kingston")
+    assert joined(black, red) == {}

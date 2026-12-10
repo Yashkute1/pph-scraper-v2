@@ -84,6 +84,45 @@ _CONFIGURED = {"Gaming Laptop", "Desktop PC"}
 _VR_PART = re.compile(r" (for|compatible|fits?|strap|dock|docking|stand|case|cover|charg\w*|lens|protector|cable|battery|controllers? only|grips?|holder) ")
 _VR_MODEL = re.compile(r" (quest (?:pro|\d+s?)|ps ?vr ?2|playstation vr ?2|vision pro|pico \d+(?: ultra)?|vive (?:xr elite|focus vision|pro \d?)) ")
 SKU = 10
+# Words every SSD title may or may not carry. What is left names the product: brand, model number, line and size
+# ("samsung 990 pro 4tb"). The "with heatsink" version keeps its words and so stays apart.
+_SSD_FILLER = frozenset("m 2 m2 mz nvme ssd ssds internal solid state drive gen gen3 gen4 gen5 pcie pci express x2 x4 desktop "
+                        "nand 3d tlc qlc 2280 form factor and".split())
+_WD_LINE = re.compile(r" (wd|digital) (blue|black|green|red|purple) ")
+
+
+def _wd_lines(low):
+    """WD's colours are product lines (Blue SA510, Red SA500, Black SN850X), not finishes: keep them as words."""
+    return _WD_LINE.sub(r" \1 wd\2 ", low)
+
+
+_SSD_FORM = re.compile(r" m 2 | 2 5 (?:inch |in )?| msata ")
+
+
+def ssd_name(title):
+    """The product an SSD title names without its part codes, or None when the title is too vague to join on: no
+    model number, no size, or a SATA drive that does not say M.2 or 2.5 inch (both are sold under one name)."""
+    low = str(title or "").lower()
+    cs = {c for c in codes(low) if len(c) >= STRONG}    # part numbers go; short model names ("xs1000") stay
+    low = " ".join(t for t in _TOKEN.findall(low) if re.sub(r"[-/]", "", t) not in cs)
+    low = " " + re.sub(r"[^a-z0-9]+", " ", low) + " "
+    form = ""
+    if " sata " in low:
+        f = _SSD_FORM.search(low)
+        if not f:
+            return None
+        form = "m2sata" if "m" in f.group() else "25sata"
+        low = _SSD_FORM.sub(" ", low)
+    low = _wd_lines(low)
+    low = re.sub(r" (\d+) (gb|tb) ", r" \1\2 ", low)
+    words = {w for w in low.split() if w not in _SSD_FILLER and w not in _COLOURS and not re.fullmatch(r"\d", w)}
+    words.discard("sata")
+    if form:
+        words.add(form)
+    size = {w for w in words if re.fullmatch(r"\d+(gb|tb)", w)}
+    if not size or not any(re.search(r"\d", w) for w in words - size - {form}) or len(words) < 3:
+        return None
+    return " ".join(sorted(words))
 
 
 def merge_map(offers):
@@ -91,7 +130,7 @@ def merge_map(offers):
     brand and price. A page whose own listings carry two unrelated codes is mixed already and joins nothing."""
     info = defaultdict(lambda: {"codes": defaultdict(int), "prices": [], "cat": None, "brand": None, "n": 0, "chips": set(),
                                  "caps": set(), "lines": set(), "bundle": set(),
-                                 "ddr": set(), "watt": set(), "mhz": set(), "form": set(), "titles": defaultdict(int), "size": set(), "vr": set()})
+                                 "ddr": set(), "watt": set(), "mhz": set(), "form": set(), "titles": defaultdict(int), "size": set(), "vr": set(), "names": defaultdict(int)})
     for o in offers:
         g = o.get("group_id")
         if not g or not o.get("price"):
@@ -107,7 +146,11 @@ def merge_map(offers):
             i["codes"][c] += 1
         low = " " + re.sub(r"[^a-z0-9]+", " ", str(o.get("title") or "").lower()) + " "
         if len(low.split()) >= 3 and len(low.strip()) >= 15:
-            i["titles"][" ".join(w for w in low.split() if w not in _COLOURS)] += 1
+            i["titles"][" ".join(w for w in _wd_lines(low).split() if w not in _COLOURS)] += 1
+        if o.get("category") == "SSD":
+            nm = ssd_name(o.get("title"))
+            if nm:
+                i["names"][nm] += 1
         i["caps"] |= {_gb(n, u) for n, u in _CAPACITY.findall(low)}
         if o.get("category") in _CONFIGURED:
             i["caps"] |= {f"{n}in" for n in _SCREEN.findall(low)} | {f"cpu{c}" for c in _CPU.findall(low)}
@@ -153,6 +196,9 @@ def merge_map(offers):
             by_code[(i["cat"], "title " + t)].append(g)
         for m in i["vr"]:
             by_code[(i["cat"], "vr " + m)].append(g)
+        for t, n in i["names"].items():
+            if n * 2 > i["n"]:
+                by_code[(i["cat"], "name " + t)].append(g)
 
     parent = {}
 
@@ -175,12 +221,15 @@ def merge_map(offers):
             if len(brands) > 1:
                 continue
             lo, hi = sorted([info[groups[0]]["mid"], info[g]["mid"]])
-            limit = MAX_PRICE if len(code) >= STRONG else SHORT_PRICE
+            name = code.startswith("name ")
+            limit = MAX_PRICE if len(code) >= STRONG and not name else SHORT_PRICE
             if hi > lo * limit:
                 continue
             ca = set().union(*(info[x]["chips"] for x in (members[a] or {a})))
             cb = set().union(*(info[x]["chips"] for x in (members[b] or {b})))
             if ca and cb and not (ca & cb):
+                continue
+            if name and _coded_apart(info, members[a] or {a}, members[b] or {b}):
                 continue
             if _conflict(info, members[a] or {a}, members[b] or {b}, exact=cat in _CONFIGURED):
                 continue
@@ -197,6 +246,15 @@ def merge_map(offers):
             members[keep] = ga | gb
             members.pop(drop, None)
     return {g: find(g) for g in parent if find(g) != g}
+
+
+def _coded_apart(info, ga, gb):
+    """Both sides' listings all carry part codes and none are shared: colour or form versions sold under one name
+    (a red and a blue T7, an M.2 and a 2.5 inch SU650)."""
+    def coded(gs):
+        return all(info[x]["codes"] for x in gs), set().union(*(info[x]["codes"] for x in gs))
+    (fa, ca), (fb, cb) = coded(ga), coded(gb)
+    return fa and fb and not (ca & cb)
 
 
 def _gb(n, unit):
