@@ -248,6 +248,51 @@ def _misfile_sweep(t):
     head = t[:90]
     laptopish = _s(r"laptop|notebook|chromebook|macbook|thin and light|ultrabook|vivobook|zenbook|ideapad|thinkpad|thinkbook|inspiron|\bxps\b|\baspire\b|\bswift\b|handheld|\bally\b|\blegion\b|\bnitro\b|\bvictus\b", t)
     has_rating = _s(r"\d(\.\d+)? ?k?va\b|\bkva\b", t)
+    # --- 11 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
+    # books: user guides, owner's manuals and programming books matched "gaming laptop", "desktop" or "PC"
+    if _s(r"^.{0,90}(\buser guide\b(?! included)|\bowner'?s manual\b|\btreatise\b|\bthrough projects\b|\blearn coding\b|\bcomplete (guide|manual)\b)", t):
+        return 'Other'
+    # toys and models: 1:12 miniature chairs, dollhouse furniture, plush cushions
+    if _s(r"\b1:(6|12|24)\b|\bminiature\b|\bdollhouse\b|\baction figures?\b", head) \
+            or (_s(r"\bplush\b|\bstuffed (animal|toy)\b", head) and not _s(r"\bchair\b|\bbean ?bag\b", head)):
+        return 'Other'
+    # chair parts and covers are accessories, not chairs (armrest pads already were)
+    if _s(r"^.{0,40}\b(chair (arm )?(wheels?|casters?|arm covers?|covers?|slipcovers?)|arm ?rest pads?|arm covers?|slipcovers?)\b", t):
+        return 'Accessories'
+    # phone straps and charms, crypto wallets, pre-recorded music cards, glue, sewing kits, cleaning alcohol
+    if _s(r"^.{0,40}\b(wrist ?strap|wristlet|phone charms?|finger ring lanyard)\b", t) \
+            or _s(r"\bledger nano\b|\bcrypto(currency)? (hardware )?wallet\b|\bpre-?recorded\b|\bsongs in mp3\b", t) \
+            or (_s(r"^.{0,60}\b(iso-?propyl|isopropyl|instant adhesive|glue|silicone (rubber )?adhesive|sewing kit|fashion designer kit|mannequins?)\b", t)
+                and not _s(r"\bthermal\b", t)):
+        return 'Other'
+    # an empty box or organiser for pen drives is not a pen drive
+    if _s(r"\b(pen ?drive|flash drive|usb drive|memory stick)s? (storage )?(box|organi[sz]er|holder)\b|\b(flash|pen) ?drive organi[sz]er case\b", t):
+        return 'Other'
+    # travel pouches and organiser bags are accessories, whatever they hold
+    if _s(r"^.{0,60}\b(organi[sz]er bag|tech pouch|power bank pouch)\b", t):
+        return 'Accessories'
+    # laptop spares filed as whole laptops: thermal pads, internal webcams, Wi-Fi cards, speakers
+    if _s(r"^.{0,40}\bthermal pads?\b", t):
+        return 'Thermal Paste'
+    if _s(r"^.{0,60}\b(wi-?fi ?\d?e? card|wireless network card)\b", t) and not _s(r"\bmotherboard\b|\+ ?wi-?fi", t):
+        return 'Networking'
+    if _s(r"^.{0,40}\b(laptop internal web ?cam(era)?|usb camera)\b|\ball-in-one camera\b|^.{0,40}\bglobal shutter\b.{0,30}\bcamera\b", t):
+        return 'Webcam'
+    if _s(r"^\W*speaker (for )?(thinkpad|dell|hp|lenovo|asus|acer|macbook|laptop)\b", t):
+        return 'Accessories'
+    if (_s(r"^.{0,40}\bcomputer speakers?\b", t) and not _s(r"\b(internal|motherboard|buzzer)\b", t)) or (_s(r"^.{0,60}\bhome theat(er|re)\b", t) and not _s(r"\bremote\b", t)):
+        return 'Speakers'
+    # a game's edition line on a Switch 2 title
+    if _s(r"\b(standard|deluxe|digital|collector'?s?) edition\b.{0,20}\bswitch ?2\b", t) and not _s(r"\bconsole\b", t):
+        return 'Games'
+    # workstation graphics cards and a CPU cooler filed as desktop PCs
+    if _s(r"^.{0,25}\brtx pro \d{4}\b", t):
+        return 'Graphics Card'
+    if _s(r"^((?!\bwith\b).)*\bcpu (air )?cooler\W*$", t):
+        return 'Fans & Cooling'
+    # Flipkart's drive spec line ("500 GB All in One PC's, Desktop, Surveillance Systems") is a drive, not a PC
+    if _s(r"\b[1-9]\d* ?(gb|tb) all in one pc'?s\b", t) and not _s(r"\bdrive\b|\badapter\b|\bcard\b", t):
+        return 'SSD' if _s(r"\bssd\b|solid state", t) else 'HDD'
     # --- 10 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
     # hair combs and dye sticks sold for grey-root "touch-ups" are not a UPS
     if _s(r"^.{0,90}\b(combs?|hair (colou?r|dye)|dye stick|grey root|root (cover|touch)|mirror set)\b", t) and not has_rating \

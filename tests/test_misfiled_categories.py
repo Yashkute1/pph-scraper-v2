@@ -6,6 +6,50 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
+    # --- 11 December 2026 audit (invented, shaped like the live junk): books, toys, chair parts, straps and boxes, and
+    # laptop/desktop spares filed as whole laptops and PCs ---
+ ('Acme 5 Pack Thermal pad 20X67X1MM Silicone Pads with 12.0 W/(mK) Soft Safe Simple to Apply for SSD Chip GPU Laptop', 'thermal-paste'),
+ ('Laptop Internal Web Camera for Acme Inspiron 3567 5558 P/N F08KG', 'webcam'),
+ ('Level Up: The Complete Owner\'s Manual for the Acme Nitro Gaming Laptop: Setup, Performance Optimization, and Troubleshooting', 'other'),
+ ('Acme AX201 Wi-Fi 6 Card (AX201NGW), M.2 2230 CNVio2, Dual Band up to 2.4 Gbps, Bluetooth 5.2, Windows 10/11 for Laptop', 'networking'),
+ ('Acme WiFi 6 Card AX200NGW Wireless Network Card 2.4GHz 5GHz MU-MIMO with Bluetooth 5.2 for PC Laptop Support Windows', 'networking'),
+ ('Speaker Thinkpad X390 X395 X13 GEN1 Speaker PK23000ACME', 'accessories'),
+ ('Acme Way of the Sword | Standard Edition | Switch 2', 'games'),
+ ('Acme Global Shutter USB Camera 90fps 5-50mm Varifocal Lens 1200P Plug and Play for Jetson Nano Laptop Raspberry Pi', 'webcam'),
+ ('The Ultimate Acme Gaming PC Computer Desktop Element User Guide: Step-by-Step Setup, Optimization & Troubleshooting', 'other'),
+ ('R16 Gaming Desktop User Guide for Beginners: Step-by-Step Setup, Smoother Gameplay, Cooling, Upgrades, and Easy Fixes', 'other'),
+ ('Acme Computer Speakers for Desktop PC Laptop, Mini PC Computer Speaker USB Powered 3.5mm AUX Jack Input with Stereo Sound', 'speakers'),
+ ('Acme RTX PRO 6000 Blackwell Max-Q 96GB Workstation Edition', 'graphics-card'),
+ ('Acme NVIDIA RTX PRO 6000 Blackwell Workstation Edition, 96 GB GDDR7', 'graphics-card'),
+ ('SilverStone XE04-SP6P 4U Server/Workstation Small Form Factor CPU Cooler', 'fans-cooling'),
+ ('Voice with Teleconferencing Live Recording Audio and Video All-in-one Camera Acme', 'webcam'),
+ ('ACME ACME Z646 500 GB All in One PC\'s, Desktop, Surveillance Systems, Servers, Network Attached St...', 'hdd'),
+ ('Acme Multipurpose Hand Wrist Strap Lanyard Adjustable Nylon Wristlet Keychain for Mobile Phone Case Holder', 'other'),
+ ('Pack of 2 Phone Charms Keychain, Zinc Metal Finger Ring Lanyard for Mobile, Phones Hanging Thread Strap Acme', 'other'),
+ ('Acme Ganesha Shaped Wooden Pendrive Box - Sturdy, Lightweight & Traditional Ideal for Gift Item', 'other'),
+ ('Linen Pen Drive Box A Personalized Linen Pen Drive Box for Your Digital Memories | Acme', 'other'),
+ ('USB Flash Drive Organizer Case, 10-Slot Pen Drive Storage Box Acme', 'other'),
+ ('Acme Wooden Sweet Memories Pendrive Storage Box | Decorative USB Drive Organiser Case | Memory Stick Holder', 'other'),
+ ('Acme Gadget Organizer Bag for Men - Travel Tech Pouch, Cable Organiser, Charger Case for Pen Drive, Hard Disk', 'accessories'),
+ ('Acme Hard Disk Case and Power Bank Pouch, Double Layer Electronics Organizer Bag with Wrist Strap for Pen Drive', 'accessories'),
+ ('Acme Nano X 128 GB Pen Drive Crypto Hardware Wallet, Bluetooth, USB-C', 'other'),
+ ('ACME BABA-Various Artists Format- 8 GB Pen Drive/USB/Music Card, PRE-Recorded Original Songs in MP3', 'other'),
+ ('ACME Republic Series 2.1 Bluetooth Home Theater with FM/AUX/USB/SD Card Support Along Bluetooth Laptop', 'speakers'),
+ ('Acme 1:12 Computer Gaming Chair Mini Desk Chair for Miniature Scene Architectural Gray', 'other'),
+ ('Acme 1:6 Scale Gaming Chair Model Decor for 12inch Action Figures Pink', 'other'),
+ ('Acme Scale Miniature Gaming Chair and Desk Model for Dollhouse Realistic Tiny Computer Furniture', 'other'),
+ ('2Pcs Memory Foam Office Chair Arm Covers, Desk Accessories, Elbow Support Cushion with Anti-Slip Base Acme', 'accessories'),
+ ('Acme Adjustable Arm Rest Pads for Desk - Ergonomic Chair and Desk Extender for PC & Laptop, Attachable', 'accessories'),
+ ('Heavy Duty Pin Type Nylon Office Chair Wheels - Set of 5 Black Casters with 12 Years Warranty Acme', 'accessories'),
+ ('Acme Chair Slipcovers Computer Game Chair Polyester for Reclining Gaming Chair', 'accessories'),
+ ('ACME Gaming Chair Covers Stretch Washable Computer Chair Slipcovers for Armchair, Swivel Chair', 'accessories'),
+ ('Plush Dumpling Throw Cushion 30 CM - Huggable Kawaii Stuffed Animal Toy for Gamers Acme', 'other'),
+ ('Java for Beginners Through Projects: Learn Coding by Building Practical Applications Acme', 'other'),
+ ('A Complete Practical Treatise to PC Assemblage: The Complete Manual From First Principles Acme', 'other'),
+ ('Acme 1500+Pcs Fashion Designer Kit for Girls, Sewing Kit with 7 Mannequins', 'other'),
+ ('Acme IPA Iso-Propyl Alcohol 99.9% 250ml', 'other'),
+ ('Acme Quick Ultra Glue Brush & Nozzle | 15g | Instant Adhesive', 'other'),
+ ('Acme Electronic Silica Gel 100ml | Electronic Silicone Rubber Adhesive | High Strength Waterproof', 'other'),
     # --- 10 December 2026 audit (invented titles shaped like the live junk): the cheapest listing of a category
     # was a comb, a tube of paste, a printer board, a VR adapter or a candle, and "from Rs X" quoted it ---
     ('Acme 2-in-1 Foldable Comb and Mirror Set for Travel and Quick Touch-UPS', 'other'),
@@ -879,6 +923,18 @@ MISFILED = [
 ]
 
 STAYS = [
+    # --- 11 December 2026 audit (invented): real products next to the junk that moved ---
+    ('Acme Wooden Box Oval Shape USB Pen Drive 32GB | Premium USB 2.0 Flash Drive | Wedding Gift', 'pen-drive'),
+    ('Acme 8GB USB Flash Drive Bulk Thumb Drives 50 Pack with Lanyards USB 2.0 Memory Sticks', 'pen-drive'),
+    ('Acme 64 GB Pen Drive Compatible with Desktop Computer USB 3.1 Metal Case', 'pen-drive'),
+    ('Acme Ergonomic Gaming Chair with Footrest, Adjustable Armrest Pads and Lumbar Support', 'gaming-chair'),
+    ('Acme Mesh Office Chair with Smooth Casters and Padded Arm Rest, High Back', 'gaming-chair'),
+    ('Acme Gaming Chair with Removable Seat Cover, 180 Recline, Black', 'gaming-chair'),
+    ('Acme Nitro V 15 Gaming Laptop, Intel Core i5 13420H, RTX 4050, 16GB, 512GB SSD, Wi-Fi 6, Dual Speakers', 'gaming-laptop'),
+    ('Acme Gaming Desktop PC, Ryzen 7 7700, RTX 4070, 32GB, 1TB SSD, Wi-Fi 6, User Guide Included', 'desktop-pc'),
+    ('Nintendo Switch 2 Console with Mario Kart World Bundle', 'nintendo'),
+    ('Acme B850M DS3H + WIFI6 Card DDR5 Motherboard', 'motherboard'),
+    ('Acme Giant Plush Bean Bag Chair for Adults with Armrests, Oversized Lounge Chair', 'accessories'),
     # --- 10 December 2026 audit (invented): the real products next to the junk that moved ---
     ('Acme Easy UPS 600VA 360W Line Interactive UPS with AVR, Touch Screen Display', 'ups'),
     ('Acme Mini UPS for WiFi Router 12V 2A, Power Backup up to 4 Hours', 'ups'),
