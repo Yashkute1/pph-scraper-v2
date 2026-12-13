@@ -248,6 +248,33 @@ def _misfile_sweep(t):
     head = t[:90]
     laptopish = _s(r"laptop|notebook|chromebook|macbook|thin and light|ultrabook|vivobook|zenbook|ideapad|thinkpad|thinkbook|inspiron|\bxps\b|\baspire\b|\bswift\b|handheld|\bally\b|\blegion\b|\bnitro\b|\bvictus\b", t)
     has_rating = _s(r"\d(\.\d+)? ?k?va\b|\bkva\b", t)
+    # --- 13 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
+    # condition: refurbished, renewed and open-box returns are not new parts (sellers misspell it: rebfurbished,
+    # rebsurbish, rebfirbished). Retailers' "Open Box OEM" CPUs are tray processors sold new, so they stay.
+    if _s(r"\b(re-?furb\w*|reb[a-z]{0,2}urb\w*|rebfirb\w*|(semi-?)?renewed|pre-?owned|second ?hand)\b|\bopen ?box\b", t) \
+            and not _s(r"\bopen ?box\b.{0,12}\boem\b", t):
+        return 'Other'
+    # Flipkart resellers relist one used i5-7500 mini PC thousands of times under a bracketed "[ABCD-LT]" code
+    if _s(r"\[[a-z]{4}-lt\]", t):
+        return 'Other'
+    # household and office goods that borrow PC words: induction-cooker fans, megaphones, projectors (rated in lumens),
+    # printers, ink and billing paper, phone cooling fans, DC motors, power inverters, CCTV camera supplies, window cameras
+    if _s(r"\binduction (cooker|cooling)\b|\bmegaphone\b|\b\d+ ?(lm|lumens)\b|\bmultimedia projector\b|\b(inkjet|photo|thermal|ink) printers?\b"
+          r"|\bsmart tank\b|\b(refill|sublimation) ink\b|\bink (bottle|cartridge)s?\b|\bbilling paper\b|\bmobile (phone )?(gaming )?(fan|cooler)\b"
+          r"|\bmobile fan\b|\bdc motor\b|\bpower inverter\b|\bcamera for power supply\b|\bwindow camera\b", t):
+        return 'Other'
+    # laptop replacement CPU fans: Flipkart files them as "Cooling Fan Laptop Cooler"; they are laptop spares, not PC cooling
+    if _s(r"\bcooling fan laptop cooler\W*$|^.{0,40}\blaptop (internal )?cpu cooling fan\b", t) and not _s(r"\b(pad|stand|holder|tray)\b", t):
+        return 'Accessories'
+    # accessories named after the part they fit
+    if _s(r"\bsynchroni[sz]ation module\b|\bbending corrector\b|\bstrimer\b|\b0 ?tb pro-blade (station|transport)\b|\bpro-blade station\b", t):
+        return 'Accessories'
+    if _s(r"^.{0,30}\bqnap qm2-", t):
+        return 'Networking'
+    if _s(r"^.{0,30}\bg240 cloth\b|\bmouser pad\b", t):
+        return 'Mousepad'
+    if _s(r"^.{0,40}\bwireless mouse\b", t) and _s(r"\busb dongle\b", t) and not _s(r"\bkeyboard\b|\bcombo\b", t):
+        return 'Mouse'
     # --- 11 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
     # books: user guides, owner's manuals and programming books matched "gaming laptop", "desktop" or "PC"
     if _s(r"^.{0,90}(\buser guide\b(?! included)|\bowner'?s manual\b|\btreatise\b|\bthrough projects\b|\blearn coding\b|\bcomplete (guide|manual)\b)", t):

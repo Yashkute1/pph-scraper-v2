@@ -6,6 +6,57 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
+    # --- 13 December 2026 audit: refurbished/renewed/open-box listings, Flipkart [XXXX-LT] mini-PC spam, non-PC goods
+    # (induction fans, megaphones, projectors, printers and ink, phone fans, motors, inverters, CCTV supplies), laptop
+    # replacement fans, and accessories filed by their main part's word ---
+ ('DELL Latitude 5420 Refurbished - Windows 11 Pro, Core i5-1145G7 2.6 GHz, Processor, 8 GB DDR4 RAM (Upgradable up to 32GB) 14" FHD DISPLAY, 256 GB NVME SSD Fast Boot & Performance(Minor scratches visible on body) Mini PC', 'other'),
+ ('Rebsurbish 128 GB Optane Memory DDR4 64 GB (Quad Channel) Server Optain Memory (Intel Optane Server RAM 128GB PC4-21300 DDR4 NMA1XXD128GPS)', 'other'),
+ ('rebfirbished 400 watt smps 400 Watts Computer PSU with 2 SATA Cables', 'other'),
+ ('Rebfurbished 450 watt smps 450 Watts Computer PSU with 2 SATA Cables', 'other'),
+ ('rebfurbised thinkcenter e73 180 psu 180 Watts Computer PSU with 0 SATA Cables', 'other'),
+ ('TECNICO i7 4770TE RGB Gaming CPU (Semi-Renewed) Core i7 (4th Gen) 4770TE (8 GB RAM/Integrated Graphics Graphics/128 GB SSD Capacity/Windows 10 (64-bit)) Mini Tower with MS Office', 'other'),
+ ('ZEB Refurbish i3-7th Generation/ NVMe SSD/ DDR-4 (8 GB RAM/Intel® HD Graphics 530 Graphics/512 GB SSD Capacity/Windows 11 Home (64-bit)/ONBORD GB Graphics Memory) Mid Tower', 'other'),
+ ('Fifine (OPEN BOX) K678 USB Podcast Condenser Computer Gaming Mic Microphone', 'other'),
+ ('Intel Refurb Core i5 8th Generation Tray Processor 2.8 GHz Upto 4 GHz LGA 1151 Socket 6 Cores 6 Threads 9 MB Smart Cache Desktop Processor', 'other'),
+ ('HP ProBook (Renewed) 440 G9 Intel Core i5 12th Gen Intel Core i5-1235U - (8 GB/256 GB SSD/Windows 11 P...', 'other'),
+ ('MSP Core i3 4th Gen(Refurbished) H97/Z97/H81/B85/B87/Q87/Q85/Z87Motherboards Support 3.4 GHz LGA 1150 2 Core Processor Designed for Laptop, Desktop', 'other'),
+ ('ADCOM (Refurbished) Vision 7.1 USB Noise Cancelling Super Gaming Headphone Wired Gaming', 'other'),
+ ('3smart Core™ i5 [4 Cores, 4 Threads, Up to 3.80 GHz] [CPNZ-LT] Tiny Gaming PC - Core i5-7500 [4 Cores, 4 Threads] (8 GB RAM/Intel® Ultra HD 630 Graphics/256 GB SSD Capacity/Windows 11 Pro) Mini Gaming Tower with MS Office', 'other'),
+ ('Bizwinger 7th Generation Core™ i5 Processor [CEND-LT] Intel® Core™ i5 - 7500 [4 Cores, 4 Threads] - Tiny Computer (8 GB RAM/Intel Ultra HD 4K Graphics/256 GB SSD Capacity/Windows 11 Pro) Ultra Tower with MS Office', 'other'),
+ ('Bizwinger Core i5 - 7500 [4 Cores, 4 Threads, 6MB Cache, Up to 3.80 GHz] [AJSF-LT] Tiny Desktop PC| Intel Core i5 Processor [4 Cores, 4 Threads,6MB Cache,3.40 GHz] (8 GB RAM/Intel HD 630 Graphics/256 GB SSD Capacity/Windows 11 Pro) Ultra Tower with MS Office', 'other'),
+ ('SG Flash 18V Plastic Blade Cooling Fan for Induction Cooker Black Cooling Fan Cabinet Cooler', 'other'),
+ ('EASTRA PACK OF 3 DV 18V Plastic Brushless Cooling Fan For Induction Cooker Cooling Fan Cabinet Cooler', 'other'),
+ ('Clairbell F253 BHOPU MEGAPHONE-Superior Voice Projection with USB,TF,240s recording time Microphone', 'other'),
+ ('ZEBRONICS ZEB- MLP 4 (11500 lm / 1 Speaker / Wireless / Remote Controller) Portable /ZEB-PIXAPLAY 58 1080p Native with 4K Support, 210 Inch Screen Size, Quad Core Processor, Bluetooth, HDMI, USB, WIFI, AUX, Miracast, App Support Smart Projector', 'other'),
+ ('ZEBRONICS Zeb-QLP 5 [Pixaplay 73] (3700 lm / 1 Speaker / Wireless / Remote Controller) Portable 720p Native with 4K Support, OTT Apps (Netflix, PrimeVideo, Hotstar), 200-degrees Rotatable, Auto Keystone, Miracast, 3W Speaker, 130-inch Screen, WiFi|BT, Android Projector', 'other'),
+ ('Skynex USB Galaxy Star Mini USB Webcam Camera (100 lm) Portable Projector', 'other'),
+ ('ProLumoEdge Portable Home Theater Multimedia Projector with HDMI Input 5.3 GHz AM4 6 Core Processor Designed for Mobile, Server', 'other'),
+ ('Canon imagePROGRAF Professional 13" PRO-310 Wireless Inkjet Photo Printer with 3.0-Inch Color LCD Monitor, 9 Color Pigment-Based Ink System, Black', 'other'),
+ ('HP SMART TANK 580 AIO WIFI COLOUR WIRELESS SOLID INK PRINTERS PRINT, SCAN & COPY 1F3Y2A', 'other'),
+ ('Teqbot 005 Black Refill Ink Compatible For M1100,M1140,M2140,M2170,M3140 3pc. x 127ml Black Ink Bottle', 'other'),
+ ('Splashjet Sublimation Ink for EpsonL220, L360, L380(70gm x 4 Color) - 501906 Black + Tri Color Combo Pack Ink Bottle', 'other'),
+ ('swaggers THERMAL PRINTER BILLING PAPER ROLLS Carbon Based Thermal Paste', 'other'),
+ ('MOREL THERMAL CARD (PK 50) & LAMINATING POUCH(PK 100) FOR THERMAL PRINTERS White Ink Cartridge', 'other'),
+ ('xavion Mobile Phone Gaming Fan Cooling Fan Cabinet Cooler', 'other'),
+ ('Cubonic CX16 Korex 13W |LED Display| RGB|AI Model| Magnetic/Clip Mount Mobile Fan with Radiator Cabinet Cooler', 'other'),
+ ('MILLENNIUM TECHNOLOGY Mobile Phone cooler cooling pad gaming fan Cooling Fan Cabinet Cooler', 'other'),
+ ('BALRAMA 12 Volt 775 DC Motor 12V-36V RS-775 DC Fan Spray Pump Mini Electric Power Motor 100 Watts Computer PSU with 2 SATA Cables', 'other'),
+ ('EASTRA NF12-2000W Power Inverter Original 1500 Watts Computer PSU with 2 SATA Cables', 'other'),
+ ('BALRAMA Camera For Power Supply 240 Watts Psu (Silver) 240 Watts Computer PSU with 3 SATA Cables', 'other'),
+ ('LUXEHOLIC 2K HD Smart Dual Bracket Window Camera WiFi HD Webcam 1080p, with Microphone, Night vision, Wireless Connectivity', 'other'),
+ ('Sparefly CPU Fan Compatible For Acer Aspire 4330, 4730, 4730Z, 4735, 4736, 4935, 4230 Cooling Fan Laptop Cooler', 'accessories'),
+ ('us info CPU Cooling Fan for Lenovo Y50 Y50-70 Y50-70AM FAN Cooling Fan Laptop Cooler', 'accessories'),
+ ('SellZone For HP 15D 15-D 15-D035DX 15-D090NR 15-D060T Cooling Fan Laptop Cooler', 'accessories'),
+ ('MaxLapes Laptop CPU Cooling Fan Replacement Internal Cooler Fan for Notebook PC Cooling Fan Laptop Cooler', 'accessories'),
+ ('AMD Firepro S400 Synchronization Module AMD Graphic Card', 'accessories'),
+ ('AMD Radeon FirePro S400 Synchronization Module', 'accessories'),
+ ('QNAP QM2-2P10G1TB- 10G RJ45 + DUAL M.2', 'networking'),
+ ('SANDISK PROFESSIONAL 0TB PRO-BLADE STATION,SDPM34F-0000-GBABD', 'accessories'),
+ ('SANDISK PROFESSIONAL 0TB PRO-BLADE TRANSPORT,SDPM2NB-0000-GBAND', 'accessories'),
+ ('Logitech G240 CLOTH Gaming Mouser Pad Black', 'mousepad'),
+ ('Sastaacha Wireless Mouse 2.4GHZ With Bluetooth 5.0 And USB Dongle Wireless Ambidextrous Touch Mouse With Bluetooth', 'mouse'),
+ ('ALSEYE CB-S-1700 LGA1700 CPU Bending Corrector Frame', 'accessories'),
+ ('LIAN LI Strimer Plus V2 12-Pin (For RTX 40 Series)', 'accessories'),
     # --- 11 December 2026 audit (invented, shaped like the live junk): books, toys, chair parts, straps and boxes, and
     # laptop/desktop spares filed as whole laptops and PCs ---
  ('Acme 5 Pack Thermal pad 20X67X1MM Silicone Pads with 12.0 W/(mK) Soft Safe Simple to Apply for SSD Chip GPU Laptop', 'thermal-paste'),
@@ -284,7 +335,7 @@ MISFILED = [
     ('Dell Pro 24 Adjustable Stand Monitor E2425HSM', 'monitor'),
     ('Dell Pro 22 Adjustable Stand Monitor E2225HSM', 'monitor'),
     ('Apple Mac mini M4 chip with 10-core CPU and 10-core GPU, 16GB, 256GB SSD', 'desktop-pc'),
-    ('electro (Refurbished) 800 G3 Tiny Desktop - Windows 11, intel, Core i5-6th Generation High Perforarmance, 650 MB Graphics Card, 8 GB DDR-4 RMP2100 Turbo speed, 256 GB Next Generation SSD SATA Slim Mini PC', 'desktop-pc'),
+    ('electro (Refurbished) 800 G3 Tiny Desktop - Windows 11, intel, Core i5-6th Generation High Perforarmance, 650 MB Graphics Card, 8 GB DDR-4 RMP2100 Turbo speed, 256 GB Next Generation SSD SATA Slim Mini PC', 'other'),  # refurbished: condition rule, 13 Dec 2026
     ('Techoprac OPS-i5-10th - Windows 10, 1035, i5, 4 GB Graphics Card, 8 GB DDR4, 256 GB SSD Mini PC', 'desktop-pc'),
     ('GMKtec AI Mini PC Ryzen Al Max+ 395 (up to 5.1GHz) Mini Gaming Computers', 'desktop-pc'),
     ('Lightbox ASUS NUC 14 Essential Intel Processor N150 Mini PC RNUC14MNK1500000', 'desktop-pc'),
@@ -923,6 +974,23 @@ MISFILED = [
 ]
 
 STAYS = [
+    # --- 13 December 2026 audit controls: open-box OEM tray CPUs from retailers, 'used' as a plain verb, DC fans
+    # for inverters, projector cables and stands, cooling pads, and real SSDs/NAS cards/mouse pads ---
+ ('AMD Ryzen 3 4100 Open Box OEM AM4 Desktop Processor (4 GHz / 4 Cores / 8 Threads)', 'processor-cpu'),
+ ('AMD Ryzen Threadripper 7980X Open Box OEM Processor', 'processor-cpu'),
+ ('Consistent 46.99 cm (19 inch) HD TN Panel Monitor (suitable for home and office, can be used to extend laptop)', 'monitor'),
+ ('Lum 12V DC Fan for inverter And UPS, PC Cooling Fan All in one Cooler', 'fans-cooling'),
+ ('Octec 12V DC Axial Cooling Fan 7-Blade Exhaust Fan|3W Fan CPU Inverter UPS Cabinet Cooling Fan All in one Cooler', 'fans-cooling'),
+ ('Splatoon 3 for Nintendo Switch - Dive into a World of Ink-Splattering Battles & High-Octane Multiplayer Action!', 'games'),
+ ('PROJECTOR STAND ZEBRONICS PSH01', 'accessories'),
+ ('Akwor TV-out Cable KPZ_435K HDMI to VGA Cable compatible for laptop/PC/TV/Tablet/Projector/Xbox', 'accessories'),
+ ('Ortel PROJECTOR 2 10 W Bluetooth Home Audio Speaker', 'speakers'),
+ ('ZEBRONICS NC8000 upto 17 inch, 5 Fans, Speed Control, 10 RGB Modes, Mobile Holder 5 Fan Ergonomic Cooling Pad with Adjustable Height', 'fans-cooling'),
+ ('SANDISK PROFESSIONAL 1TB PRO-BLADE TRANSPORT,SDPM2NB-001T-GBAND', 'ssd'),
+ ('QNAP QM2-2P-244A', 'networking'),
+ ('LOGITECH G240 Medium Mousepad ( Black ) ( 943-000787 )', 'mousepad'),
+ ('CLAW Lift max X16 Laptop Stand With RGB Cooling Fan 360 Degree Rotation', 'fans-cooling'),
+ ('ALSEYE Halo H120T RGB 120mm CPU Air Cooler (Black)', 'fans-cooling'),
     # --- 11 December 2026 audit (invented): real products next to the junk that moved ---
     ('Acme Wooden Box Oval Shape USB Pen Drive 32GB | Premium USB 2.0 Flash Drive | Wedding Gift', 'pen-drive'),
     ('Acme 8GB USB Flash Drive Bulk Thumb Drives 50 Pack with Lanyards USB 2.0 Memory Sticks', 'pen-drive'),
