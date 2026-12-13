@@ -14,6 +14,11 @@ DROP_MIN_DAYS = 7        # no "price dropped" claim until a week of history exis
 DROP_WINDOW = 30
 MAX_DROP = 60            # a bigger fall is almost always another part's price in the history, not a deal
 MAX_SPREAD = 60          # stores further apart than this are almost always two different parts grouped together
+# Bad store prices (13 December 2026) are hidden: the offer stays, with no price, and is never the lowest.
+TOO_LOW = 0.5            # under half the median of two or more other stores' prices
+TOO_HIGH = 3.0           # over three times the median of the other stores' prices
+PLACEHOLDER_MIN = 500000     # one store putting the same price this high on ...
+PLACEHOLDER_GROUPS = 10      # ... this many different products is a placeholder (EliteHubs' Rs 10,00,000 cards)
 
 
 def slug(s):
@@ -39,7 +44,7 @@ def _drop_pct(members, best, now):
 
 
 def _spread_pct(offers):
-    live = [o["price"] for o in offers if o.get("in_stock")]
+    live = [o["price"] for o in offers if o.get("in_stock") and o["price"]]
     if len(live) < 2:
         return 0
     mid = median(live[1:])                               # offers are sorted, so live[0] is the best price
@@ -78,8 +83,25 @@ def _current(o, now):
     return dict(o, price=0, mrp=None, in_stock=False, image=o.get("image") if pic else "", image_at=pic, last_seen=None)
 
 
-def _row(gid, members, now, benchmarks=None):
-    members = [_current(o, now) for o in members]
+def _hide(o):
+    return dict(o, price=0, mrp=None, history=[], price_hidden=True)
+
+
+def _guard(members, placeholders=frozenset()):
+    """Blank prices that are a store's placeholder or far from what the other stores ask for the same part."""
+    out = []
+    for o in members:
+        others = [x["price"] for x in members if x["store"] != o["store"] and x["price"]]
+        mid = median(others) if others else 0
+        bad = o["price"] and ((o["store"], o["price"]) in placeholders
+                              or (len(others) >= 2 and o["price"] < mid * TOO_LOW)
+                              or (others and o["price"] > mid * TOO_HIGH))
+        out.append(_hide(o) if bad else o)
+    return out
+
+
+def _row(gid, members, now, benchmarks=None, placeholders=frozenset()):
+    members = _guard([_current(o, now) for o in members], placeholders)
     per_store = {}
     for o in members:                                   # cheapest in-stock offer per store
         cur = per_store.get(o["store"])
@@ -90,7 +112,7 @@ def _row(gid, members, now, benchmarks=None):
     mrp = best.get("mrp") or 0
     if not (mrp > best["price"] and 1 - best["price"] / mrp <= MAX_DISCOUNT):
         mrp = None
-    tracked = [o for o in members if o["store"] != AMAZON]
+    tracked = [o for o in members if o["store"] != AMAZON and not o.get("price_hidden")]
     points = [h["p"] for o in tracked for h in (o.get("history") or []) if h.get("p")]
     return {
         "group_id": gid, "title": best["title"], "brand": best.get("brand"), "category": best.get("category"),
@@ -115,4 +137,10 @@ def rollup(offers, now, benchmarks=None):
     for o in offers:
         if o.get("group_id") and o.get("price"):
             groups[o["group_id"]].append(o)
-    return [_row(g, m, now, benchmarks) for g, m in groups.items()]
+    seen = defaultdict(set)
+    for g, m in groups.items():
+        for o in m:
+            if o["store"] != AMAZON and o["price"] >= PLACEHOLDER_MIN:
+                seen[(o["store"], o["price"])].add(g)
+    placeholders = frozenset(k for k, gs in seen.items() if len(gs) >= PLACEHOLDER_GROUPS)
+    return [_row(g, m, now, benchmarks, placeholders) for g, m in groups.items()]

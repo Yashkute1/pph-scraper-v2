@@ -216,3 +216,36 @@ def test_another_stores_photo_wins_over_amazons():
     a = amazon(800, image="https://m.media-amazon.com/a.jpg")
     assert rollup([a, offer("a", 1000, image="https://a.test/i.jpg")], NOW)[0]["image"] == "https://a.test/i.jpg"
     assert rollup([a, offer("a", 1000)], NOW)[0]["image"] == "https://m.media-amazon.com/a.jpg"
+
+
+# --- 13 December 2026: bad store prices are hidden (price 0, like an unconfirmed Amazon price); the listing stays ---
+def test_a_price_far_below_two_other_stores_is_hidden_and_not_the_lowest():
+    [row] = rollup([offer("mdcomputers", 11500), offer("primeabgb", 12000), offer("flipkart", 3999)], NOW)
+    assert row["best_price"] == 11500 and row["best_store"] == "mdcomputers"
+    fk = next(o for o in row["offers"] if o["store"] == "flipkart")
+    assert fk["price"] == 0 and fk["in_stock"] is True and row["offers"][-1]["store"] == "flipkart"
+    assert row["store_count"] == 3
+
+
+def test_a_cheap_price_with_only_one_other_store_is_kept():
+    [row] = rollup([offer("primeabgb", 12000), offer("flipkart", 3999)], NOW)
+    assert row["best_price"] == 3999
+
+
+def test_a_price_over_three_times_the_other_stores_is_hidden():
+    [row] = rollup([offer("elitehubs", 1000000, in_stock=False), offer("mdcomputers", 125000, in_stock=False)], NOW)
+    assert row["best_price"] == 125000
+    assert next(o for o in row["offers"] if o["store"] == "elitehubs")["price"] == 0
+
+
+def test_a_placeholder_price_one_store_puts_on_many_products_is_hidden():
+    offers = [offer("elitehubs", 1000000, group_id=f"gpu-{i}", in_stock=False) for i in range(10)]
+    offers.append(offer("elitehubs", 54999, group_id="gpu-real", in_stock=False))
+    rows = {r["group_id"]: r for r in rollup(offers, NOW)}
+    assert rows["gpu-3"]["best_price"] == 0 and rows["gpu-3"]["offers"][0]["price"] == 0
+    assert rows["gpu-real"]["best_price"] == 54999
+
+
+def test_a_hidden_price_does_not_make_a_spread_or_a_low():
+    [row] = rollup([offer("mdcomputers", 11500), offer("primeabgb", 12000), offer("flipkart", 3999, history=hist([3999] * 8))], NOW)
+    assert row["low_90d"] == 11500 and row["spread_pct"] == 4.2
