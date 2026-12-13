@@ -238,6 +238,8 @@ def merge_map(offers):
             gb = members[b] or {b}
             if {base_id(x) for x in ga} & {base_id(x) for x in gb}:
                 continue    # pages split apart on purpose (split_map) stay apart
+            if {_id_marks(x) for x in ga} != {_id_marks(x) for x in gb}:
+                continue    # a pack and a single, laptop and desktop memory: one part code, two products
             mids = [info[x]["mid"] for x in ga | gb]
             if max(mids) > min(mids) * MAX_PRICE:
                 continue
@@ -246,6 +248,14 @@ def merge_map(offers):
             members[keep] = ga | gb
             members.pop(drop, None)
     return {g: find(g) for g in parent if find(g) != g}
+
+
+# id parts that normalize.group_id adds for a pack size or laptop memory ("-pk3", "-sodimm")
+_ID_MARK = re.compile(r"pk\d{1,2}|sodimm")
+
+
+def _id_marks(gid):
+    return frozenset(x for x in base_id(gid).split("-") if _ID_MARK.fullmatch(x))
 
 
 def _coded_apart(info, ga, gb):

@@ -294,3 +294,16 @@ def test_ssd_name_needs_a_model_and_keeps_short_model_names():
     black = ssd("c", "Kingston 2TB XS1000 USB-A 3.2 Gen 2 External SSD SXS1000/2000GA", 28520, "Kingston")
     red = ssd("d", "Kingston 2TB XS1000 USB-A 3.2 Gen 2 External SSD SXS1000R/2000GA", 29140, "Kingston")
     assert joined(black, red) == {}
+
+
+def test_a_pack_and_a_single_fan_stay_apart_even_with_one_code():
+    # real Flipkart listings: the pack of 10 joined the single fan through their shared CF120-PWMX code (14 Dec 2026)
+    single = page("fans-cooling-10-cf120", "Ledtrix CF120-PWMX Cooling Fan Cabinet Cooler", 593, "Fans & Cooling", "Generic")
+    pack = page("fans-cooling-10-cf120-pk10", "Ledtrix CF120-PWMX (Pack of 10) Cooling Fan Cabinet Cooler", 571, "Fans & Cooling", "Generic")
+    assert joined(single, pack) == {}
+
+
+def test_laptop_and_desktop_memory_pages_stay_apart_even_with_one_code():
+    desk = page("memory-ram-acme-16gb-5600mhz-ddr5-ac5600", "Acme 16GB DDR5 5600MHz RAM AC5600", 4000, "Memory/RAM", "Acme")
+    lap = page("memory-ram-acme-16gb-5600mhz-ddr5-ac5600-sodimm", "Acme 16GB DDR5 5600MHz RAM AC5600 Laptop", 4100, "Memory/RAM", "Acme")
+    assert joined(desk, lap) == {}

@@ -463,3 +463,106 @@ def test_a_spaced_m_is_the_board_size_not_a_variant():
     assert _board_variant("Gigabyte B550 M AORUS Elite AM4 Motherboard") == []
     assert _board_variant("Biostar H310 M.2 Motherboard") == []
     assert _board_variant("ASUS PRIME B650M-A Motherboard") == ["b650ma"]
+
+
+# 14 December 2026: pages that mixed two products (fan pack sizes, product lines left out of the key, laptop and
+# desktop RAM, RGB and plain kits, unbranded mice keyed only on DPI or a short code)
+@pytest.mark.parametrize("a,b", [
+    ('ARCTIC P12 120mm Non-RGB Cabinet Fan (Black) (Single Pack)', 'ARCTIC P12 Non-RGB 120mm Cabinet Fan ( Black ) ( Five Pack )'),
+    ('ARCTIC P12 120mm Non-RGB Cabinet Fan (Black) (Single Pack)', 'ARCTIC BioniX P12 A-RGB 3-Pack 120mm PWM Fan With Daisy Chain Cabinet fan'),
+    ('ARCTIC P14 PWM PST ARGB 140mm CPU Cabinet Fan ( Black )', 'Arctic BioniX P14 ARGB White 140mm 3-Pack Cabinet Fan'),
+    ('INNO3D GeForce RTX 5070 Ti X3 OC 16GB Nvidia Graphic Card', 'INNO3D GeForce RTX 5070 Ti Ichill X3 OC 16GB Nvidia Graphic Card'),
+    ('Archer Tech Wireless Gaming Mouse 3 Connectivity 1000 DPI, RGB, 7 Programable Buttons Ergonomic Touch Gaming Mouse', 'Consistent Nova Wired Mouse | Ergonomic Design | 1000 DPI | Optical Sensor'),
+    ('KITECH M100 Wired Ambidextrous Optical Mouse', 'Rapoo M100 Silent Wireless Mouse - Green'),
+    ('Kingston Value 32GB 5600MHz CL46 DDR5 Laptop RAM', 'Kingston Value Series 32GB 5600MHz CL46 DDR5 RAM'),
+    ('Corsair Vengeance 16GB 5600MHz CL40 DDR5 RAM', 'CORSAIR Vengeance RGB 16GB ( 16GB x 1 ) 5600MHz DDR5 RAM ( Black ) ( CL40 )'),
+    ('G.Skill Trident Z5 Neo RGB 32GB (16GBx2) 6000MHz CL30 DDR5 RAM', 'G.SKILL Trident Z5 RGB 32GB ( 16GBx2 ) 6000MHz DDR5 RAM ( CL30 )'),
+    ('ADATA XPG LANCER BLADE 16GB DDR5 6000Mhz CL30 Desktop Memory AX5U6000C3016G-SLABBK', 'ADATA XPG LANCER RGB 16GB 6000MHZ CL30 DDR5 RAM AX5U6000C3016G-CLARBK'),
+    ('ACER Predator Vesta II 32GB ( 16GBx2 ) 6000MHz DDR5 RAM (Black) ( CL30 )', 'ACER Predator Vesta II RGB 32GB ( 16GBx2 ) 6000MHz DDR5 RAM ( Black ) ( CL30 )'),
+])
+def test_mixed_pages_split_into_their_products(a, b):
+    assert _gid(a) and _gid(b) and _gid(a) != _gid(b)
+
+
+@pytest.mark.parametrize("a,b", [
+    ('INNO3D GeForce RTX 5070 Ti X3 OC 16GB Nvidia Graphic Card', 'Inno3D Rtx 5070 Ti X3 OC 16Gb GDDR7 Graphics Card'),
+    ('G.Skill Trident Z5 Neo RGB 32GB (16GBx2) 6000MHz CL30 DDR5 RAM', 'G.SKILL Trident Z5 Neo RGB 32GB ( 16GBx2 ) 6000MHz DDR5 RAM ( CL30 )'),
+    ('Rapoo M100 Silent Wireless Mouse - Green', 'Rapoo M100 Silent Wireless Mouse (Blue)'),
+    ('Kingston Value 32GB 5600MHz CL46 DDR5 Laptop RAM', 'KINGSTON Value 32GB ( 32GB x 1 ) 5600MHz DDR5 Laptop RAM ( CL46 )'),
+    ('Corsair Vengeance 16GB 5600MHz CL40 DDR5 RAM', 'Corsair Vengeance DDR5 16GB 5600MHz CL40 Black Desktop Memory CMK16GX5M1B5600Z40'),
+    ('ACER Predator Vesta II RGB 32GB ( 16GBx2 ) 6000MHz DDR5 RAM ( Black ) ( CL30 )', 'Acer Predator Vesta II RGB Series 32GB (16GBx2) DDR5 6000MHz CL30 Desktop Ram (Black)'),
+    ('ARCTIC BioniX P12 A-RGB 3-Pack 120mm PWM Fan With Daisy Chain Cabinet fan', 'ARCTIC BioniX P12 A-RGB 3-Pack 120mm PWM Fan With Daisy Chain Cabinet fan (White)'),
+])
+def test_colour_and_wording_still_share_a_page(a, b):
+    assert _gid(a) == _gid(b, "flipkart")
+
+
+# 14 December 2026: a listing already stored on a mixed page moves at the roll-up, not only when its store is scraped again
+@pytest.mark.parametrize("title,cat,stored,brand", [
+    ("ARCTIC BioniX P12 A-RGB 3-Pack 120mm PWM Fan With Daisy Chain Cabinet fan", "Fans & Cooling", "fans-cooling-arctic-120mm-p12--rgb", "Arctic"),
+    ("Kingston Value 32GB 5600MHz CL46 DDR5 Laptop RAM", "Memory/RAM", "memory-ram-kingston-32gb-5600mhz-cl46-ddr5-value", "Kingston"),
+    ("INNO3D GeForce RTX 5070 Ti Ichill X3 OC 16GB Nvidia Graphic Card", "Graphics Card", "graphics-card-inno3d-5070ti-inno3d-x3--oc", "Inno3D"),
+    ("Consistent Nova Wired Mouse | Ergonomic Design | 1000 DPI | Optical Sensor", "Mouse", "mouse-1000", "Generic"),
+])
+def test_recategorize_moves_a_listing_off_a_mixed_page(title, cat, stored, brand):
+    from pph.normalize import recategorize
+    new_cat, gid = recategorize(title, cat, stored, brand)
+    assert new_cat == cat and gid != stored
+
+
+def test_recategorize_leaves_a_single_fan_on_its_page():
+    from pph.normalize import recategorize
+    stored = _gid("ARCTIC P12 120mm Non-RGB Cabinet Fan (Black) (Single Pack)")
+    assert recategorize("ARCTIC P12 120mm Non-RGB Cabinet Fan (Black) (Single Pack)", "Fans & Cooling", stored, "Arctic") == ("Fans & Cooling", stored)
+
+
+@pytest.mark.parametrize("a,b", [
+    ("Gigabyte Z890 UD DDR5 Intel Motherboard", "Gigabyte Z890 AI TOP DDR5 Intel Motherboard"),
+    ("MSI B850M GAMING WIFI AMD Motherboard", "MSI MAG B850M MORTAR WIFI Motherboards"),
+    ("MSI MEG X870E ACE MAX AM5 ATX Motherboard", "MSI MEG X870E GODLIKE MAX AM5 E-ATX Motherboard"),
+    ("ASROCK Z590 Steel Legend DDR4 Intel Motherboard", "ASROCK Z590 OC Formula DDR4 Intel Motherboard"),
+    ("MSI B760M Bomber WIFI DDR5 Intel Motherboard", "MSI B760M Gaming Wifi DDR5 Intel Motherboard"),
+    ("ASROCK Z890 Lightning WIFI DDR5 Intel Motherboard", "ASROCK Z890 Live Mixer WIFI DDR5 Intel Motherboard"),
+    ("MSI MAG Shield 100R ARGB ATX Mid Tower Cabinet (Black)", "MSI MAG PANO 100R PZ ARGB ATX Black Mid Tower Case"),
+    ("Corsair 5000D Tempered Glass E-ATX White Mid Tower Case", "Corsair FRAME 5000D E-ATX WORKSTATION Modular Mid-Tower PC Case (Black)"),
+    ("COOLER MASTER MasterFrame 700 Open Air Frame EATX Mid Tower Cabinet (Black)", "COOLER MASTER HAF 700 FULL-TOWER E-ATX CABINET"),
+    ("ARCTIC P12 PWM PST 120MM CABINET FAN BLACK", "ARCTIC P12 Slim 120mm PST PWM Non-RGB Cabinet Fans (Black)"),
+])
+def test_line_names_split_boards_cases_and_fans(a, b):
+    assert _gid(a) and _gid(b) and _gid(a) != _gid(b)
+
+
+@pytest.mark.parametrize("a,b", [
+    ("MSI MAG B850M MORTAR WIFI AMD Motherboard", "MSI MAG B850M Mortar WiFi Motherboards"),
+    ("MSI MAG PANO 100R PZ ARGB ATX MID TOWER CASE (WHITE)", "MSI MAG PANO 100R PZ White ARGB ATX Mid Tower Case"),
+    # an open-frame case is a style, not Corsair's Frame line
+    ("THERMALTAKE Core P5 Ti ATX Mid Tower Cabinet (Space Grey)", "Thermaltake Core P5 Ti Tempered Glass Open Frame Computer Case"),
+    # "3-Fan Pack" and "3x 120mm" are triple packs too
+    ("THERMALTAKE CT120 EX ARGB REVERSE PC COOLING FAN, BLACK (3-FAN PACK)", "THERMALTAKE CT120 EX ARGB Cabinet Fan ( Black ) ( Triple Pack )"),
+])
+def test_line_names_keep_one_page_per_board_or_case(a, b):
+    assert _gid(a) == _gid(b, "flipkart")
+
+
+def test_recategorize_ignores_a_split_suffix_when_looking_for_a_line_name():
+    from pph.normalize import recategorize
+    t = "ARCTIC P12 Slim 120mm PST PWM Non-RGB Cabinet Fans (Black) (Single Pack)"
+    assert recategorize(t, "Fans & Cooling", "fans-cooling-arctic-120mm-p12--pst-rgb-slim", "Arctic") == ("Fans & Cooling", _gid(t))
+
+
+def test_three_x_120mm_is_a_triple_pack_and_joins_the_3_pack_by_its_code():
+    from pph.merge import merge_map
+    a = "Lian Li UNI FAN SL Wireless 3x 120mm Fan Kit White (12SL1W3W)"
+    b = "LIAN LI UNI FAN SL120 WIRELESS 3 PACK WHITE 12SL1W3W"
+    assert _gid(a).endswith("-pk3") and _gid(b, "flipkart").endswith("-pk3")
+    m = merge_map([{"group_id": _gid(a), "title": a, "price": 9900, "category": "Fans & Cooling", "brand": "Lian Li"},
+                   {"group_id": _gid(b, "flipkart"), "title": b, "price": 9200, "category": "Fans & Cooling", "brand": "Lian Li"}])
+    assert len(m) == 1
+
+
+@pytest.mark.parametrize("title", [
+    "ANT ESPORTS 511 AIR 5F MID TOWER (E-ATX/ATX/M-ATX/M-ITX) BLACK CABINET (2x120mm, 3x140mm fans)",
+    "ARCTIC LIQUID FREEZER III PRO 360 - AIO CPU COOLER, 3 X 120 MM WATER COOLER",
+])
+def test_fans_counted_in_a_case_or_cooler_are_not_a_pack(title):
+    assert "-pk" not in _gid(title)

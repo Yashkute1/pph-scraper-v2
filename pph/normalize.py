@@ -53,7 +53,7 @@ def _title_case(s):
 
 _LEADING = sorted((b for b in BRANDS if b not in {"INTEL", "AMD", "NVIDIA", "XPG", "WD", "WD BLACK"}), key=len, reverse=True)
 # Makers whose name is also an ordinary word ("1 Terabyte SSD"): a brand only when the title starts with it.
-_LEADING_ONLY = ("TERABYTE",)
+_LEADING_ONLY = ("TERABYTE", "RAPOO")
 
 
 # Flipkart's spec sheet at the end of a title ("... 16 GB NVIDIA Chipset 64 bit 120 MHz Graphics Card", "... AM2Socket XTX
@@ -1415,8 +1415,55 @@ def _board_variant(title, key=""):
     return ([m.group(1) + m.group(2)] if m else []) + (["wifi"] if wifi else [])
 
 
+_PACK = re.compile(r"\b(?:(\d{1,2})|(dual|twin|triple|three|five))[- ]?packs?\b|\bpack of (\d{1,2})\b"
+                   r"|\b(\d)[- ]fan pack|\b(\d) ?x ?1[24]0 ?mm\b")
+_MARK = re.compile(r"pk\d{1,2}|sodimm|bionix|ichill")
+_PACK_WORDS = {"dual": "2", "twin": "2", "triple": "3", "three": "3", "five": "5"}
+# Line names a model key leaves out that make another product: ARCTIC BioniX P12 is not the P12, Inno3D's iChill X3 is
+# not its X3, a Trident Z5 Neo kit is not a Trident Z5 kit, Lancer Blade is not Lancer, and an RGB kit is not the plain one.
+_LINE_WORDS = {"Fans & Cooling": ("bionix", "slim"), "Graphics Card": ("ichill",), "Memory/RAM": ("neo", "blade", "rgb"),
+               # board and case lines that share a chipset or a number: Z890 UD and AI TOP, B850M Gaming and Mortar,
+               # MAG Shield and Pano 100R, Corsair 5000D and Frame 5000D, MasterFrame 700 and HAF 700
+               "Motherboard": ("ud", "top", "mortar", "ace", "godlike", "formula", "legend", "edge", "unify", "hero", "apex",
+                               "creator", "bomber", "lightning", "mixer"),
+               "PC Case/Chassis": ("shield", "vampiric", "pano", "frame", "masterframe", "haf", "special")}
+
+
+def _distinct(title, category, brand, key):
+    """Key parts for products one store-stable key would otherwise share (added 14 December 2026): a fan 3-pack is not one
+    fan, laptop RAM is not desktop RAM, and two unbranded mice are not one product because both say "1000 DPI"."""
+    low = " " + _DOTS.sub(" ", str(title or "").lower()) + " "
+    said, out = set(str(key).split("-")), []
+    m = _PACK.search(low)
+    n = m and (m.group(1) or _PACK_WORDS.get(m.group(2) or "") or m.group(3) or m.group(4) or m.group(5))
+    if m and m.group(5) and (category != "Fans & Cooling" or re.search(r"liquid|\baio\b|radiator|cpu cooler|air cooler", low)):
+        n = None    # "3 x 120 mm" on a case or a CPU cooler counts the fans it comes with
+    if n and n not in ("0", "1"):
+        out.append("pk" + n)
+    words = set(_NONALNUM.sub(" ", re.sub(r"open[- ](air )?frame", " ", low)).split())    # an open-frame case is a style
+    out += [w for w in _LINE_WORDS.get(category, ()) if w in words and w not in said]
+    if category == "Memory/RAM" and re.search(r"\blaptop\b|\bso-?dimm\b|\bnotebook\b", low) and "sodimm" not in said:
+        out.append("sodimm")
+    only = [x for x in said if x]
+    if str(brand or "Generic") == "Generic" and len(only) == 1 and re.search(r"\b" + re.escape(only[0]) + r"\s?dpi\b", low):
+        first = next((w for w in _NONALNUM.sub(" ", low).split() if len(w) >= 3 and not re.search(r"\d", w)
+                      and w not in KEY_STOP and w not in _DESC), "")
+        if first and first not in said:
+            out.insert(0, first)
+    return out
+
+
 def group_id(brand, mk, title, category):
     """Same part from any seller -> same id; different parts -> different ids."""
+    key = _page_key(brand, mk, title, category)
+    key = "-".join([key] + _distinct(title, category, brand, key))
+    base = _NONALNUM.sub("-", (str(category or "") + "-" + str(brand or "") + "-" + key).lower()).strip("-")
+    clean = re.sub(r"-?generic-?", "-", base, count=1).strip("-")
+    return clean or _NONALNUM.sub("-", str(title or "").lower()).strip("-")[:48]
+
+
+def _page_key(brand, mk, title, category):
+    """The model part of a page id, before the parts _distinct adds."""
     key = str(mk or "")
     if len(re.sub(r"[^a-z0-9]", "", key, flags=re.I)) < 3:
         words = _NONALNUM.sub(" ", _DOTS.sub(" ", str(title or "").lower())).split(" ")
@@ -1428,9 +1475,7 @@ def group_id(brand, mk, title, category):
         key = "-".join([key] + _card_memory(title, key))
     elif category == "Motherboard":
         key = "-".join([key] + _board_variant(title, key))
-    base = _NONALNUM.sub("-", (str(category or "") + "-" + str(brand or "") + "-" + key).lower()).strip("-")
-    clean = re.sub(r"-?generic-?", "-", base, count=1).strip("-")
-    return clean or _NONALNUM.sub("-", str(title or "").lower()).strip("-")[:48]
+    return key
 
 
 _BRAND_SLUGS = frozenset(_NONALNUM.sub("-", str(b).lower()).strip("-") for b in list(BRAND_CANON.values()) + list(BRANDS))
@@ -1490,6 +1535,13 @@ def recategorize(title, category, gid, brand=None):
         if new == category:
             fresh = group_id(b, mk, title, new)
             if fresh != gid and _contradicts(title, new, str(gid or ""), fresh, b):
+                return new, fresh
+            # a pack, laptop memory, a product line or an unbranded mouse's maker the stored id leaves out, or a pack or
+            # line it names that the title does not: the listing sits on another product's page
+            said = set(str(gid or "").split("--")[0].split("-"))     # a split page's "--" suffix names no product part
+            extra = _distinct(title, new, b, _page_key(b, mk, title, new))
+            marks = lambda ids: {x for x in ids if _MARK.fullmatch(x)}
+            if fresh != gid and (any(x not in said for x in extra) or marks(said) - marks(fresh.split("-"))):
                 return new, fresh
     if new == category:
         return category, gid
