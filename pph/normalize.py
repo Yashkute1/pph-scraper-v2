@@ -275,6 +275,34 @@ def _misfile_sweep(t):
         return 'Mousepad'
     if _s(r"^.{0,40}\bwireless mouse\b", t) and _s(r"\busb dongle\b", t) and not _s(r"\bkeyboard\b|\bcombo\b", t):
         return 'Mouse'
+    # --- 13 December 2026, smaller junk ---
+    # Flipkart resellers whose name leads the title sell pulled CPUs, RAM, drives, old office PCs and CPU+board+RAM
+    # kits; their new fans, caddies and adapters stay
+    if _s(r"^\W*(cpu ?wala|wnd|suryaasys|presolve|vistacpu|cpuhub|rentezy|gryfone|kingmate|kavtron)\b", t) \
+            and not (_s(r"\b(caddy|fans?|cooler|heat ?sinks?|thermal|paste|adapter|enclosure|usb|cable|type ?c)\b", t[:70])
+                     and not _s(r"\bcombo\b|\bkit\b|\+", t)):
+        return 'Other'
+    # counterfeit-looking brand names ("MlCRON" with a lower-case L, SMSNG, skhix) and a 2 TB "SSD" at Rs 255
+    if _s(r"^\W*(mlcron|smsng|skhix|simtmtronics|samtronic|edgora)\b", t) or _s(r"^\W*stera\b.{0,140}\bsolid state\b", t):
+        return 'Other'
+    # i2cart "mouse with shortcut pad combo" listings end in Flipkart's mouse type; no keyboard in them
+    if _s(r"\b(wired|wireless) ambidextrous (optical|laser|touch) (gaming )?mouse\W*$", t) and not _s(r"\bkeyboard\b", t):
+        return 'Mouse'
+    # games that name no platform the general rules know: release year, edition and delivery words. (Printers and the
+    # MSM2 PS5 bundle stay in Other components, as decided in earlier audits.)
+    if (_s(r"\(20[0-2]\d\)\W*$|\bdirector'?s cut\b|\bgame of the year edition\b|\bactivation code\b|\bdeluxe edition\b|\bvengeance edition\b"
+           r"|\bfor xbox series s ?x\W*$|\bxbox 360\b|\bswitch \(20[0-2]\d\)", t) or _s(r"^\W*(lost soul aside|minecraft starter collection)\b", t)) \
+            and not _s(r"\bconsole\b(?!-mail)|\b(controller|charg\w*|headset|stand|case|cable|adapter|seat|handheld|game box"
+                       r"|game station|open source|sleeve|pouch|bag|cover|skin|grip)\b", t):
+        return 'Games'
+    # satellite dish LNBs, watch and earbud screen guards, drone cases, exam and
+    # textbooks, fake AirPods
+    if _s(r"\blnbf?\b|\bsatellite finder\b"
+          r"|\bscreen guard for (noisefit|fossil|airpod|apple watch|smart ?watch)|\bdji (neo|mini|mavic|air)\b|\bpractice sets\b"
+          r"|\bsolved papers\b|^\W*microwave devices and circuits\b|^\W*machine learning in\b|\bearipods\b", t):
+        return 'Other'
+    if _s(r"^\W*maxlapes back cover\b", t):
+        return 'Accessories'
     # --- 11 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
     # books: user guides, owner's manuals and programming books matched "gaming laptop", "desktop" or "PC"
     if _s(r"^.{0,90}(\buser guide\b(?! included)|\bowner'?s manual\b|\btreatise\b|\bthrough projects\b|\blearn coding\b|\bcomplete (guide|manual)\b)", t):

@@ -6,6 +6,50 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
+    # --- 13 December 2026, smaller junk: Flipkart resellers' used CPUs/RAM/PCs/combo kits, counterfeit-name RAM and
+    # drives, i2cart mouse+pad combos filed as keyboards, games/printers/LNBs/screen guards/books in Other components ---
+ ('CPU WALA Core i5 4th Gen processor with speed up to 3.9 GHz output 3 GHz LGA 1150 4 Core Processor Designed for Desktop', 'other'),
+ ('CPU WALA H61 Combo Motherboard with i5 3rd Gen Processor 8GB DDR3 RAM and Fan LGA 1155Socket Micro-ATX Intel H61 Chipset DDR3 Motherboard for Desktop', 'other'),
+ ('CPU WALA Business Desktop Pc i3_2nd Generation 2120 (4 GB RAM/Integrated Graphics/320 GB Hard Disk/Windows 10 Pro (64-bit)/OnBoard GB Graphics Memory) Mid Tower with MS Office', 'other'),
+ ('wnd 3200 DDR4 4 GB (Single Channel) PC (DDR4 4GB 3200)', 'other'),
+ ('PreSolve 8GB DDR3 8 GB (Dual Channel) Laptop SODIMM (8GB PC3L Laptop RAM)', 'other'),
+ ('PreSolve Laptop HDD 1 TB Laptop Silver SATA Internal Hard Disk Drive (HDD) (Reliable Storage HDD | Fas...', 'other'),
+ ('KAVTRON NA DDR3 4 GB Laptop (4GB DDR3 Ram for Laptop PC3-12800S 1600Mhz)', 'other'),
+ ('MlCRON PC4-2666V DDR4 8 GB (Dual Channel) Laptop, PC (MTA8ATF1G64HZ-2G6D1)', 'other'),
+ ("MlCRON 2200 SERIES 512 GB All in One PC's, Laptop, Desktop Green PCIe NVMe Internal Solid State Drive (SSD) (MTFDHBA512TCK)", 'other'),
+ ('SMSNG PC4-2666V DDR4 16 GB (Single Channel) PC (M378A2K43CB1-CTD)', 'other'),
+ ('skhix 3200 DDR4 16 GB (Dual Channel) Laptop (3200)', 'other'),
+ ('simtmtronics DDR3 DDR3 8 GB Laptop, Server, PC (RAM 8 GB DDR3 (PACK OF 1))', 'other'),
+ ('samtronic Ultra DDR3 8 GB (Single Channel) Laptop (8GB DDR3 LAPTOP)', 'other'),
+ ('Edgora Hyper DDR4 16 GB (Dual Channel) Laptop, PC, Server RAM (16GB DDR4 Desktop RAM Memory 3200MHz PC425600 Long-DIMM 288-Pin 1.2V)', 'other'),
+ ("Edgora HYPER 2 TB All in One PC's, Desktop, Laptop, Network Attached Storage, Servers, Surveillance Sy...", 'other'),
+ ('Edgora INTEL i3 540 with motherboard processor NO Ram Provided 2 GHz LGA 1150 2 Core Processor Designed for Desktop', 'other'),
+ ("Stera 2.5 inch 2 TB All in One PC's, Desktop, Laptop, Network Attached Storage, Servers, Surveillance Systems Black SATA Internal Solid State Drive (SSD) (c1)", 'other'),
+ ('i2cart 3200 DPI Mouse with Plain Black Pad Combo for Study RMB1136 Wired Ambidextrous Optical Gaming Mouse', 'mouse'),
+ ('I2CART Comfort Grip Wired Mouse and Excel Shortcut Pad Combo for Office RMS5199 Wired Ambidextrous Optical Gaming Mouse', 'mouse'),
+ ('de Blob (2018)', 'games'),
+ ("Ghost of Tsushima Director's Cut (Director's Cut)", 'games'),
+ ('Lost Soul Aside', 'games'),
+ ('Marvel Ultimate Alliance 3: The Black Order SWITCH (2019)', 'games'),
+ ("Marvel's Spider Man (Game of the Year Edition)", 'games'),
+ ('Football Manager 2024 Console-Mail Delivery (ONLY ACTIVATION CODE, NO CD)', 'games'),
+ ('Minecraft Starter Collection', 'games'),
+ ('NFS UNDERCOVER XBOX 360 (2008)', 'games'),
+ ('ONE PIECE World Seeker Deluxe Edition Deluxe Edition', 'games'),
+ ('Raidou Switch (2025)', 'games'),
+ ('SIFU Vengeance Edition Switch (LIMITED)', 'games'),
+ ('The Callisto Protoco for Xbox Series SX', 'games'),
+ ('BALRAMA DTH LNB 1 pc for Free Dish (Satellite Receiver Universal LNB Single Port) Antenna Rotator', 'other'),
+ ('BALRAMA STF-B07 Digital Satellite Finder Signal Meter dB Meter Dish Satelite Meter LNBF Antenna Rotator', 'other'),
+ ('daffin Impossible Screen Guard for noisefit force plus', 'other'),
+ ('YCHROZE Impossible Screen Guard for FOSSIL GEN 5', 'other'),
+ ('VD Enterprise Impossible Screen Guard for Airpod pro with displayno - Copy (10)', 'other'),
+ ('mavicair Protective Case for Silicone Case for DJI NEO/Mini 3 Pro/Mavic 3/3 Classic/Mini 3/Air 2S/Mini 2', 'other'),
+ ('Machine Learning in Civil Engineering and Infrastructure Development', 'other'),
+ ('Microwave Devices and Circuits', 'other'),
+ ('Rrb Ntpc Non-Technical Popular Categories Computer Based Test 2019 20 Practice Sets with Previous Years Solved Papers', 'other'),
+ ('Morxt Earipods Pro (2nd generation) excellent quality with MagSafe Case (USB-C) Bluetooth', 'other'),
+ ('MaxLapes Back Cover for NA', 'accessories'),
     # --- 13 December 2026 audit: refurbished/renewed/open-box listings, Flipkart [XXXX-LT] mini-PC spam, non-PC goods
     # (induction fans, megaphones, projectors, printers and ink, phone fans, motors, inverters, CCTV supplies), laptop
     # replacement fans, and accessories filed by their main part's word ---
@@ -599,7 +643,7 @@ MISFILED = [
     ('Antec Atom V550 V2 Non-Modular 550 watt PSU with 120mm Silence Fan Atom V550 V2', 'power-supply'),
     ('Ant Esports Si27 Value Series ATX, Micro ATX, Mini ITX with 1 x 120 mm Black Rear Fan Mid Tower Cabinet with USB 2.0 and USB 3.0 Ports Compatible with Computer', 'pc-case-chassis'),
     ('Montech Sky Two, Dual Tempered Glass, 4X PWM ARGB Fans Pre-Installed, ATX Gaming Mid Tower Computer Case, Type C, High Airflow Performance- Black', 'pc-case-chassis'),
-    ('PreSolve H110-I5-6th-8GB-DDR4-FAN Combo Motherboard', 'motherboard'),
+    ('PreSolve H110-I5-6th-8GB-DDR4-FAN Combo Motherboard', 'other'),  # reseller kit: 13 Dec 2026
     ('ZEBRONICS ZEB-H61M2-4GB-i5-FAN-P LGA 1155Socket ATX Intel H61 Chipset DDR3 Motherboard for Desktop', 'motherboard'),
     ('Cooler Master MWE Gold 1050 V2 Fully Modular ATX3.0 (MPE-A501-AFCAG-3IN)', 'power-supply'),
     ('Cooler Master MasterBox K501L RGB Tempered Glass Transparent Side Panel Black', 'pc-case-chassis'),
@@ -974,6 +1018,22 @@ MISFILED = [
 ]
 
 STAYS = [
+    # --- 13 December 2026 controls: resellers' new accessories, real keyboards, console bundles, real components ---
+ ('Playseat Formula Intelligence Racing Seat PFI.00236 Ferrari Red (2024)', 'gaming-accessories'),
+ ('OIVO INDIA Sleeve for Nintendo Switch 2 (2025)', 'accessories'),
+ ('StealODeal Pouch for Xbox One, Xbox, Xbox 360, PS3, PS4, PS5', 'accessories'),
+ ('wnd TYPE C - AD-M-992 2.5 inch C', 'accessories'),
+ ('CPU WALA LGA 1200 CPU FAN I Black I Low Power Consumption Cooling Fan All in one Cooler', 'fans-cooling'),
+ ("KAVTRON 2nd HDD Caddy 9.5mm 2.5 inch SATA SSD & HDD (Add Second SSD / HDD to Your Laptop's CD/DVD Drive Slot)", 'accessories'),
+ ('PreSolve Laminar RM1 CPU LGA 1700 Motherboard Fan with Heat Sinks Processor Cooler', 'fans-cooling'),
+ ('wnd sata usb 3.0 2.5 inch Shock Resistant usb', 'accessories'),
+ ('Stera caddy 2.5 inch Shock Resistant caddy', 'accessories'),
+ ('Keychron K4 HE 96% Compact Hall Effect Wireless Mechanical Keyboard with Number Pad (Black)', 'keyboard'),
+ ('EVOFOX Warhammer 2 Semi-Mechanical Wired Keyboard & Mouse, Magnetic Wrist Pad, 7200 DPI Wired USB Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac', 'keyboard'),
+ ('SONY PS5 Console Disc - Fortnite Bundle (Slim) 1 TB with Yes', 'playstation'),
+ ('ASUS DRW-24D5MT Optical Drive', 'components'),
+ ('XP PEN Artist 16 3RD GEN (CD161FH)', 'components'),
+ ('HP CD Recordable 700MB Blank CD-R Disc Spindle Pack (50-Pack) 700 MB', 'components'),
     # --- 13 December 2026 audit controls: open-box OEM tray CPUs from retailers, 'used' as a plain verb, DC fans
     # for inverters, projector cables and stands, cooling pads, and real SSDs/NAS cards/mouse pads ---
  ('AMD Ryzen 3 4100 Open Box OEM AM4 Desktop Processor (4 GHz / 4 Cores / 8 Threads)', 'processor-cpu'),
@@ -1041,7 +1101,7 @@ STAYS = [
     ('Microtek Legend UPS 1.6KV', 'ups'),
     ('FINGERS FR-630 UPS', 'ups'),
     ('Trenzu 12V Mini UPS for WiFi Router | 6600mAh Battery Backup up to 6 Hours Power Backup for Router', 'ups'),
-    ('CPU WALA H61 Kit i5 2400/2300 + 4GB DDR3 RAM + CPU Fan LGA 1155Socket Micro-ATX Intel H61 Chipset DDR3 Motherboard for Desktop', 'desktop-pc'),
+    ('CPU WALA H61 Kit i5 2400/2300 + 4GB DDR3 RAM + CPU Fan LGA 1155Socket Micro-ATX Intel H61 Chipset DDR3 Motherboard for Desktop', 'other'),  # reseller kit: 13 Dec 2026
     # --- 5 December 2026: "VR", "XR" and "Vision Pro" as model names are not VR gear ---
     ('VirtualX VR12 ( Intel Core Ultra 5 225F / AMD Radeon RX 9060 XT 8GB / 32GB RAM DDR5 / 1TB M.2 NVME Gen4 SSD ) Custom Gaming PC', 'desktop-pc'),
     ('Montech XR Mid-Tower ATX Cabinet (White)', 'pc-case-chassis'),

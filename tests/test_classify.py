@@ -7,7 +7,7 @@ CASES = [
     # whole computers and board + CPU + memory kits are not motherboards, processors or graphics cards
     ("CHIST Gaming Desktop PC – AMD Ryzen 5 5600 Processor | 32GB DDR4 3200MHz RAM | 512GB NVMe SSD | B450 Motherboard | 650W 80+ Bronze Power Supply", "Desktop PC"),
     ("H61 Motherboard Combo Kit with Core i3 3rd Gen 3.30GHz | 4GB DDR3 RAM | CPU Fan | LGA1155 ATX Desktop Motherboard Processor Combo", "Desktop PC"),
-    ("CPU WALA Core i5 8500 Combo Kit + 16GB DDR4 RAM 8th Gen CPU LGA1151Socket Micro-ATX Intel H310 Chipset DDR4 Motherboard for Desktop", "Desktop PC"),
+    ("CPU WALA Core i5 8500 Combo Kit + 16GB DDR4 RAM 8th Gen CPU LGA1151Socket Micro-ATX Intel H310 Chipset DDR4 Motherboard for Desktop", "Other"),  # Flipkart reseller junk, 13 Dec 2026
     ("ShopSmart Core™ i7-2600 Quad Core Processor [JWO-N5] Core™ i7 - 2600 Processor | Gaming PC | RGB-Majesty-N5 (8 GB RAM/Intel UHD 2000 Graphics/1 TB HDD)", "Desktop PC"),
     ("SymX RS3 ( Intel i5 12400F / NVIDIA RTX 3050 8GB / 16GB RAM DDR4 / 500GB M.2 NVME Gen4 SSD ) Custom PC Build ( For Flight Simulator & Racing", "Desktop PC"),
     ("Magnus | i7 14700K/32GB 6000Mhz RGB DDR5/ RTX 5070 Ti 16GB/1TB M.2 SSD", "Desktop PC"),
@@ -152,7 +152,7 @@ def test_rollup_regroups_an_offer_whose_id_was_vague():
     ("Intel i3 (3240) 3rd Gen Processor for H61 Chipset Motherboards 3.4 GHz LGA 1155 Socket 2 Cores Desktop Processor", "Processor/CPU"),
     ("MAK All-in-One Dual Wireless Mic and LED Selfie Stick for Creators Microphone", "Microphone"),
     ("TekBud ESP32 WiFi Bluetooth Dual Core Development Board 0.24 GHz LGA1700 2 Core Processor Designed for Desktop", "Other"),
-    ("PreSolve i3-6100 Processor 3.7 GHz LGA 1151 2 Core Processor Designed for Desktop", "Processor/CPU"),
+    ("PreSolve i3-6100 Processor 3.7 GHz LGA 1151 2 Core Processor Designed for Desktop", "Other"),  # Flipkart reseller junk, 13 Dec 2026
     ("LipiWorld PCI 4 Digit PC Motherboard Analyser Diagnostic Card Tester AM1Socket ATX AMD 320 Chipset DDR2 Motherboard for Desktop", "Accessories"),
     ("12V 1A Switch Mode Power Supply- (SMPS)", "Other"),
     ("Electronic Spices Multi Volts Multi-Purpose SMPS Power Supply (24V,12V,5V,3.3V 1amp)", "Other"),
@@ -299,7 +299,7 @@ def test_fifth_sweep(title, want):
     ("HG WORLD Dobe 14-IN-1 Sportwear NS-0125 For Switch OLED, V2 Console, All in One Gaming Accessory Kit", "Gaming Accessories"),
     ("ROCKTECH 4K Mini PC Box with 2.4G/5.0G Dual WiFi,H616 Quad - Android v4.4 (KitKat), NITEL, H616, 4 GB DDR3, 32 GB 10 Mini PC", "Other"),
     ("AtoZ Mart L298N Dual H-Bridge Motor Driver Module 5V-35V 2A Output AM1Socket SSI MEB Intel Q670 Chipset DDR2 Motherboard for Desktop", "Other"),
-    ("KAVTRON 1st Gen Processor in-tel Core i3-550 3.2GHz for H55 Motherboard LGA-1156 3.2 GHz LGA 1156 1 Core Processor Designed for Desktop, Laptop", "Processor/CPU"),
+    ("KAVTRON 1st Gen Processor in-tel Core i3-550 3.2GHz for H55 Motherboard LGA-1156 3.2 GHz LGA 1156 1 Core Processor Designed for Desktop, Laptop", "Other"),  # Flipkart reseller junk, 13 Dec 2026
     ("A CONNECT Z Wired Combo Keyboard Mouse for Office and Study Combo Motherboard", "Keyboard"),
     ("Frontech 8 Channel CCTV Power Supply, 12V DC Output, Metal Body, Long Input Range AC 150~275V, Efficient Power Adapter for DVR, CCTV Camera & Security", "Other"),
     ("Darahs Adaptor Power Supply Cord for Stage Piano's/Portable Keyboards/Piaggero Digital Worldwide Adaptor", "Other"),
