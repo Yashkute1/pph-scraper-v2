@@ -204,6 +204,19 @@ def type_of(title):
         if _VR_SPARE.search(low[:90]) and not re.search(r"^.{0,60}\b(headset|glasses)\b", low):
             return "Gaming Accessories"
         return "VR Headset" if _VR_REAL.search(low) else "Other"
+    # 13 December 2026: the owner dropped earbuds, TWS, neckbands and in-ear earphones from Headsets, SD/microSD/CF cards
+    # from Pen drives (card readers stay) and karaoke mics from Microphones (USB, XLR and condenser mics stay)
+    if cat == "Headset" and re.search(r"\b(ear ?buds?|buds|tws|true wireless|truly wireless|neckband|airdopes|air ?pods|ear ?pods"
+                                      r"|ear ?phones?|in[- ]ear)\b", low) \
+            and not re.search(r"\bover[- ]?ear", low) \
+            and not (re.search(r"\bgaming\b", low) and re.search(r"^\W*(asus )?(razer|hyperx|logitech|rog|cosmic ?byte|msi|mad ?catz"
+                                                              r"|steelseries|corsair|turtle beach|spinbot|redragon|ant esports|rapoo)\b", low)):
+        return "Other"
+    if cat == "Pen Drive" and re.search(r"\b(micro ?sd\w*|sd ?card|sdxc|sdhc|memory card|cf ?express|compact ?flash)\b", low) \
+            and not re.search(r"pen ?drive|flash drive|card reader|\breader\b|solid state|\bssd\b", low):
+        return "Other"
+    if cat == "Microphone" and "karaoke" in low and not re.search(r"\busb\b|\bxlr\b|condenser|podcast|stream", low):
+        return "Other"
     # A bare brand ("ZORBES", "Case Club") lands in the catch-all; it says nothing about what the product is.
     if cat == "Components" and len(re.findall(r"[a-z0-9]+", str(title).lower())) < 3:
         return "Other"
@@ -236,6 +249,31 @@ def _first(rx, s):
 
 
 _BRAND_WORDS = re.compile(r"cooler master|cooler\s?master", re.I)
+
+
+_BUNDLE_NOT = (r"\b(gaming|desktop|office) pc\b|\bdesktop computer\b|\bworkstation\b|\bcomplete setup\b|\bmonitor\b|\bcabinet\b"
+               r"|\bsmps\b|\brtx\b|\bgtx\b|\bradeon\b|\brx ?\d{3,4}\b|\blaptops?\b|\bnuc\b|\bbarebone\b|\bm365\b|\binch\b|\bfhd\b"
+               r"|\bwuxga\b|\bscreen\b|\bmodern 1[45]\b")
+_BUNDLE_PARTS = (r"\bkeyboard\b(?! shortcut)", r"\bmouse\b(?! ?pad\b| mat\b)", r"\bheadset\b|\bheadphones?\b",
+                 r"\bmouse ?pad\b|\bmouse mat\b", r"\busb hub\b|\b\d-?port (usb )?(3\.0 )?hub\b|\botg\b", r"\bbackpack\b|\bduffel bag\b")
+
+
+def _bundle(t):
+    """Bundles (added 13 December 2026): a CPU sold with a motherboard (RAM, fan or SSD often thrown in), or a set of three or
+    more different peripherals. Built PCs, laptops and keyboard+mouse pairs are not bundles."""
+    if _s(r"\b(gaming|desktop|office) pc\b|\bdesktop computer\b|\bcomplete setup\b|\bmonitor\b|\bcabinet\b", t):
+        return False
+    if not _s(_BUNDLE_NOT, re.sub(r"motherboard for (laptop|desktop|mobile|server)", "", t)) and not _LAPTOP_LINE.search(t) \
+            and not _s(r"\bsupports?\b.{0,20}\b(i[3579]|core|ryzen|processors?)\b", t) \
+            and _s(r"\b(combo|comboset|kit|bundle)\b|(?<!\d)\+|\+(?!\d)", t) \
+            and _s(r"\b(processor|proccesser|core ?i[3579]|i[3579]|i[3579][- ]?\d{3,5}\w*|ryzen ?[3579]?|pentium|celeron|xeon|core duo)\b", t) \
+            and _s(r"\b(motherboard|mother board|motherbord|mboard|mobo|[hbzx]\d{2,3}m?\w{0,4})\b", t):
+        return True
+    parts = [i for i, p in enumerate(_BUNDLE_PARTS) if _s(p, t)]
+    if _s(r"\b(combo|comboset|bundle|kit)\b|\bset of \d\b|\b\d ?-?in ?-?1\b", t) and (
+            len(parts) >= 3 or (len(parts) == 2 and _s(r"\bbundle\b", t) and parts != [0, 1])):
+        return True
+    return bool(_s(r"\b(backpack|duffel bag)\b.{0,10}\band\b.{0,60}\bmouse\b", t))
 
 
 def _misfile_sweep(t):
@@ -288,8 +326,8 @@ def _misfile_sweep(t):
     # i2cart "mouse with shortcut pad combo" listings end in Flipkart's mouse type; no keyboard in them
     if _s(r"\b(wired|wireless) ambidextrous (optical|laser|touch) (gaming )?mouse\W*$", t) and not _s(r"\bkeyboard\b", t):
         return 'Mouse'
-    # games that name no platform the general rules know: release year, edition and delivery words. (Printers and the
-    # MSM2 PS5 bundle stay in Other components, as decided in earlier audits.)
+    # games that name no platform the general rules know: release year, edition and delivery words. (The
+    # MSM2 PS5 bundle stays in Other components; printers are dropped below.)
     if (_s(r"\(20[0-2]\d\)\W*$|\bdirector'?s cut\b|\bgame of the year edition\b|\bactivation code\b|\bdeluxe edition\b|\bvengeance edition\b"
            r"|\bfor xbox series s ?x\W*$|\bxbox 360\b|\bswitch \(20[0-2]\d\)", t) or _s(r"^\W*(lost soul aside|minecraft starter collection)\b", t)) \
             and not _s(r"\bconsole\b(?!-mail)|\b(controller|charg\w*|headset|stand|case|cable|adapter|seat|handheld|game box"
@@ -303,6 +341,22 @@ def _misfile_sweep(t):
         return 'Other'
     if _s(r"^\W*maxlapes back cover\b", t):
         return 'Accessories'
+    # --- 13 December 2026, out-of-stock sweep ---
+    # laser printers, MFPs, fax machines and MegaTank printers are office machines (kept in Other components by earlier
+    # audits; the owner dropped them on 13 December 2026)
+    if _s(r"\blaser (mfp|printers?)\b|\bmonochrome laser\b|\bfax machine\b|\bmegatank\b", t):
+        return 'Other'
+    # guitar, bass, tube and voice amplifiers and karaoke mixers
+    if _s(r"\b(guitar|bass|tube|voice) amplifier\b|\bkaraoke (echo )?(sound )?mixer\b", t):
+        return 'Other'
+    # TV mainboards that Flipkart files as "Combo Motherboard" under a TV model code (Samsung UA43..., Panasonic TH-43...)
+    if _s(r"\bcombo motherboard\W*$", t) and _s(r"\b(ua\d{2}[a-z]\w*|th-\d{2}\w*|\d{2}as\d{3}\w*|iff\d{2}\w*|panasonic|pan\.)", t):
+        return 'Other'
+    # barcode and thermal label rolls filed as thermal paste; satellite dish switches and meters filed as antenna rotators
+    if _s(r"\bbarcode\b.{0,20}\blabel\b|\bthermal label\b|\blabel roll\b|\bantenna rotator\W*$|\bdiseqc\b|\bsatellite (db )?meter\b", t):
+        return 'Other'
+    if _bundle(t):
+        return 'Bundles'
     # --- 11 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
     # books: user guides, owner's manuals and programming books matched "gaming laptop", "desktop" or "PC"
     if _s(r"^.{0,90}(\buser guide\b(?! included)|\bowner'?s manual\b|\btreatise\b|\bthrough projects\b|\blearn coding\b|\bcomplete (guide|manual)\b)", t):

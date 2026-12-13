@@ -151,6 +151,7 @@ PRICE_CAP = {'Graphics Card': 2500000,
  'Xbox': 150000,
  'Nintendo': 150000,
  'Games': 50000,
+ 'Bundles': 500000,
  'Components': 500000,
  'Other': 500000}
 ACCESSORY_KW = ['sleeve', ' bag', 'backpack', 'pouch', 'holder', 'riser cable', 'riser kit', 'extension cable', 'cable comb',

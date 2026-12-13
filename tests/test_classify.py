@@ -6,7 +6,7 @@ from pph.normalize import type_of
 CASES = [
     # whole computers and board + CPU + memory kits are not motherboards, processors or graphics cards
     ("CHIST Gaming Desktop PC – AMD Ryzen 5 5600 Processor | 32GB DDR4 3200MHz RAM | 512GB NVMe SSD | B450 Motherboard | 650W 80+ Bronze Power Supply", "Desktop PC"),
-    ("H61 Motherboard Combo Kit with Core i3 3rd Gen 3.30GHz | 4GB DDR3 RAM | CPU Fan | LGA1155 ATX Desktop Motherboard Processor Combo", "Desktop PC"),
+    ("H61 Motherboard Combo Kit with Core i3 3rd Gen 3.30GHz | 4GB DDR3 RAM | CPU Fan | LGA1155 ATX Desktop Motherboard Processor Combo", "Bundles"),
     ("CPU WALA Core i5 8500 Combo Kit + 16GB DDR4 RAM 8th Gen CPU LGA1151Socket Micro-ATX Intel H310 Chipset DDR4 Motherboard for Desktop", "Other"),  # Flipkart reseller junk, 13 Dec 2026
     ("ShopSmart Core™ i7-2600 Quad Core Processor [JWO-N5] Core™ i7 - 2600 Processor | Gaming PC | RGB-Majesty-N5 (8 GB RAM/Intel UHD 2000 Graphics/1 TB HDD)", "Desktop PC"),
     ("SymX RS3 ( Intel i5 12400F / NVIDIA RTX 3050 8GB / 16GB RAM DDR4 / 500GB M.2 NVME Gen4 SSD ) Custom PC Build ( For Flight Simulator & Racing", "Desktop PC"),
@@ -137,7 +137,7 @@ def test_rollup_regroups_an_offer_whose_id_was_vague():
     ("Sparewave GPU TUF Gaming FX505 FX566 FX705 Laptop Cooling Fan Laptop Cooler", "Accessories"),
     ("Corsair 4000D Airflow Mid Tower ATX Case with 2 Cooling Fans", "PC Case/Chassis"),
     ("CRMTECK Compatible with PS5 Vertical Stand with Cooling Fan, Controller Charging Station", "Gaming Accessories"),
-    ("H61 ATX Motherboard Combo Kit with Core i3 3220 3rd Gen Processor | 4GB DDR3 RAM | Free CPU Cooling Fan", "Desktop PC"),
+    ("H61 ATX Motherboard Combo Kit with Core i3 3220 3rd Gen Processor | 4GB DDR3 RAM | Free CPU Cooling Fan", "Bundles"),
     ("SURADI Extended Desk Pad for Comfortable Use Setup GAMINIG MAT Cabinet with USB 2.0 and USB 3.0 Ports", "Mousepad"),
     ("Thermal Grizzly TG Putty Basic Electrically Non-Conductive Thermal Interface Material for GPU Modding", "Thermal Paste"),
     ("Toshiba N300 4TB 7200 RPM NAS Hard Drive", "HDD"),
