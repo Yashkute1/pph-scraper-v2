@@ -627,3 +627,63 @@ def test_recategorize_moves_a_paste_keyed_by_its_size_alone():
 
 def test_a_paste_size_written_with_a_space_shares_the_page():
     assert _gid("ARCTIC MX-7 (2 g) - Ultimate Performance Thermal Paste") == _gid("ARCTIC MX-7 2g Thermal Paste without MX Cleaner", "flipkart")
+
+
+# --- 14 December 2026, third pass: the last mixed pages (real store titles) ---
+@pytest.mark.parametrize("a,b", [
+    ("Asus TUF Gaming H1 Gaming Headset", "ASUS TUF Gaming H1 Wireless Headset"),
+    ("Asus TUF Gaming H1 Gaming Headset", "Asus TUF Gaming H1 Gen II Headset with Mic"),
+    ("Fractal Design Define C (ATX) Mid Tower Cabinet Solid (Black)", "Fractal Design Define 7 (E-ATX) Mid Tower Cabinet (Black)"),
+    ("Cougar MX600 Air ARGB White E-ATX Mid Tower Case", "Cougar MX600 RGB Full Tower Cabinet (Black)"),
+    ("THRUSTMASTER T-16000M WW FCS", "Thrustmaster T-16000M FCS HOTAS Controller Worldwide Version - Flight & Space"),
+    ("THRUSTMASTER T-16000M WW FCS", "THRUSTMASTER T-16000M FCS FLIGHT PACK"),
+    ("Thrustmaster T-16000M FCS HOTAS Controller Worldwide Version - Flight & Space", "THRUSTMASTER T-16000M FCS FLIGHT PACK"),
+])
+def test_last_mixed_pages_split(a, b):
+    assert _gid(a, "computec") != _gid(b, "computec")
+
+
+@pytest.mark.parametrize("a,b", [
+    ("ASUS TUF Gaming H1 Wireless Headset", "ASUS TUF Gaming H1 2.4 GHz Wireless+Bluetooth Gaming Headphone ( Black )"),
+    ("Cougar MX600 Air ARGB White E-ATX Mid Tower Case", "Cougar MX600 Air ARGB Black E-ATX Mid Tower Case"),
+    ("THRUSTMASTER T-16000M FCS FLIGHT PACK", "THRUSTMASTER T.16000M FCS Flight Pack Flight Game Controller Joystick PC"),
+])
+def test_last_mixed_pages_keep_one_page_per_product(a, b):
+    assert _gid(a, "computec") == _gid(b, "computec")
+
+
+def test_usb_gen_2_is_not_a_model_generation():
+    assert _gid("Acme X9 1TB USB 3.2 Gen 2 Portable SSD", "computec") == _gid("Acme X9 1TB USB 3.2 Portable SSD", "computec")
+
+
+def test_a_rapoo_mouse_and_a_kitech_mouse_with_one_model_name_stay_apart():
+    assert _gid("KITECH M20 Wired Ambidextrous Optical Mouse", "flipkart") != _gid("RAPOO M20 Ambidextrous Optical Mouse", "flipkart")
+    assert _gid("RAPOO M20 Ambidextrous Optical Mouse", "flipkart") == _gid("RAPOO M20 Wireless Mouse, 2.4 GHz with USB Nano Receiver", "computec")
+
+
+@pytest.mark.parametrize("a,b", [
+    ("Logitech G733 Lightspeed RGB Gaming Headset - Black", "LOGITECH G733 LIGHTSPEED WIRELESS RGB HEADPHONES BLACK"),
+    ("Ant Value Chassis VM10 Compact Air-Flow Cabinet Black", "Ant Value VM10 Gaming Cabinet Black"),
+])
+def test_wireless_only_headsets_and_airflow_cases_keep_one_page(a, b):
+    assert _gid(a, "computec") == _gid(b, "computec")
+
+
+def test_thermaltake_lines_with_one_number_stay_apart():
+    assert _gid("THERMALTAKE Divider 500 Snow ARGB ATX Mid Tower Cabinet (White)", "computec") != \
+        _gid("Thermaltake Ceres 500 TG ARGB Snow White E-ATX Mid Tower Case", "computec")
+    assert _gid("THERMALTAKE The Tower 500 EATX Mid Tower Cabinet (Black)", "computec") != \
+        _gid("THERMALTAKE View 500 EATX Mid Tower Cabinet (Black)", "computec")
+
+
+def test_thermaltake_tower_and_view_with_one_number_stay_apart():
+    assert _gid("THERMALTAKE Tower 300 MATX Micro Tower Cabinet ( Black )", "computec") != \
+        _gid("THERMALTAKE View 300 MX ARGB EATX Mid Tower Cabinet (Black)", "computec")
+    assert _gid("Thermaltake Tower 600 Bubble Pink Mid Tower Cabinet", "computec") != \
+        _gid("THERMALTAKE View 600 TG EATX Full Tower Cabinet ( Mint Strawberry )", "computec")
+
+
+def test_a_kit_for_a_case_is_an_accessory():
+    from pph.normalize import type_of
+    assert type_of("Thermaltake LCD Panel Kit for Ceres 500 PC Chassis") == "Accessories"
+    assert type_of("Thermaltake Ceres 500 TG ARGB Snow White E-ATX Mid Tower Case") == "PC Case/Chassis"

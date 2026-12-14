@@ -219,6 +219,8 @@ def type_of(title):
         return "PC Case/Chassis"
     if re.search(r"\bmouse and keyboard shortcut mouse ?pad combo\b", low):
         return "Mouse"
+    if cat == "PC Case/Chassis" and re.search(r"\b(?:panel|screen|display|lcd|riser|bracket|mount) kits? for\b", low):
+        return "Accessories"    # "LCD Panel Kit for Ceres 500" fits a case; it is not one
     if cat == "Pen Drive" and re.search(r"\b(micro ?sd\w*|sd ?card|sdxc|sdhc|memory card|cf ?express|compact ?flash)\b", low) \
             and not re.search(r"pen ?drive|flash drive|card reader|\breader\b|solid state|\bssd\b", low):
         return "Other"
@@ -1430,13 +1432,21 @@ _PACK_WORDS = {"dual": "2", "twin": "2", "triple": "3", "three": "3", "five": "5
 # not its X3, a Trident Z5 Neo kit is not a Trident Z5 kit, Lancer Blade is not Lancer, and an RGB kit is not the plain one.
 # Lines named by a letter or a numeral after a word: Waterforce X and II, MSI's Gaming X and Gaming Z Trio
 _LINE_PATTERNS = {"Fans & Cooling": ((r"\bwaterforce x\b", "wfx"),),
-                  "Graphics Card": ((r"\bgaming x\b", "gamingx"), (r"\bgaming z\b", "gamingz"))}
+                  "Graphics Card": ((r"\bgaming x\b", "gamingx"), (r"\bgaming z\b", "gamingz")),
+                  "Gaming Accessories": ((r"\bflight pack\b", "flightpack"),),
+                  # headsets sold both wired and wireless under one model name; most others come one way only
+                  "Headset": ((r"\b(?:h1|cloud iii|hs80)\b.*\bwireless\b", "wireless"),),
+                  "PC Case/Chassis": ((r"\bdefine (?:mini )?([a-z0-9]{1,2})\b", "define"), (r"\bthe tower\b", "thetower"), (r"\btower \d{3}\b", "tower")),
+                  "*": ((r"\bgen ?(?:ii|2)\b(?! usb)", "gen2"),)}
+# "Gen II" names a newer model of a headset, mouse or keyboard; elsewhere "Gen 2" is USB 3.2 Gen 2 or PCIe
+_GEN_CATS = ("Headset", "Mouse", "Keyboard", "Mousepad", "Microphone", "Speakers", "Gaming Chair", "Webcam")
 _LINE_WORDS = {"Fans & Cooling": ("bionix", "slim", "ii", "iii", "ice"), "Graphics Card": ("ichill",), "Memory/RAM": ("neo", "blade", "rgb"),
                # board and case lines that share a chipset or a number: Z890 UD and AI TOP, B850M Gaming and Mortar,
                # MAG Shield and Pano 100R, Corsair 5000D and Frame 5000D, MasterFrame 700 and HAF 700
                "Motherboard": ("ud", "top", "mortar", "ace", "godlike", "formula", "legend", "edge", "unify", "hero", "apex",
                                "creator", "bomber", "lightning", "mixer"),
-               "PC Case/Chassis": ("shield", "vampiric", "pano", "frame", "masterframe", "haf", "special")}
+               "Gaming Accessories": ("hotas",),
+               "PC Case/Chassis": ("air", "ceres", "divider", "shield", "vampiric", "pano", "frame", "masterframe", "haf", "special")}
 
 
 def _distinct(title, category, brand, key):
@@ -1450,9 +1460,13 @@ def _distinct(title, category, brand, key):
         n = None    # "3 x 120 mm" on a case or a CPU cooler counts the fans it comes with
     if n and n not in ("0", "1"):
         out.append("pk" + n)
-    words = set(_NONALNUM.sub(" ", re.sub(r"open[- ](air )?frame", " ", low)).split())    # an open-frame case is a style
+    words = set(_NONALNUM.sub(" ", re.sub(r"open[- ](air )?frame|\bair[- ]?flow\b", " ", low)).split())    # an open-frame case is a style
     out += [w for w in _LINE_WORDS.get(category, ()) if w in words and w not in said]
-    out += [tok for rx, tok in _LINE_PATTERNS.get(category, ()) if re.search(rx, low) and tok not in said]
+    for rx, tok in _LINE_PATTERNS.get(category, ()) + (_LINE_PATTERNS["*"] if category in _GEN_CATS else ()):
+        m = re.search(rx, low)
+        tok = m and tok + (m.group(1) if m.groups() else "")      # "Define 7" -> "define7"
+        if tok and tok not in said and tok not in out:
+            out.append(tok)
     if category == "Memory/RAM" and re.search(r"\blaptop\b|\bso-?dimm\b|\bnotebook\b", low) and "sodimm" not in said:
         out.append("sodimm")
     only = [x for x in said if x]
