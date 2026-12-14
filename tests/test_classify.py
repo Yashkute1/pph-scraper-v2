@@ -614,6 +614,14 @@ def test_recategorize_moves_a_short_model_off_a_title_word_page():
     assert recategorize(t, "Fans & Cooling", "fans-cooling-arctic-arctic-freezer-compact-air", "Arctic") == ("Fans & Cooling", _gid(t))
 
 
+def test_recategorize_keeps_a_split_page_of_a_listing_with_no_model():
+    # the roll-up's "--" suffix names no product part: the listing stays on the split page it was given
+    from pph.normalize import group_id, recategorize
+    t = "Acme GT Racing Cockpit PC Tray"
+    g = group_id("Acme", "", t, "Gaming Accessories") + "--pc"
+    assert recategorize(t, "Gaming Accessories", g, "Acme") == ("Gaming Accessories", g)
+
+
 def test_a_gram_size_is_not_a_short_model_name():
     # "8g" names a size: the MX-4 and MX-6 8 g tubes must not share a page through it
     assert _gid("Arctic MX-4 8g Premium Performance Thermal Paste") != _gid("Arctic MX-6 8g Premium Performance Thermal Paste")

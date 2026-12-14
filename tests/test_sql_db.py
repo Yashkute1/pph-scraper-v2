@@ -5,6 +5,8 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from pph.normalize import group_id
+
 URL = os.environ.get("PPH_TEST_MYSQL")
 pytestmark = pytest.mark.skipif(not URL, reason="PPH_TEST_MYSQL is not set")
 
@@ -445,14 +447,18 @@ def test_redirect_chains_end_at_the_live_page(db):
     assert sorted(q(db, "SELECT old_id, group_id FROM group_redirects")) == [("ssd-msi-v1", "ssd-msi-v3"), ("ssd-msi-v2", "ssd-msi-v3")]
 
 
+# the id the scraper gives both trays: their titles differ only in a word the page key leaves out
+TRAY = group_id("Acme", "", "Acme GT Racing Cockpit PC Tray", "Gaming Accessories")
+
+
 def tray(store, n, kind):
     return dict(o(store, n, price=9000), title=f"Acme GT Racing Cockpit {kind} Tray", category="Gaming Accessories", brand="Acme",
-                model_key="", group_id="gaming-accessories-acme-cockpit-tray", specs={})
+                model_key="", group_id=TRAY, specs={})
 
 
 def test_a_page_holding_two_products_splits_and_stays_split(db):
     from pph.sql_db import write_rollup, write_store
-    g = "gaming-accessories-acme-cockpit-tray"
+    g = TRAY
     write_store(db, "a", [tray("a", 1, "Keyboard"), tray("a", 2, "PC")], T0, blocked=False)
     write_store(db, "b", [tray("b", 1, "Keyboard"), tray("b", 2, "PC")], T0, blocked=False)
     write_rollup(db, T0)
