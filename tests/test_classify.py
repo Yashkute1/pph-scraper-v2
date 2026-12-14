@@ -566,3 +566,64 @@ def test_three_x_120mm_is_a_triple_pack_and_joins_the_3_pack_by_its_code():
 ])
 def test_fans_counted_in_a_case_or_cooler_are_not_a_pack(title):
     assert "-pk" not in _gid(title)
+
+
+# --- 14 December 2026, second pass: short model names and the last category leftovers ---
+@pytest.mark.parametrize("a,b", [
+    ("Arctic Freezer 8A Compact AMD Air CPU Cooler", "Arctic Freezer 8i Compact Intel Air CPU Cooler"),
+    ("ARCTIC Freezer 8A Single Tower CPU Air Cooler", "Arctic Freezer 36 A-RGB CPU Cooler - Black"),
+    ("NZXT H6 Flow ATX Mid Tower Cabinet (Black)", "NZXT H5 Flow ATX Mid Tower Cabinet (White)"),
+    ("ANT ESPORTS Crystal X2 ARGB ATX Mid Tower Cabinet (Black)", "Ant Esports Crystal XL ARGB (ATX) Mid Tower Cabinet (Black)"),
+    ("ANT ESPORTS Crystal X2 ARGB ATX Mid Tower Cabinet (Black)", "Ant Esports Crystal X4 Argb Atx Mid Tower Cabinet (Grey)"),
+    ("GIGABYTE AORUS WATERFORCE II 360 LIQUID CPU COOLER", "Gigabyte Aorus Waterforce X 360 ARGB CPU Liquid Cooler"),
+    ("GIGABYTE Aorus Waterforce II 360 ARGB 360mm CPU Liquid Cooler ( Black )", "GIGABYTE AORUS Waterforce II 360 ICE 360mm ARGB CPU Liquid Cooler (White)"),
+    ("MSI Radeon RX 6800 XT Gaming Z Trio 16GB AMD Graphic Card", "MSI RX 6800 XT Gaming X Trio 16GB AMD Graphic Card"),
+])
+def test_short_model_names_get_their_own_pages(a, b):
+    assert _gid(a) and _gid(b) and _gid(a) != _gid(b)
+
+
+@pytest.mark.parametrize("a,b", [
+    ("NZXT H6 Flow ATX Mid Tower Cabinet (Black)", "NZXT H6 Flow (ATX) Mid Tower Cabinet (Black)"),
+    ("Arctic Freezer 36 A-RGB CPU Cooler - Black", "Arctic Freezer 36 A-RGB CPU Cooler - White"),
+    ("ANT ESPORTS Crystal X2 ARGB ATX Mid Tower Cabinet (Black)", "ANT ESPORTS Crystal X2 ARGB ATX Mid Tower Cabinet (White)"),
+])
+def test_short_model_names_still_share_a_page_across_colours_and_stores(a, b):
+    assert _gid(a) == _gid(b, "flipkart")
+
+
+@pytest.mark.parametrize("title,want", [
+    ("Nzxt H510 Elite (Matte White)", "PC Case/Chassis"),
+    ("Nzxt H510I (Matte Black)", "PC Case/Chassis"),
+    ("i2cart Stylish USB Mouse and Keyboard Shortcut Mousepad Combo for Computer RMS1177 Wired Ambidextrous Optical Mouse", "Mouse"),
+])
+def test_last_category_leftovers(title, want):
+    from pph.normalize import type_of
+    assert type_of(title) == want
+
+
+def test_techscope_earbuds_are_not_headsets():
+    from pph.normalize import type_of
+    assert type_of("TECHSCOPE ANCBUDSTWSFH@019 Bluetooth") == "Other"
+    assert type_of("TECHSCOPE FHANCBUDSTWS@1 Bluetooth") == "Other"
+
+
+def test_recategorize_moves_a_short_model_off_a_title_word_page():
+    from pph.normalize import recategorize
+    t = "Arctic Freezer 8i Compact Intel Air CPU Cooler"
+    assert recategorize(t, "Fans & Cooling", "fans-cooling-arctic-arctic-freezer-compact-air", "Arctic") == ("Fans & Cooling", _gid(t))
+
+
+def test_a_gram_size_is_not_a_short_model_name():
+    # "8g" names a size: the MX-4 and MX-6 8 g tubes must not share a page through it
+    assert _gid("Arctic MX-4 8g Premium Performance Thermal Paste") != _gid("Arctic MX-6 8g Premium Performance Thermal Paste")
+
+
+def test_recategorize_moves_a_paste_keyed_by_its_size_alone():
+    from pph.normalize import recategorize
+    t = "Arctic MX-4 8g Premium Performance Thermal Paste"
+    assert recategorize(t, "Thermal Paste", "thermal-paste-arctic-arctic-premium-performance-thermal-paste", "Arctic") == ("Thermal Paste", _gid(t))
+
+
+def test_a_paste_size_written_with_a_space_shares_the_page():
+    assert _gid("ARCTIC MX-7 (2 g) - Ultimate Performance Thermal Paste") == _gid("ARCTIC MX-7 2g Thermal Paste without MX Cleaner", "flipkart")

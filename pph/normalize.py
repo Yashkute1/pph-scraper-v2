@@ -212,6 +212,13 @@ def type_of(title):
             and not (re.search(r"\bgaming\b", low) and re.search(r"^\W*(asus )?(razer|hyperx|logitech|rog|cosmic ?byte|msi|mad ?catz"
                                                               r"|steelseries|corsair|turtle beach|spinbot|redragon|ant esports|rapoo)\b", low)):
         return "Other"
+    if cat == "Headset" and re.search(r"ancbuds|budstws", low):
+        return "Other"      # TECHSCOPE writes its earbuds as one word: "ANCBUDSTWSFH"
+    # NZXT's H-series (H500, H510i) are cases, and i2cart's mouse + shortcut mousepad combos are sold as mice
+    if re.search(r"^\W*nzxt h\d{3}[a-z]?\b", low) and cat in ("Motherboard", "Components", "Other components"):
+        return "PC Case/Chassis"
+    if re.search(r"\bmouse and keyboard shortcut mouse ?pad combo\b", low):
+        return "Mouse"
     if cat == "Pen Drive" and re.search(r"\b(micro ?sd\w*|sd ?card|sdxc|sdhc|memory card|cf ?express|compact ?flash)\b", low) \
             and not re.search(r"pen ?drive|flash drive|card reader|\breader\b|solid state|\bssd\b", low):
         return "Other"
@@ -1421,7 +1428,10 @@ _MARK = re.compile(r"pk\d{1,2}|sodimm|bionix|ichill")
 _PACK_WORDS = {"dual": "2", "twin": "2", "triple": "3", "three": "3", "five": "5"}
 # Line names a model key leaves out that make another product: ARCTIC BioniX P12 is not the P12, Inno3D's iChill X3 is
 # not its X3, a Trident Z5 Neo kit is not a Trident Z5 kit, Lancer Blade is not Lancer, and an RGB kit is not the plain one.
-_LINE_WORDS = {"Fans & Cooling": ("bionix", "slim"), "Graphics Card": ("ichill",), "Memory/RAM": ("neo", "blade", "rgb"),
+# Lines named by a letter or a numeral after a word: Waterforce X and II, MSI's Gaming X and Gaming Z Trio
+_LINE_PATTERNS = {"Fans & Cooling": ((r"\bwaterforce x\b", "wfx"),),
+                  "Graphics Card": ((r"\bgaming x\b", "gamingx"), (r"\bgaming z\b", "gamingz"))}
+_LINE_WORDS = {"Fans & Cooling": ("bionix", "slim", "ii", "iii", "ice"), "Graphics Card": ("ichill",), "Memory/RAM": ("neo", "blade", "rgb"),
                # board and case lines that share a chipset or a number: Z890 UD and AI TOP, B850M Gaming and Mortar,
                # MAG Shield and Pano 100R, Corsair 5000D and Frame 5000D, MasterFrame 700 and HAF 700
                "Motherboard": ("ud", "top", "mortar", "ace", "godlike", "formula", "legend", "edge", "unify", "hero", "apex",
@@ -1442,6 +1452,7 @@ def _distinct(title, category, brand, key):
         out.append("pk" + n)
     words = set(_NONALNUM.sub(" ", re.sub(r"open[- ](air )?frame", " ", low)).split())    # an open-frame case is a style
     out += [w for w in _LINE_WORDS.get(category, ()) if w in words and w not in said]
+    out += [tok for rx, tok in _LINE_PATTERNS.get(category, ()) if re.search(rx, low) and tok not in said]
     if category == "Memory/RAM" and re.search(r"\blaptop\b|\bso-?dimm\b|\bnotebook\b", low) and "sodimm" not in said:
         out.append("sodimm")
     only = [x for x in said if x]
@@ -1462,9 +1473,40 @@ def group_id(brand, mk, title, category):
     return clean or _NONALNUM.sub("-", str(title or "").lower()).strip("-")[:48]
 
 
+def _short_model(key, brand):
+    """True for a branded model key of one or two letters and digits that names a model ("8a", "h6", "36"), not a size
+    ("8g", "5")."""
+    key = str(key or "")
+    return (0 < len(re.sub(r"[^a-z0-9]", "", key, flags=re.I)) < 3 and str(brand or "Generic") != "Generic"
+            and not all(_VAGUE.match(t) for t in key.split("-") if t))
+
+
+def _first_name_word(title, brand, key):
+    """The first word of a title that names the product ("freezer", "flow", "crystal"): no brand, size, kind or number."""
+    skip = set(_NONALNUM.sub(" ", str(brand or "").lower()).split()) | set(str(key).split("-"))
+    for w in _NONALNUM.sub(" ", str(title or "").lower()).split():
+        if len(w) >= 3 and w not in KEY_STOP and w not in _DESC and w not in skip and not re.search(r"\d", w):
+            return w
+    return ""
+
+
 def _page_key(brand, mk, title, category):
     """The model part of a page id, before the parts _distinct adds."""
     key = str(mk or "")
+    if len(re.sub(r"[^a-z0-9]", "", key, flags=re.I)) < 3 or all(_VAGUE.match(t) for t in key.split("-") if t):
+        # a code like "MX-4" or "Sonar-02" that the model key drops (its number is one or two digits)
+        code = re.search(r"\b([a-z]{2,4})-(\d{1,2})\b", str(title or "").lower())
+        if code and str(brand or "Generic") != "Generic":
+            grams = re.search(r"\b(\d{1,3}) g\b", str(title or "").lower())     # "(2 g)" is the 2g tube
+            if grams and not key:
+                key = grams.group(1) + "g"
+            key = "-".join(x for x in (code.group(1) + code.group(2), key) if x)
+    if _short_model(key, brand):
+        # a short model like "8A", "36" or "H6" with its first name word: "8a-freezer", "h6-flow" (14 December 2026).
+        # Title words alone put the Freezer 8A, 8i and 36 on one page.
+        first = _first_name_word(title, brand, key)
+        if first:
+            key = key + "-" + first
     if len(re.sub(r"[^a-z0-9]", "", key, flags=re.I)) < 3:
         words = _NONALNUM.sub(" ", _DOTS.sub(" ", str(title or "").lower())).split(" ")
         key = "-".join([x for x in words if len(x) >= 3 and x not in KEY_STOP][:6])
@@ -1532,6 +1574,11 @@ def recategorize(title, category, gid, brand=None):
             fresh = group_id(b, mk, title, new)
             if fresh != gid:
                 return new, fresh
+        short = len(re.sub(r"[^a-z0-9]", "", mk)) < 3 and b != "Generic"     # keyed by the rules for short models
+        if new == category and short:
+            fresh = group_id(b, mk, title, new)
+            if fresh != str(gid or "").split("--")[0]:
+                return new, fresh       # a short model ("8A", "H6") once keyed on title words alone
         if new == category:
             fresh = group_id(b, mk, title, new)
             if fresh != gid and _contradicts(title, new, str(gid or ""), fresh, b):
