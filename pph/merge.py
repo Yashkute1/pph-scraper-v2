@@ -362,3 +362,33 @@ def split_map(offers):
             if new != o["group_id"]:
                 out[o["id"]] = new
     return out
+
+
+def better_redirects(redirects, live):
+    """Old addresses sent to a sibling of the product they named: {old: page} for each one a live page fits better.
+
+    A mixed page that splits can send its address to only one of the pages it became, and the addresses that already
+    pointed at it follow. "...-freezer-tower-air--8a-cpu" then lands on the Freezer 36 page. A model word of the old
+    address ("8a") that its target lacks picks the live page that has it, if that page:
+    - is made of words from the old address and its target, so a shared number never sends a monitor to a keyboard;
+    - keeps every model word and wifi/wireless the two share, so a part number or a Wi-Fi board is not dropped.
+    A memory size ("16gb") names no model. Ties change nothing."""
+    words = lambda gid: set(filter(None, gid.split("-")))
+    model = lambda w: any(c.isdigit() for c in w) and not re.fullmatch(r"\d+(?:gb|tb|mb|gd)", w)
+    kept = lambda w: any(c.isdigit() for c in w) or w in ("wifi", "wireless")
+    by_word = defaultdict(set)
+    for gid in live:
+        for w in words(gid):
+            if model(w):
+                by_word[w].add(gid)
+    out = {}
+    for old, target in redirects.items():
+        ow, tw = words(old), words(target)
+        wanted = {w for w in ow - tw if model(w)}
+        must = {w for w in ow & tw if kept(w)}
+        seen = set().union(*(by_word.get(w, set()) for w in wanted)) if wanted else set()
+        scored = sorted(((len(wanted & words(p)), len(ow & words(p))), p) for p in seen
+                        if p != target and words(p) <= ow | tw and must <= words(p))
+        if scored and (len(scored) == 1 or scored[-1][0] > scored[-2][0]):
+            out[old] = scored[-1][1]
+    return out

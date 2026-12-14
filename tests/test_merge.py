@@ -307,3 +307,54 @@ def test_laptop_and_desktop_memory_pages_stay_apart_even_with_one_code():
     desk = page("memory-ram-acme-16gb-5600mhz-ddr5-ac5600", "Acme 16GB DDR5 5600MHz RAM AC5600", 4000, "Memory/RAM", "Acme")
     lap = page("memory-ram-acme-16gb-5600mhz-ddr5-ac5600-sodimm", "Acme 16GB DDR5 5600MHz RAM AC5600 Laptop", 4100, "Memory/RAM", "Acme")
     assert joined(desk, lap) == {}
+
+
+ARCTIC = {"fans-cooling-arctic-36-freezer--co", "fans-cooling-arctic-8a-freezer", "fans-cooling-arctic-8i-freezer"}
+
+
+def test_an_old_address_goes_to_the_page_its_model_names():
+    from pph.merge import better_redirects
+    old = "fans-cooling-arctic-arctic-freezer-tower-air--8a-cpu"
+    assert better_redirects({old: "fans-cooling-arctic-36-freezer--co"}, ARCTIC) == {old: "fans-cooling-arctic-8a-freezer"}
+
+
+def test_an_old_address_already_on_its_model_or_naming_none_stays():
+    from pph.merge import better_redirects
+    r = {"fans-cooling-arctic-arctic-freezer-compact-air--8i-intel": "fans-cooling-arctic-8i-freezer",
+         "fans-cooling-arctic-arctic-freezer": "fans-cooling-arctic-36-freezer--co"}
+    assert better_redirects(r, ARCTIC) == {}
+
+
+def test_an_old_address_never_jumps_to_an_unrelated_page_sharing_a_number():
+    from pph.merge import better_redirects
+    # "27" names the old monitor, but the keyboard page is made of words neither address has
+    r = {"monitor-acme-27-ips-panel": "monitor-acme-24-va-panel"}
+    assert better_redirects(r, {"monitor-acme-24-va-panel", "keyboard-zeta-27-tkl"}) == {}
+
+
+def test_an_old_address_never_goes_to_a_page_that_is_not_live():
+    from pph.merge import better_redirects
+    old = "fans-cooling-arctic-arctic-freezer-tower-air--8a-cpu"
+    assert better_redirects({old: "fans-cooling-arctic-36-freezer--co"}, {"fans-cooling-arctic-36-freezer--co"}) == {}
+
+
+def test_an_old_address_keeps_the_product_line_it_shares_with_its_target():
+    from pph.merge import better_redirects
+    # "16gb" is a size the target lacks, but the plain X3 page drops the iChill line both addresses name
+    r = {"graphics-card-acme-5080-x3--16gb-ichill": "graphics-card-acme-5080-x3-ichill"}
+    assert better_redirects(r, {"graphics-card-acme-5080-x3-ichill", "graphics-card-acme-5080-x3--16gb"}) == {}
+
+
+def test_an_old_address_keeps_the_part_number_and_wifi_it_shares_with_its_target():
+    from pph.merge import better_redirects
+    r = {"motherboard-acme-b760m-lga1700-pro-b760mp-wifi": "motherboard-acme-b760m-pro-b760mp-wifi",
+         "memory-ram-acme-16gb-16gbx1-ax5c36-ddr5": "memory-ram-acme-16gb-ax5c36-cl36-ddr5"}
+    live = {*r.values(), "motherboard-acme-b760m-lga1700-pro-b760mp", "memory-ram-acme-16gb-16gbx1-ddr5"}
+    assert better_redirects(r, live) == {}
+
+
+def test_an_old_address_from_a_title_word_page_goes_to_its_model():
+    from pph.merge import better_redirects
+    old = "pc-case-chassis-acme-acme-crystal-atx-mid-tower--x7"
+    r = {old: "pc-case-chassis-acme-acme-crystal-atx-mid-tower"}
+    assert better_redirects(r, {*r.values(), "pc-case-chassis-acme-x7-crystal"}) == {old: "pc-case-chassis-acme-x7-crystal"}

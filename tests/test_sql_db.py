@@ -471,3 +471,23 @@ def test_a_page_holding_two_products_splits_and_stays_split(db):
     assert q(db, "SELECT group_id FROM products ORDER BY group_id") == split
     assert q(db, "SELECT DISTINCT group_id FROM offers ORDER BY group_id") == split
     assert q(db, "SELECT old_id, group_id FROM group_redirects") == ((g, g + "--keyboard"),)
+
+
+def freezer(store, n, title):
+    return dict(o(store, n, price=3000), title=title, category="Fans & Cooling", brand="Arctic", model_key="",
+                group_id="fans-cooling-arctic-arctic-freezer-tower-air", specs={})
+
+
+def test_a_mixed_page_and_the_addresses_sent_to_it_go_to_their_own_products(db):
+    from pph.sql_db import write_rollup, write_store
+    mixed = "fans-cooling-arctic-arctic-freezer-tower-air"
+    # an address from an earlier split that a past roll-up sent to the mixed page
+    with db.cursor() as cur:
+        cur.execute("INSERT INTO group_redirects (old_id, group_id, created) VALUES (%s,%s,%s)", (mixed + "--8a-cpu", mixed, T0))
+    write_store(db, "a", [freezer("a", 1, "ARCTIC Freezer 8A Single Tower CPU Air Cooler"),
+                          freezer("a", 2, "Arctic Freezer 36 Single Tower CPU Air Cooler")], T0, blocked=False)
+    write_store(db, "b", [freezer("b", 1, "Arctic Freezer 36 Black CPU Cooler")], T0, blocked=False)
+    write_rollup(db, T0)
+    assert dict(q(db, "SELECT old_id, group_id FROM group_redirects")) == {
+        mixed: "fans-cooling-arctic-36-freezer",                     # most of its listings went there
+        mixed + "--8a-cpu": "fans-cooling-arctic-8a-freezer"}        # its model names the page

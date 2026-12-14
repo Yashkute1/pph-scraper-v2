@@ -14,7 +14,7 @@ from urllib.parse import unquote, urlsplit
 
 from .benchmarks import build_lookup
 from .group import AMAZON, AMAZON_MAX_AGE, rollup
-from .merge import merge_map, split_map
+from .merge import better_redirects, merge_map, split_map
 from .normalize import recategorize
 from .store_db import BATCH, DELETE_AFTER, MISSED_LIMIT, _history, gate, offer_id  # noqa: F401  (shared rules)
 
@@ -352,6 +352,7 @@ def recategorize_offers(db, now):
         cur.execute("SELECT id, title, category, group_id, brand, price, store FROM offers")
         rows = cur.fetchall()
         changed, gone, moved = {}, [], {}
+        fanned = defaultdict(lambda: defaultdict(int))
         live = []
         for oid, title, cat, gid, brand, price, store in rows:
             r = recategorize(title, cat, gid, brand or "Generic")
@@ -361,7 +362,9 @@ def recategorize_offers(db, now):
             if r != (cat, gid):
                 changed[oid] = r
                 if r[1] != gid:
-                    moved[gid] = r[1]
+                    outs = fanned[gid]
+                    outs[r[1]] += 1
+                    moved[gid] = min(outs, key=lambda x: (-outs[x], x))     # most of its listings, not the last one read
             live.append({"id": oid, "title": title, "category": r[0], "group_id": r[1], "brand": brand, "price": price, "was": gid,
                          "store": store})
         # a page built from title words that holds two products ("Keyboard Tray" and "PC Tray"): one page each
@@ -415,6 +418,13 @@ def recategorize_offers(db, now):
                         "WHERE r.old_id <> n.group_id")
             if not cur.rowcount:
                 break
+        # a page that split sent its address, and those sent to it, to one of its parts: an address naming another
+        # part's model goes there instead
+        cur.execute("SELECT old_id, group_id FROM group_redirects")
+        sent = dict(cur.fetchall())
+        cur.execute("SELECT DISTINCT group_id FROM offers")
+        better = better_redirects(sent, {g for (g,) in cur.fetchall()})
+        _many(cur, "UPDATE group_redirects SET group_id=%s WHERE old_id=%s", [(new, old) for old, new in better.items()])
     return {"recategorized": len(changed), "removed": len(gone), "redirects": len(moved), "merged": len(joined)}
 
 
