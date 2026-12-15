@@ -372,7 +372,8 @@ def better_redirects(redirects, live):
     address ("8a") that its target lacks picks the live page that has it, if that page:
     - is made of words from the old address and its target, so a shared number never sends a monitor to a keyboard;
     - keeps every model word and wifi/wireless the two share, so a part number or a Wi-Fi board is not dropped.
-    A memory size ("16gb") names no model. Ties change nothing."""
+    A memory size ("16gb") names no model. A tie goes to the page with the fewest words the old address never named;
+    a tie left after that changes nothing."""
     words = lambda gid: set(filter(None, gid.split("-")))
     model = lambda w: any(c.isdigit() for c in w) and not re.fullmatch(r"\d+(?:gb|tb|mb|gd)", w)
     kept = lambda w: any(c.isdigit() for c in w) or w in ("wifi", "wireless")
@@ -387,7 +388,7 @@ def better_redirects(redirects, live):
         wanted = {w for w in ow - tw if model(w)}
         must = {w for w in ow & tw if kept(w)}
         seen = set().union(*(by_word.get(w, set()) for w in wanted)) if wanted else set()
-        scored = sorted(((len(wanted & words(p)), len(ow & words(p))), p) for p in seen
+        scored = sorted(((len(wanted & words(p)), len(ow & words(p)), -len(words(p) - ow)), p) for p in seen
                         if p != target and words(p) <= ow | tw and must <= words(p))
         if scored and (len(scored) == 1 or scored[-1][0] > scored[-2][0]):
             out[old] = scored[-1][1]

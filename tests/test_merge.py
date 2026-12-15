@@ -358,3 +358,21 @@ def test_an_old_address_from_a_title_word_page_goes_to_its_model():
     old = "pc-case-chassis-acme-acme-crystal-atx-mid-tower--x7"
     r = {old: "pc-case-chassis-acme-acme-crystal-atx-mid-tower"}
     assert better_redirects(r, {*r.values(), "pc-case-chassis-acme-x7-crystal"}) == {old: "pc-case-chassis-acme-x7-crystal"}
+
+
+ACME_H = "pc-case-chassis-acme-"
+
+
+def test_an_old_address_tied_between_two_pages_of_its_model_takes_the_one_with_no_extra_words():
+    from pph.merge import better_redirects
+    # "H7 Flow ATX" and "H7 Flow ATX RGB" share every word with the old address; the RGB page adds a word it never named.
+    old = ACME_H + "acme-flow-mid-tower-atx-cabinet--e-h7"
+    live = {ACME_H + "h7-flow--atx", ACME_H + "h7-flow--atx-rgb", ACME_H + "h5-flow--rgb"}
+    assert better_redirects({old: ACME_H + "h5-flow--rgb"}, live) == {old: ACME_H + "h7-flow--atx"}
+
+
+def test_an_old_address_tied_between_two_equally_good_pages_stays():
+    from pph.merge import better_redirects
+    old = ACME_H + "acme-flow-mid-tower-atx-cabinet--e-h7"
+    live = {ACME_H + "h7-flow--atx-rgb", ACME_H + "h7-h5-flow--atx", ACME_H + "h5-flow--rgb"}
+    assert better_redirects({old: ACME_H + "h5-flow--rgb"}, live) == {}
