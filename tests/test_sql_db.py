@@ -511,3 +511,16 @@ def test_a_dropped_connection_is_reopened_and_a_safe_statement_resent(db):
             cur.execute("SELECT CONNECTION_ID()")
             again = cur.fetchone()[0]
     assert again != first
+
+
+def test_a_regrouped_page_sends_its_address_where_most_of_its_listings_went(db):
+    # one Freezer 36 against two 8A: "36" sorts first, and its listing has the highest id so it is read last; only the
+    # count picks 8A
+    from pph.sql_db import write_rollup, write_store
+    mixed = "fans-cooling-arctic-arctic-freezer-tower-air"
+    write_store(db, "a", [freezer("a", 11, "ARCTIC Freezer 8A Single Tower CPU Air Cooler"),
+                          freezer("a", 4, "Arctic Freezer 36 Single Tower CPU Air Cooler")], T0, blocked=False)
+    write_store(db, "b", [freezer("b", 11, "ARCTIC Freezer 8A Single Tower CPU Air Cooler")], T0, blocked=False)
+    assert "36" in q(db, "SELECT title FROM offers ORDER BY id")[-1][0]
+    write_rollup(db, T0)
+    assert dict(q(db, "SELECT old_id, group_id FROM group_redirects")) == {mixed: "fans-cooling-arctic-8a-freezer"}
