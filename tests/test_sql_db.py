@@ -491,3 +491,23 @@ def test_a_mixed_page_and_the_addresses_sent_to_it_go_to_their_own_products(db):
     assert dict(q(db, "SELECT old_id, group_id FROM group_redirects")) == {
         mixed: "fans-cooling-arctic-36-freezer",                     # most of its listings went there
         mixed + "--8a-cpu": "fans-cooling-arctic-8a-freezer"}        # its model names the page
+
+
+def test_a_dropped_connection_is_reopened_and_a_safe_statement_resent(db):
+    # what ping(reconnect=True) did before PyMySQL 1.2 deprecated it: the server drops the connection, the next
+    # repeatable statement opens a new one and runs
+    import warnings
+    from pph import sql_db
+    other = sql_db.connect(URL)
+    with db.cursor() as cur:
+        cur.execute("SELECT CONNECTION_ID()")
+        first = cur.fetchone()[0]
+    with other.cursor() as cur:
+        cur.execute(f"KILL CONNECTION {first}")
+    other.close()
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", DeprecationWarning)
+        with db.cursor() as cur:
+            cur.execute("SELECT CONNECTION_ID()")
+            again = cur.fetchone()[0]
+    assert again != first

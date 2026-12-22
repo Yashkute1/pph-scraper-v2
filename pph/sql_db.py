@@ -122,6 +122,16 @@ _REPEATABLE = re.compile(r"^\s*(SELECT|REPLACE|DELETE|CREATE|ALTER|DROP|SHOW|INS
                          r"^\s*UPDATE offers SET in_stock=0|aged_at<|^\s*UPDATE offers o JOIN recat_work", re.I)
 
 
+def _reopen(conn):
+    """Make sure the connection is open, opening it again if the server dropped it. Does what ping(reconnect=True)
+    did before PyMySQL 1.2 deprecated it: a refused new connection raises OperationalError for the caller to wait out."""
+    import pymysql
+    try:
+        conn.ping(False)
+    except pymysql.err.Error:
+        conn.connect()
+
+
 def _retry_cursor():
     """A cursor that reopens a connection the host has dropped and sends the statement again. Error 2006 is always
     retried: the statement was never delivered. A connection lost during a statement (2013, 2055) is retried only for
@@ -144,7 +154,7 @@ def _retry_cursor():
                     import time
                     time.sleep(2 * (attempt + 1))
                     try:
-                        self.connection.ping(reconnect=True)
+                        _reopen(self.connection)
                     except pymysql.err.OperationalError:
                         if attempt == _tries - 2:
                             raise                # the host is still refusing: let the caller wait longer
