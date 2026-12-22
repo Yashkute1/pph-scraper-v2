@@ -11,6 +11,8 @@ def build(root, stores, when):
             d = json.loads(f.read_text())
         except ValueError:
             continue
+        if not isinstance(d, dict) or ("status" not in d and "products" not in d):
+            continue       # not a run report: a saved scrape (<store>-offers.json), a health check or another file
         name = d.get("store") or f.stem
         if runs.get(name, {}).get("status") not in ("ok", "dry-run", "saved"):   # a store tried twice counts by its good attempt
             runs[name] = d

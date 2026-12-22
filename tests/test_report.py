@@ -21,3 +21,14 @@ def test_a_retried_store_is_reported_by_its_good_attempt(tmp_path):
         (tmp_path / d / "a.json").write_text(json.dumps({"store": "a", "status": status, "fetched": 5, "written": 5, "previous_count": 5, "seconds": 1, "note": ""}))
     md = build(tmp_path, ["a"], "t")
     assert "| a | ok |" in md and "blocked" not in md and "1 of 1 stores ok" in md
+
+
+def test_a_saved_scrape_file_is_not_taken_for_the_run_report(tmp_path):
+    # A store whose machine could not reach the database leaves its run report and its saved offers side by side;
+    # the saved file has a store but no status, and once crashed the report (KeyError: 'status').
+    (tmp_path / "out-a").mkdir()
+    (tmp_path / "out-a" / "a.json").write_text(json.dumps({"store": "a", "status": "failed", "fetched": 9, "written": 0, "previous_count": 0, "seconds": 3, "note": "database: OperationalError 2003; scrape saved for replay"}))
+    (tmp_path / "out-a" / "a-offers.json").write_text(json.dumps({"store": "a", "started": "t", "blocked": False, "note": "", "complete": True, "offers": []}))
+    (tmp_path / "out-a" / "health.json").write_text(json.dumps({"stale": [], "hours": 26}))
+    md = build(tmp_path, ["a"], "t")
+    assert "| a | failed | 9 | 0 | 0 | 3 | database: OperationalError 2003; scrape saved for replay |" in md

@@ -60,9 +60,18 @@ def cards(*items):
         f'<div class="card"><a class="t" href="{u}">{t}</a>{img}<span class="p">{p}</span></div>' for u, t, p, img in items) + "</body></html>"
 
 
-def test_first_page_without_cards_raises():
-    with pytest.raises(EmptyListingError):
+def test_a_first_page_without_any_product_card_is_a_refusal():
+    # a bot check or empty page served to one machine: retried from another machine, old prices kept
+    from pph.fetch import BlockedError
+    with pytest.raises(BlockedError) as e:
         list(iter_offers(CFG, FakeFetcher({}, default=EMPTY)))
+    assert e.value.fatal
+
+
+def test_a_first_page_whose_cards_have_no_price_is_a_layout_change():
+    page = cards(("/p/1", "Product number one", "", ""), ("/p/2", "Product number two", "", ""))
+    with pytest.raises(EmptyListingError):
+        list(iter_offers(dict(CFG, max_detail=0), FakeFetcher({"https://s.test/c": page}, default=EMPTY)))
 
 
 def test_pagination_follows_page_param_and_stops_at_max_pages():

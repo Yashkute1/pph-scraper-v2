@@ -126,8 +126,9 @@ def iter_offers(cfg, fetcher):
                 if e.fatal:
                     raise
                 break                                   # this category only; the run carries on
-            fresh = 0
+            fresh, found = 0, 0
             for el in page.css(cfg["card"]):
+                found += 1
                 o = _card(el, cfg, page.url)
                 if not o:
                     continue
@@ -151,8 +152,13 @@ def iter_offers(cfg, fetcher):
                 total += 1
                 yield o
             if fresh == 0:
+                if i == 0 and n == 1 and found == 0 and total == 0:
+                    # The store answered but sent a page with no product cards at all: a bot check or an empty page
+                    # served to this machine (Vedant on 22 December, while other runs that day scraped normally).
+                    # Treated as a refusal, so the run is retried from another machine and the old prices stay.
+                    raise BlockedError(url, "page without products", True)
                 if i == 0 and n == 1:
-                    raise EmptyListingError(url)     # layout change or silent block: fail loudly
+                    raise EmptyListingError(url)     # cards without prices: the layout changed, fail loudly
                 break
             url, n = _next_url(page, cfg, start, n), n + 1
     if total == 0:
