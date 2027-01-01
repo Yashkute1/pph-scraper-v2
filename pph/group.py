@@ -1,4 +1,5 @@
 """Collapse per-store offers into one ready-to-serve row per part. Pure, no I/O."""
+import html
 import re
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -83,19 +84,46 @@ def _current(o, now):
     return dict(o, price=0, mrp=None, in_stock=False, image=o.get("image") if pic else "", image_at=pic, last_seen=None)
 
 
+_WS = re.compile(r"\s+")
+# One way to write a brand that stores spell differently, or that a sub-brand stands for (AORUS is stored as GIGABYTE).
+_SPELLING = {"GIGABYTE": "Gigabyte", "EVM": "EVM"}
+
+
 def _hide(o):
     return dict(o, price=0, mrp=None, history=[], price_hidden=True)
 
 
 def _guard(members, placeholders=frozenset()):
-    """Blank prices that are a store's placeholder or far from what the other stores ask for the same part."""
+    """Blank prices that are a store's placeholder or far from what the other stores ask for the same part.
+
+    The yardstick is one price per other store (its cheapest in-stock listing, else its cheapest), never a placeholder.
+    A price a store asks for a part it has in stock is measured against the other stores that have it in stock: when a
+    part's price has moved a long way, the prices out-of-stock listings last showed say nothing about today's. With too
+    few in-stock stores to tell, every store's price is used, but only to settle which of two that disagree is wrong, or
+    to catch a lone price that is far too low. A lone in-stock price above the rest is left alone."""
+    placeholder = lambda x: (x["store"], x["price"]) in placeholders
+    per_store = {}
+    for x in members:
+        if x["price"] and not placeholder(x) and (x["store"] not in per_store or _rank(x) < _rank(per_store[x["store"]])):
+            per_store[x["store"]] = x
     out = []
     for o in members:
-        others = [x["price"] for x in members if x["store"] != o["store"] and x["price"]]
+        everyone = [x["price"] for s, x in per_store.items() if s != o["store"]]
+        stocked = [x["price"] for s, x in per_store.items() if s != o["store"] and x.get("in_stock")]
+        low = high = True
+        if not o.get("in_stock") or not o["price"]:
+            others = everyone
+        elif len(stocked) >= 2:
+            others = stocked
+        elif stocked:
+            apart = max(o["price"], stocked[0]) > min(o["price"], stocked[0]) * TOO_HIGH
+            others = everyone if apart else []
+        else:
+            others, high = everyone, False
         mid = median(others) if others else 0
-        bad = o["price"] and ((o["store"], o["price"]) in placeholders
-                              or (len(others) >= 2 and o["price"] < mid * TOO_LOW)
-                              or (others and o["price"] > mid * TOO_HIGH))
+        bad = o["price"] and (placeholder(o)
+                              or (low and len(others) >= 2 and o["price"] < mid * TOO_LOW)
+                              or (high and others and o["price"] > mid * TOO_HIGH))
         out.append(_hide(o) if bad else o)
     return out
 
@@ -115,7 +143,9 @@ def _row(gid, members, now, benchmarks=None, placeholders=frozenset()):
     tracked = [o for o in members if o["store"] != AMAZON and not o.get("price_hidden")]
     points = [h["p"] for o in tracked for h in (o.get("history") or []) if h.get("p")]
     return {
-        "group_id": gid, "title": best["title"], "brand": best.get("brand"), "category": best.get("category"),
+        # shown text is tidied here, never in the stored offer: its group id is rebuilt from the title and brand as stored
+        "group_id": gid, "title": _WS.sub(" ", html.unescape(best["title"])).strip(), "brand": _SPELLING.get(str(best.get("brand") or "").upper(), best.get("brand")),
+        "category": best.get("category"),
         # another store's photo wins; Amazon's is used only when there is no other (the site loads it from Amazon)
         "image": next((o["image"] for o in sorted([best] + offers + members, key=lambda o: o["store"] == AMAZON) if o.get("image")), ""),
         "best_price": best["price"], "best_store": best["store"], "best_url": best["url"], "mrp": mrp,

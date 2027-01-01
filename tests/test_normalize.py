@@ -113,3 +113,4 @@ def test_gamer_storm_is_deepcool():
 
 def test_moza_is_a_brand():
     assert brand_of("MOZA SRP2 Racing Pedals") == "MOZA"
+

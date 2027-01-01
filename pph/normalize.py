@@ -295,6 +295,13 @@ def _misfile_sweep(t):
     head = t[:90]
     laptopish = _s(r"laptop|notebook|chromebook|macbook|thin and light|ultrabook|vivobook|zenbook|ideapad|thinkpad|thinkbook|inspiron|\bxps\b|\baspire\b|\bswift\b|handheld|\bally\b|\blegion\b|\bnitro\b|\bvictus\b", t)
     has_rating = _s(r"\d(\.\d+)? ?k?va\b|\bkva\b", t)
+    # --- 1 January 2027: a support that holds up a sagging graphics card is an accessory. Flipkart lists these with a
+    # made-up "GDDR6X 1 GB NVIDIA Chipset 256 bit 0 MHz Graphics Card" tail; no card has 1 GB of GDDR6X, so that exact
+    # tail is the tell. A case that has "GPU support" or a card that "supports 4K" is left alone.
+    if _s(r"\bgddr6x 1 gb nvidia chipset 256 bit 0 mhz graphics card\b", t) \
+            and _s(r"\b(gpu|graphics card)\b.{0,22}\b(support|pillar|holding)\b|\banti[- ]?(sag|bend)\b", head) \
+            and not _s(r"\b(gtx|rtx|rx|arc|gt|quadro|hd|r[579]) ?-?[a-z]?\d{3,4}", t):
+        return 'Accessories'
     # --- 13 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
     # condition: refurbished, renewed and open-box returns are not new parts (sellers misspell it: rebfurbished,
     # rebsurbish, rebfirbished). Retailers' "Open Box OEM" CPUs are tray processors sold new, so they stay.

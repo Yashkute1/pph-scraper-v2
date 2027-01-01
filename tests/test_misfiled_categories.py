@@ -6,6 +6,15 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
+    # --- 1 January 2027 data check: supports that hold up a sagging graphics card, listed on Flipkart with a made-up
+    # "GDDR6X 1 GB NVIDIA Chipset ... Graphics Card" tail, were filed as graphics cards and opened the cheapest-first list ---
+ ('Sirpanch7 Anti Sag GPU Support for Desktop PC GDDR6X 1 GB NVIDIA Chipset 256 bit 0 MHz Graphics Card', 'accessories'),
+ ('Radzo Graphics Card Holding Pillar GDDR6X 1 GB NVIDIA Chipset 256 bit 0 MHz Graphics Card', 'accessories'),
+ ('Radzo PC Cabinet GPU Holding Accessory GDDR6X 1 GB NVIDIA Chipset 256 bit 0 MHz Graphics Card', 'accessories'),
+ ('Sirpanch7 Graphics Card Anti Bend Support GDDR6X 1 GB NVIDIA Chipset 256 bit 0 MHz Graphics Card', 'accessories'),
+ ('Radzo Adjustable GPU Mounting Support GDDR6X 1 GB NVIDIA Chipset 256 bit 0 MHz Graphics Card', 'accessories'),
+ ('Sirpanch7 Graphics Card Protection Support GDDR6X 1 GB NVIDIA Chipset 256 bit 0 MHz Graphics Card', 'accessories'),
+ ('Radzo 3D Printed Desktop GPU Support GDDR6X 1 GB NVIDIA Chipset 256 bit 0 MHz Graphics Card', 'accessories'),
     # --- 13 December 2026, out-of-stock sweep: earbuds/TWS/neckbands out of Headsets, SD/microSD/CF cards out of Pen drives,
     # laser printers and fax out of Other components, karaoke mics, guitar/voice amplifiers, TV mainboards, label rolls and
     # satellite gear dropped; CPU+motherboard kits and 3-piece peripheral sets go to the new Bundles section ---
@@ -1078,6 +1087,14 @@ MISFILED = [
 ]
 
 STAYS = [
+    # 1 January 2027 controls: real cards, and cards whose title says what they support
+ ('ZEBRONICS GT610 DDR3 2 GB NVIDIA Chipset 64 bit 1000 MHz Graphics Card', 'graphics-card'),
+ ('Acme Quadro T400 Graphics Card Support 4 Displays GDDR6 4 GB NVIDIA Chipset 128 bit 0 MHz Graphics Card', 'graphics-card'),
+ ('Acme RTX 3060Ti Graphics Card Support DLSS GDDR6 8 GB NVIDIA Chipset 256 bit 0 MHz Graphics Card', 'graphics-card'),
+ ('Acme RX6600XT GPU with FSR Support GDDR6 8 GB AMD Chipset 128 bit 0 MHz Graphics Card', 'graphics-card'),
+ ('Acme GeForce RTX 5060 8GB GDDR7 Graphics Card with DLSS 4 Support', 'graphics-card'),
+ ('Acme GT 730 4GB DDR3 Graphics Card Supports 4K Display', 'graphics-card'),
+ ('Acme Radeon RX 7600 8GB GDDR6 Graphics Card, AV1 Support', 'graphics-card'),
  ('ZEBRONICS Havoc Premium Gaming Over Earphone (Purple) Bluetooth & Wired', 'headset'),
  ('Acme H61 Chipset Motherboard with 2xDDR3 RAM Slots LGA1155 Supports i3/i5/i7 Processors | 6+4 USB Ports | PCIe 16x', 'motherboard'),
  ('Acme Vivobook 16 Intel Core i7-13620H (16GB/512GB/16.0" WUXGA/Windows 11 Home/Office Home 2024 + M365 Basic)', 'gaming-laptop'),

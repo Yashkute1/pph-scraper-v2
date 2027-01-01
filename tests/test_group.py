@@ -249,3 +249,74 @@ def test_a_placeholder_price_one_store_puts_on_many_products_is_hidden():
 def test_a_hidden_price_does_not_make_a_spread_or_a_low():
     [row] = rollup([offer("mdcomputers", 11500), offer("primeabgb", 12000), offer("flipkart", 3999, history=hist([3999] * 8))], NOW)
     assert row["low_90d"] == 11500 and row["spread_pct"] == 4.2
+
+
+# --- 1 January 2027: an in-stock price is judged against other in-stock prices, one per store, never a placeholder ---
+def _shown(row, store):
+    return next(o for o in row["offers"] if o["store"] == store)["price"]
+
+
+def test_an_in_stock_price_is_not_hidden_because_of_old_out_of_stock_prices():
+    # RAM tripled in price: the store that still has it asks today's price, the others show what they last asked.
+    [row] = rollup([offer("computech", 69999), offer("elitehubs", 10935, in_stock=False),
+                    offer("elitehubs", 19700, in_stock=False, url="https://elitehubs.test/white")], NOW)
+    assert (row["best_price"], row["best_store"], row["any_stock"]) == (69999, "computech", True)
+
+
+def test_two_in_stock_stores_that_agree_are_shown_whatever_the_out_of_stock_ones_last_asked():
+    [row] = rollup([offer("primeabgb", 28562), offer("pcstudio", 28900), offer("vishalperipherals", 4887, in_stock=False),
+                    offer("vishalperipherals", 4887, in_stock=False, url="https://vishalperipherals.test/black")], NOW)
+    assert (row["best_price"], _shown(row, "pcstudio")) == (28562, 28900)
+
+
+def test_an_in_stock_price_is_still_hidden_when_far_from_the_other_in_stock_stores():
+    [row] = rollup([offer("a", 1000), offer("b", 1050), offer("c", 3500), offer("d", 300)], NOW)
+    assert (_shown(row, "c"), _shown(row, "d"), row["best_price"]) == (0, 0, 1000)
+
+
+def test_one_store_listing_a_part_several_times_counts_once():
+    dup = [offer("flipkart", 400, url=f"https://flipkart.test/{i}") for i in range(3)]
+    [row] = rollup([offer("a", 1300), offer("b", 1000), *dup], NOW)
+    assert _shown(row, "a") == 1300          # against 1000 and 400 it is not three times the middle
+
+
+def test_a_placeholder_is_never_the_yardstick_for_another_store():
+    fill = [offer("elitehubs", 1000000, group_id=f"gpu-{i}", in_stock=False) for i in range(10)]
+    rows = {r["group_id"]: r for r in rollup(fill + [offer("elitehubs", 1000000, in_stock=False), offer("a", 50000, in_stock=False),
+                                                   offer("b", 120000, in_stock=False)], NOW)}
+    row = rows["cpu-amd-5600"]
+    assert (_shown(row, "elitehubs"), _shown(row, "a"), _shown(row, "b")) == (0, 50000, 120000)
+
+
+# --- shown text is tidied at roll-up only. An offer keeps its title and brand as the store sent them, because the group
+# id is rebuilt from those whenever categories are re-read, and a tidied copy would move the part's address. ---
+def test_a_title_a_store_sent_html_encoded_is_shown_decoded():
+    [row] = rollup([offer("computech", 1499, title="Acme X1800S Wireless Keyboard &amp; Mouse Combo, 14 inch&nbsp; Tray &#8211; Black")], NOW)
+    assert row["title"] == "Acme X1800S Wireless Keyboard & Mouse Combo, 14 inch Tray – Black"
+
+
+@pytest.mark.parametrize("stored,shown", [("GIGABYTE", "Gigabyte"), ("Gigabyte", "Gigabyte"), ("Evm", "EVM"), ("EVM", "EVM"), ("ASUS", "ASUS")])
+def test_a_brand_is_shown_spelled_one_way_whichever_store_named_it(stored, shown):
+    [row] = rollup([offer("a", 999, brand=stored)], NOW)
+    assert (row["brand"], row["brand_slug"]) == (shown, stored.lower())
+
+
+def test_the_offer_itself_keeps_the_title_and_brand_it_was_stored_with():
+    from pph.normalize import normalize
+    from pph.normalize import recategorize
+    for raw in ({"title": "Acme K55 Keyboard &amp; Mouse Combo &quot;Pro&quot; 27&#8243; Black", "price": 1499, "url": "https://x.test/a"},
+                {"title": "EVM 512GB SATA 2.5 inch Internal SSD EVM25/512GB", "brand": "EVM", "price": 2999, "url": "https://x.test/b"},
+                {"title": "AORUS GeForce RTX 5070 Ti Master 16GB Graphics Card", "brand": "AORUS", "price": 99999, "url": "https://x.test/c"}):
+        o = normalize(raw, "x")
+        assert recategorize(o["title"], o["category"], o["group_id"], o["brand"]) == (o["category"], o["group_id"])
+
+
+# --- two in-stock stores far apart, and a lone in-stock price far below the rest ---
+def test_when_two_in_stock_stores_disagree_wildly_the_other_stores_settle_it():
+    [row] = rollup([offer("a", 50000), offer("b", 12000), offer("c", 50500, in_stock=False), offer("d", 49000, in_stock=False)], NOW)
+    assert (_shown(row, "a"), _shown(row, "b"), row["best_price"], row["best_store"]) == (50000, 0, 50000, "a")
+
+
+def test_a_lone_in_stock_price_far_below_what_the_others_last_asked_is_hidden():
+    [row] = rollup([offer("a", 999), offer("c", 50500, in_stock=False), offer("d", 49000, in_stock=False)], NOW)
+    assert _shown(row, "a") == 0 and row["best_price"] != 999
