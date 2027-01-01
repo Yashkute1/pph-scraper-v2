@@ -6,6 +6,131 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
+    # --- 2 January 2027 audit: knock-off retro consoles (SUP '400 in 1' boxes, GS5 Pro, M8/M15/M22 game sticks, R36S, X7M, 8-bit TV consoles) were
+    # about half of Gaming Accessories; they are not PC parts and not real consoles, so they are dropped ---
+ ('GUPTA JIIII 2345671 Handheld Gaming Console', 'other'),
+ ('Sup Game Box 500 in 1, Video Games for Kids, Handheld Game Console, 7 up Years11 Academy Edition', 'other'),
+ ('USB Wireless Game Stick Video Game Console With 2 Wireless Controller 3000 Games Ultimate Edition', 'other'),
+ ('New Pop Station Hand Handled Brick Game | Handheld Game Console Black Edition with Game and Map Pack', 'other'),
+ ('98000 IN 1 Video Game TV / PC Video Game Console 1 GB -VC13 Limited Edition', 'other'),
+ ('WEARME GS5PRO-MARVEL-002 64 GB with Action, Action-Adventure, Fighting, Racing', 'other'),
+ ('GS5 Pro Orvex Drive Limited Edition', 'other'),
+ ('X7M Console GalaxyEdge Elite We Are Tekken Edition', 'other'),
+ ('R36S GigaStrike X Premium Edition', 'other'),
+ ('M8 Pro13 4K Ultra HDD Retro HDMI Game Stick 64GB Dual Wireless Controller Limited Edition with Game and Expansion Pack', 'other'),
+ ('HG WORLD M22 Retro Gaming Console with 2.4G Dual Wireless Controllers Game stick 64 GB with 52+ Emulators, 30000+ Games, God of War, GTA', 'other'),
+ ('COUNTACH 8bit 4 cassette with Tv Video Classic Game console 8bit Best Multiplayer NA GB with 30 to 40 games in built ,with 1 cassette', 'other'),
+ ('otaku 8bit trendy tv video game console box with retro inbuilt games 999 in 1 games q3 NA GB with Contra, Duck Hunt, Mario Bros', 'other'),
+ ('StyleNeste 4KGAME64G01 64 GB with MARIO, CONTRA, TEKKEN 3, MANY GAMES WITH 23 Emulator', 'other'),
+ ('GAMESOUL Xbox M88 Retro Game Stick Console 4k with ps2 games Revisit Childhood, Retro Old Video Game (Best Gift & Fun) for All Ages 128 GB with 20000+ Game, GTA', 'other'),
+ ('Lipzie Combo C1125 X6 Console & 4.3" Screen & 10,000+ Games & Bluetooth Headset Handheld Gaming Console', 'other'),
+ ('Video Game Console Black Edition', 'other'),
+ ('Clubics X20 PSP Gaming Console with Speakers & 15000 + HD Games/Speaker - Grey HD Edition', 'other'),
+ ('NOWAIT 8 Bit JUNGLE BOOK 2, TINNY 1, TOM & JERRY & more Classic Game Cassette Gaming Accessory Kit', 'other'),
+ ('NOWAIT 8 Bit 218 in1, Roking Cates, ikan, fire bird & more Classic Game Cassette Gaming Accessory Kit', 'other'),
+ ('StyleNeste GS5PRO-COBRA-2028 64 GB with Action-Adventure, Action, Fighting, Racing', 'other'),
+    # --- 2 January 2027 audit: handheld players sold under Flipkart's 'Gamepad' label: a gamepad with its own HD display is a game player, not a controller ---
+ ('Cubonic SolidPlay H5 Dual RGB Joystick, 5"HD Display & Expandable Storage Wi-fi Gamepad', 'other'),
+ ('Cubonic G90 Dual Joystick, 7" HD Display, Premium Look & Expandable Storage USB Gamepad', 'other'),
+ ('Cubonic VividGo M26 Console| HD 5.1" Display| Dual RGB Joystick| Quadcore A7| 3000MAh USB Gamepad', 'other'),
+    # --- 2 January 2027 audit: replacement keyboards for the inside of a laptop (Flipkart: 'Internal Laptop-size Laptop Keyboard') are spares, like the
+    # laptop fans and screens already in Accessories ---
+ ('Regatech TM94, TM97, TM98, TM99, TX86 Internal Laptop-size Laptop Keyboard Compatible with Desktop, Laptop, Mac', 'accessories'),
+ ('Regatech G6-1022TX, G6-1023SA, G6-1023SG, G6-1023TX Internal Laptop-size Laptop Keyboard Compatible with Desktop, Laptop, Mac', 'accessories'),
+ ('SOLUTIONS-365 ACER PH315-52 RGB WITH BACKLIT BLACK US Internal Laptop-size Laptop Keyboard Compatible with Desktop, Laptop', 'accessories'),
+ ('TECHCLONE Nitro7 Nitro 5 AN515-52 Internal Laptop-size Laptop Keyboard Compatible with Desktop, Laptop, Mac', 'accessories'),
+    # --- 2 January 2027 audit: voice changer boxes and earphones whose titles dodge the earbud words (EARPHONES_TYPE_C, 'earohone', 'Earburds')
+    # are not headsets; earbuds were dropped from Headsets on 13 December 2026 ---
+ ('NDHD Smart Voice Changer Device with Audio Processing Chip | 5 Voice Modes Feature1.0 Bluetooth', 'other'),
+ ('Burst WHITES_EARPHONES_TYPE_C Wired', 'other'),
+ ('evvo White earohone type c Wired', 'other'),
+ ('evvo Earburds pro 2 wireless yes Bluetooth', 'other'),
+    # --- 2 January 2027 audit: mains-voltage and 24 V industrial fans (220 V AC panel fans, exhaust blowers, 24 V DC machine fans) are not PC fans:
+    # a PC fan runs on 12 V or 5 V ---
+ ('A1 Gadgets 220V Ac Metal Body Axial Fan Ac Cooling Fan Panel Fan 4” Brushless Blower Cooling Fan Cabinet Cooler', 'other'),
+ ('kamcon Axial UPS Cooling Fan 120mm, 230 Volts AC 4 inch Cooling Fan Cabinet Cooler', 'other'),
+ ('Doat 24V DC Fan 80X80X25MM Cabinet 3-Inch Square Cooling fan Cooling Fan Cabinet Cooler', 'other'),
+ ('shoptron SN4010V24 40x40x10mm 24V DC Brushless Cooling Fan 0.23A Cooling Fan All in one Cooler', 'other'),
+ ('DHRUV-PRO 6-inch Oval 17251 220V AC Metal Body or Blade Cooling Exhaust Fan Cooling Fan Cabinet Cooler', 'other'),
+ ('3REE fan household high-power frameless cooling fan 18v brushless fan for cooling Cooling Fan Cabinet Cooler', 'other'),
+    # --- 2 January 2027 audit: Wi-Fi, Bluetooth and LAN dongles that Flipkart ends with 'USB Adapter' are network adapters, not plain USB adapters ---
+ ('RSPCART BT Dongle USB Adapter', 'networking'),
+ ('RyzCare USB Wireless 5.0 Adapter USB Adapter', 'networking'),
+ ('BALRAMA Supports wireless roaming technology for high-efficient wireless connections. USB Adapter', 'networking'),
+ ('GUGGU Wireless -N Mini USB Adapter USB Adapter', 'networking'),
+ ('Adhvik 5.0 USB Dongle Receiver For Windows Computer Laptop Tablets To Connect Bluetooth USB Adapter', 'networking'),
+ ('RyzCare External PC Desktop Laptop USB LAN Card ( USB Adapter', 'networking'),
+ ('ZEBRONICS AO22-ZEB-UTE101 Ethernet Wired USB Lan Adapter compatible with Windows, Mac, Linux', 'networking'),
+    # --- 2 January 2027 audit: a karaoke microphone with a speaker built in is a microphone, not a PC speaker; as a karaoke mic it is then dropped
+    # (owner's decision of 13 December 2026) ---
+ ('fanishfashion Rechargeable Karaoke Microphone with Bluetooth Speaker & LED Lights 10 W Bluetooth Laptop/Desktop Speaker', 'other'),
+ ('Sagaft X103 Rechargeable Wireless Karaoke Mic with Bluetooth Speaker for Home Party Microphone', 'other'),
+ ('Stybits X516 Portable Karaoke Speaker Mic – Wireless Bluetooth Microphone for Singing Microphone', 'other'),
+ ('Sagaft X480 Wireless Mic with Dual Speaker & Recording Option Microphone', 'microphone'),
+    # --- 2 January 2027 audit: fan splitter cables and replacement fans for inside a laptop are accessories, not PC cooling ---
+ ('Phanteks Fan Splitter - 3 Pin (PH-CB-Y3P) Cable', 'accessories'),
+ ('COOLER MASTER 1 TO 3 RGB Fan Splitter Cable', 'accessories'),
+ ('ARCTIC 4-Pin PWM Fan Splitter Cable', 'accessories'),
+ ('SILVERSTONE CPF02 PWM Fan Splitter', 'accessories'),
+ ('Sparewave Replacement Internal CPU Cooling Fan for HP 240-g8, 240 g8, 245-g8, 245 g8 Cooling Fan All in one Cooler', 'accessories'),
+ ('MaxLapes Laptop Internal Cooling Fan | CPU Processor Replacement Fan Assembly Cooling Fan All in one Cooler', 'accessories'),
+ ('MaxLapes CPU+GPU Cooling Fan for Ace r Predator Helios Neo 16 2023 Cooling Fan All in one Cooler', 'accessories'),
+    # --- 2 January 2027 audit: belt and chest bags and MagSafe phone chargers are not PC accessories ---
+ ('TOMTOC SLINGBEAN-T32 BELT BAG 1.5L-BLACK', 'other'),
+ ('TOMTOC AVIATOR-T33 CHEST BAG 2.5L-GRAY', 'other'),
+ ('Honeywell Zest Wireless 3-in-1 Magnetic Foldable MagSafe Compatible 23W Wireless Charger for iPhone 12-15, Supports QC 3', 'other'),
+    # --- 2 January 2027 audit: case lighting parts: an RGB controller is not a game controller, and RGB/fan hubs, LED strips, mesh and LCD kits,
+    # side panels, a mouse's USB receiver, styluses and tool kits are accessories, not 'other components' ---
+ ('DEEPCOOL ARGB Remote Controller', 'components'),
+ ('COOLER MASTER C10L RGB Controller', 'components'),
+ ('CORSAIR Lightning Node Pro ARGB LED Controller', 'components'),
+ ('NZXT Hue Plus Smart RGB LED Controller', 'components'),
+ ('DEEPCOOL SC700 ARGB Hub', 'accessories'),
+ ('DEEPCOOL SC790 2-In-1 PWM And RGB Hub', 'accessories'),
+ ('LIAN LI Q58 ARGB LEDS Strip (White)', 'accessories'),
+ ('PHANTEKS NEON LIGHT D-RGB STRIP', 'accessories'),
+ ('LIAN LI Q58 Mesh Kit (White)', 'accessories'),
+ ('FRACTAL DESIGN Dark Tinted TG Type A Side Panel', 'accessories'),
+ ('THERMALTAKE 6 Inch LCD Screen Kit ( Black )', 'accessories'),
+ ('Lian Li 8.8 Inch Universal Screen US88v1 Black (G89-SM088X-IN)', 'accessories'),
+ ('LOGITECH Bolt USB Receiver ( 956-000009 )', 'accessories'),
+ ('XP Pen P05 Battery-Free Stylus Pen', 'accessories'),
+ ('CORSAIR PC Diy Precision Toolkit', 'accessories'),
+    # --- 2 January 2027 audit: MacBooks and the Steam Deck are filed with laptops and handheld gaming PCs, and all-in-one and brand desktop PCs
+    # (sold with a named monitor) with desktops ---
+ ('Apple Macbook Neo A18 Pro(2026) A18 Pro - (8 GB/256 GB SSD/Tahoe) MHFA4HN/A', 'gaming-laptop'),
+ ('Valve Steam Deck OLED 512GB Handheld Gaming Console,High Performance ,Smooth Controls,Ergonomic Build for 512 GB with Portable Design,Long Battery Life,Fast Loading NVMe Storage,Vibrant Display', 'gaming-laptop'),
+ ('HP AIO 24 13th Gen Intel Core i3-1315U, 8GB, 512GB SSD, Intel UMA Graphics, 24 Inch FHD, Win 11 Home, MS Office 2024, Shell White', 'desktop-pc'),
+ ('ASUS AIO, All In One PC, Core 3 100U, 8GB, 512GB, Intel Graphics, 27 inch FHD, Windows 11 Home, Office Home 2024 and M365', 'desktop-pc'),
+ ('DELL DESKTOP VOSTRO ECS1250 (i7-14700, 16, 512GB, W11 MS 24, 3YRS)', 'desktop-pc'),
+ ('DELL VOSTRO 3030 [CI3-12100/8GB/512GB SSD/WIN11 HOME+MS24/22" SE2225HM/INTEGRATED GRAPHICS/3 YEAR(S)]', 'desktop-pc'),
+ ('ACER ASPIRE UD.33CSI.002 [CI3-12100 12TH GEN/8GB/512GB SSD/WIN11 HOME+MSO/24 INCH V247Y /INTEGRATED GRAPHICS /1 YEAR(S)/BLACK]', 'desktop-pc'),
+    # --- 2 January 2027 audit: a motherboard sold 'with' a named processor ('X99 motherboard with E5 2697') is a bundle ---
+ ('mytechvision X99 MOTHERBOARD WITH E5 2697 V3 LGA 2011-v3Socket ATX Intel X99 Chipset DDR4 Motherboard for Server, Desktop', 'bundles'),
+ ('JieShuo X99 motherboard with 16gb Ram and E5 2697(14 Core 28 Thread) processor LGA 2011-v3Socket Mini-ATX Intel X99 Chipset DDR4 Motherboard for Desktop', 'bundles'),
+    # --- 2 January 2027 audit: racing cockpits and simulator seats are sim-racing gear, not gaming chairs; Next Level Racing makes nothing else ---
+ ('TRONE RS1 Aero Black Racing Simulator Gaming Chair with Seat Driving Cockpit', 'gaming-accessories'),
+ ('trone RS1 Racing Simulator Gaming Chair | Driving Cockpit for Adults & Teens Gaming Chair', 'gaming-accessories'),
+ ('ASE Gaming APEX Series Simulator Seat with Slider And 180 Degree Recline Gaming Chair', 'gaming-accessories'),
+ ('NEXT LEVEL RACING F-GT Elite Direct Monitor Mount Carbon Grey NLR-E014', 'gaming-accessories'),
+ ('NEXT LEVEL RACING FLIGHT STAND PRO NLR-S032', 'gaming-accessories'),
+    # --- 2 January 2027 audit: a cabinet sold with its power supply fitted is a case, not a power supply ---
+ ('Coconut ALMOND - Top-End ATX Office Cabinets with SM45 Power Supply', 'pc-case-chassis'),
+ ('CoCoNut Cosmic mATX with SM45 Power Supply and RGB Strip - Black', 'pc-case-chassis'),
+ ('Finger RGB-Flow C2 M-ATX Case with SMPS', 'pc-case-chassis'),
+ ('Ant Value VM7P M-ATX Mini Tower Case with Smps', 'pc-case-chassis'),
+    # --- 2 January 2027 audit: 'offline permanent activation' listings sell a login to someone else's game account, not a game; digital signage
+    # standees and kiosks are not monitors; CCTV and pet cameras are not webcams; custom-loop tubing and fittings are cooling ---
+ ('God Of War 2018 - Ps5/Ps4 Offline Permanent Activation', 'other'),
+ ('Spider Man 2 Ps5/Ps4 Offline Activation', 'other'),
+ ('Last Of Us Part 2 Remastered - Offline Forever Activation', 'other'),
+ ('LIMEBERRY Silver Series 81.28 cm (32 inch) HD LED Backlit IPS Panel Monitor (Digital Standee Display | Android Digital Signage | Advertising Full HD IPS Panel)', 'other'),
+ ('LIMEBERRY Gold Series Digital Advertisement Machine Standee Signage display Kiosk 81.28 cm (32 inch) Full HD LED Backlit', 'other'),
+ ('Aero BIZVUE S 32 Ultra Slim Non Touch Kiosk', 'other'),
+ ('Nema MJ Vision 3.4MP Dome Camera with Mic (3.6mm Lens) Full HD Webcam 2048p, with Microphone, Night vision, Ethernet Connectivity', 'other'),
+ ('DRUMSTONE WiFi Camera Indoor, Pet Camera with Phone APP, 1080P Full HD Webcam 1080p, with Microphone, Wireless Connectivity', 'other'),
+ ('CORSAIR TUBING SLEEVING KIT 380MM GREY', 'fans-cooling'),
+ ('HYTE Push Connects Fittings Black 6 Pack', 'fans-cooling'),
     # --- 1 January 2027 data check: supports that hold up a sagging graphics card, listed on Flipkart with a made-up
     # "GDDR6X 1 GB NVIDIA Chipset ... Graphics Card" tail, were filed as graphics cards and opened the cheapest-first list ---
  ('Sirpanch7 Anti Sag GPU Support for Desktop PC GDDR6X 1 GB NVIDIA Chipset 256 bit 0 MHz Graphics Card', 'accessories'),
@@ -295,7 +420,7 @@ MISFILED = [
     ('Thermaltake Pacific R1 Plus DDR4 Memory Lighting Kit', 'accessories'),
     ('GIGABYTE H 610M H V3 DDR4 MICRO ATX', 'motherboard'),
     ('Sapphire EDGE AI 340 Barebone AMD Ryzen AI 5 340 With 2xSODIMM DDR5, 3xM.2 Slots', 'desktop-pc'),
-    ('Cubonic Xplore R36S Dual RAM Chip Dual 3.5" HD Display, Quirky Look & Expandable Storage Wi-fi Gamepad', 'gaming-accessories'),
+    ('Cubonic Xplore R36S Dual RAM Chip Dual 3.5" HD Display, Quirky Look & Expandable Storage Wi-fi Gamepad', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
     ('EPAA 12V 1 APower Adapter for LED Strips, Routers, CCTV & Electronics Power Backup for Router', 'other'),
     ('Vyakhya creation C14-M/3-PIN-FemaleAdapter 240 V Offline/Standby Tower Model UPS 1 Outlet Plugs', 'accessories'),
     ('GEONIX UPS battery Lead Acid Battery 12 V Offline/Standby Rack-mount Model UPS with Overload Protection 0 Outlet Plugs', 'accessories'),
@@ -308,14 +433,20 @@ MISFILED = [
     ('TOTAL Virtual Reality Headset| 3D Glasses Headset |VR Set Box | Gaming Processor 0 GHz FM2+ 1 Core Processor Designed for Workstation', 'other'),
     ('Pico 4 Ultra Enterprise VR Headset', 'vr-headset'),
     ('HTC VIVE Focus Vision VR Headset', 'vr-headset'),
-    ('Sony PlayStation VR2 Sense Controller Charging Station', 'vr-headset'),
+    ('Sony PlayStation VR2 Sense Controller Charging Station', 'gaming-accessories'),
     # --- 5 December 2026: VR and AR headsets get their own section ---
     ('VISONVR VR WHITE DDR2 2 GB (Dual Channel) Server VR WHITE (VR WHITE)', 'other'),
     ('Meta Quest 3S 128GB All-in-One VR Headset White', 'vr-headset'),
     ('Meta Quest 3 512GB, Mixed Reality All-in-One VR Headset White', 'vr-headset'),
     ('SONY PlayStation VR 2 Headset Motion Controller | Brand New PSVR2|Next Generation VR2 NA GB', 'vr-headset'),
     ('ASUS ROG XREAL R1 Gaming AR Glasses', 'vr-headset'),
-    ('ANT ESPORTS OCULUS CDOQ2 QUEST 2 CHARGING DOCK', 'vr-headset'),
+    # 2 January 2027: the owner wants the VR section to hold headsets only; docks, straps, cases and cables go with
+    # the other gaming accessories
+    ('ANT ESPORTS OCULUS CDOQ2 QUEST 2 CHARGING DOCK', 'gaming-accessories'),
+    ('Meta Quest 3 Elite Strap with Battery', 'gaming-accessories'),
+    ('Acme Carrying Case for Meta Quest 3S', 'gaming-accessories'),
+    ('Acme 5m Link Cable for Oculus Quest 2', 'gaming-accessories'),
+    ('Acme Charging Dock for Meta Quest 3 and Quest 3S Headset and Controllers', 'gaming-accessories'),
     ('VIVIDVXR VR Box 3D Virtual Reality Headset & Ultrapods TWS Earbuds Entertainment Combo 2.6 GHz AM3 2 Core Processor Designed for Mobile', 'other'),
     ('Klyron VR Headset for Immersive Gaming Movies and Virtual Reality Experience DDR5 2 GB AMD/ATI Chipset 0 bit 0 MHz Graphics Card', 'other'),
     ('DioZone VR Headset 3D Virtual Reality Box with Adjustable Focus HD Lens 2 GB Servers Black SATA Internal Solid State Drive (SSD)', 'other'),
@@ -470,7 +601,7 @@ MISFILED = [
     ('A-Tech 16GB RAM for Dell Inspiron 3030 Small Desktop, 3030 Tower | DDR5 5600MHz PC5-44800 DIMM 1Rx8 1.1V 288-Pin Non-ECC UDIMM Memory Upgrade', 'memory-ram'),
     ('A-Tech 16GB RAM for Dell XPS 8960 Desktop | DDR5 5600MHz PC5-44800 DIMM 1Rx8 1.1V 288-Pin Non-ECC UDIMM Memory Upgrade', 'memory-ram'),
     ('A-Tech 32GB Kit (2x16GB) RAM for Lenovo Legion T5/T5i 26IAB7 Gaming Desktop | DDR5 4800MHz PC5-38400 DIMM 1.1V 288-Pin Non-ECC UDIMM Memory Upgrade', 'memory-ram'),
-    ('StyleNeste GS5 Pro Dash X Limited Edition for PS5 64 GB with Action-Adventure, Action, Fighting, Racing', 'gaming-accessories'),
+    ('StyleNeste GS5 Pro Dash X Limited Edition for PS5 64 GB with Action-Adventure, Action, Fighting, Racing', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
     # --- model-only titles left in Other components: placed by brand and model family ---
     ('ROGUE XBOX 360 (2007)', 'games'),
     ('Meet the Robinsons XBOX (2007)', 'games'),
@@ -545,7 +676,7 @@ MISFILED = [
     ('RAZER Base Station Chroma (Black)', 'gaming-accessories'),
     ('Razer Bungee V3 Chroma', 'gaming-accessories'),
     ('COSMIC BYTE Ares Wireless Console (Black)', 'gaming-accessories'),
-    ('M8 GameVision Stick 25th Anniversary Edition', 'gaming-accessories'),
+    ('M8 GameVision Stick 25th Anniversary Edition', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
     ('ASE GAMING Gold Series Ergonomic Gaming with Retractable Footrest | Premium PU Leather, 180° Recline, Adjustable Neck & Lumbar Support, Heavy Duty Metal Base, 3-Year Warranty (Red)', 'gaming-chair'),
     ('Kings Furnishing | Endura high Back | Discover The Art of Comfortable Sitting with Ergonomic revolving Chair | Perfect for Homes, Offices, workstations and Gaming | 5 Years Warranty (White & Grey)', 'gaming-chair'),
     ('Samsung 23.8inch Business with Bezel-less design (LS24R650FDWXXL)', 'monitor'),
@@ -807,11 +938,11 @@ MISFILED = [
     ('Fractal Design Node 304 Black Case (FD-CA-NODE-304-BL)', 'pc-case-chassis'),
     ('SilverStone RM42-502 Black 4U Rackmount Case', 'pc-case-chassis'),
     ('HYTE Revolt 3 Small Form Factor Premium ITX Computer Gaming (Case Only, Black)', 'pc-case-chassis'),
-    ('StyleNeste M15GAMEBOX01 64 GB with Action-Adventure, Action, Fighting, Racing', 'gaming-accessories'),
-    ('X7M Console PhantomPulse Max We Are Tekken Edition', 'gaming-accessories'),
-    ('R36S SonicBase X Premium Edition', 'gaming-accessories'),
+    ('StyleNeste M15GAMEBOX01 64 GB with Action-Adventure, Action, Fighting, Racing', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
+    ('X7M Console PhantomPulse Max We Are Tekken Edition', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
+    ('R36S SonicBase X Premium Edition', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
     ('MICROMINI Switch 2 Console Online Game (1 Year Warranty Included), 7.9” HDR LCD, 4K Dock, 256GB Storage, GameChat, Joy-Con 2, TV/Tabletop/Handheld Modes', 'gaming-accessories'),
-    ('YADAV AND SONS EMPIRE KJ-GAME-218 1 GB with YES', 'gaming-accessories'),
+    ('YADAV AND SONS EMPIRE KJ-GAME-218 1 GB with YES', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
     ('Elgato Game Capture Neo 10GBI9911 Black', 'gaming-accessories'),
     ('AVERMEDIA Live Gamer ULTRA (GC553)', 'gaming-accessories'),
     ('ELGATO CAM LINK 4K USB 3.0 BROADCAST LIVE 10GAM9901', 'gaming-accessories'),
@@ -916,8 +1047,8 @@ MISFILED = [
     ('Transformers: Galactic Trials (Standard)', 'games'),
     ('Minecraft legends (Deluxe Edition)', 'games'),
     ('GameDeals Battlefield 5 Digital Key for Xbox One, Xbox Series X/S (Not a CD) (Email Delivery).', 'games'),
-    ('StyleNeste ST-M22-64G-WHT 64 GB with 30000+ Built-in Retro & Classic Games', 'gaming-accessories'),
-    ('GS5 Pro Game Station Limited Edition', 'gaming-accessories'),
+    ('StyleNeste ST-M22-64G-WHT 64 GB with 30000+ Built-in Retro & Classic Games', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
+    ('GS5 Pro Game Station Limited Edition', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
     ('AVERMEDIA DarkCrystal HD Capture Mini-PCIe (C353)', 'gaming-accessories'),
     ('TPLink TL-WN881ND 300Mbps Wireless N PCI Express Adapter', 'networking'),
     ('NETGEAR WIFI RANGE EXTENDER EX6120 WITH AC1200 DUAL BAND WIRELESS SIGNAL BOOSTER', 'networking'),
@@ -1087,8 +1218,74 @@ MISFILED = [
 ]
 
 STAYS = [
+    # --- 2 January 2027 audit controls: real consoles, handheld gaming PCs, controllers and console gear next to the knock-off boxes ---
+ ('COSMIC BYTE Ares Wireless Console (White)', 'gaming-accessories'),
+ ('RAPOO V600S WIRELESS GAMING CONSOLE BLACK', 'gaming-accessories'),
+ ('COSMIC BYTE Blitz Tri-Mode Wireless Controller ( Retro )', 'gaming-accessories'),
+ ('Gharonda ABS Multi Language Multi Players Support 2.4g Wireless Controller M8 Gamepad USB USB Gamepad', 'gaming-accessories'),
+ ('PunnkFunnk Wireless Controller PC and Cloud Gaming Gamepad Multifunctional game controller NA GB', 'gaming-accessories'),
+ ('ELECTRO WOLF Wireless Controller with Hall Joystick/Turbo/6-Axis Gyro/Dual Motor|Cloud Gaming Handheld Gaming Console', 'gaming-accessories'),
+ ('Nex Playground Active Play Game System for Kids & Family AI-Powered Camera, Motion Tracking Gaming Console for TV, Controller-Free Full-Body Gesture, 4-Player Games 64 GB with 5 Built-In Indoor Games, Fruit Ninja-style &Whac-a-Mole, etc., Play Pass Subscription', 'gaming-accessories'),
+ ('HG WORLD X9 Wireless Bluetooth Controller, Best Value Gamepad TV Video Games Remote for Joystick', 'gaming-accessories'),
+ ('HG WORLD V99 Gaming Steering Wheel with Force Feedback 270/900° Rotation Racing Wheel 6+1 Gear Shifter GB with 3.2Nm of torque, Perfect Gift for racing gamers', 'gaming-accessories'),
+ ('TMG Carrying Case for N.3DS XL / New 3DS XL Consoles Gaming Accessory Kit', 'gaming-accessories'),
+ ('HG WORLD PS5 Dual Controller Charging Dock TP5-0515B, Fast Charging Station for Wireless Gaming Accessory Kit', 'gaming-accessories'),
+ ('SONY PS5 Console Digital - Fortnite Bundle (Slim) 1 TB with Yes', 'playstation'),
+ ('SONY PS5 Digital Astro Bot Bundle (Slim) 1000 GB with ASTRO BOT full game', 'playstation'),
+ ('NINTENDO Switch OLED Console with White Joy Con 64 GB', 'nintendo'),
+ ('NINTENDO Switch OLED Portable Gaming Console for Seamless Play on TV,Tabletop or Handheld Built-in Wi-Fi & Multiplayer Joy-Con Controls, Enhanced Audio, Long Battery, 64 GB with 7-Inch Vibrant Display Screen', 'nintendo'),
+ ('Microsoft Xbox Series X 1TB Console', 'xbox'),
+ ('Valve Steam Deck Latest Oled Edition 512 GB', 'gaming-laptop'),
+ ('Lenovo Legion Go S 8APU1 Portable Handheld Gaming Console, AMD Ryzen Z1 Extreme 8" Display with 500nits Brightness', 'gaming-laptop'),
+ ('MSI CLAW, INTEL 1ST GEN. ULTRA 5 135H,BUILT-IN AI, 18CM FHD 120HZ HANDHELD GAMING CONSOLE(16GB/512GB NVME SSD/WINDOWS 11 HOME/INTEL ARC/BLACK/675G), A1M-219IN', 'gaming-laptop'),
+ ('Acme Flight Stick X with Throttle for PC and Xbox Series X|S', 'gaming-accessories'),
+ ('Acme Racing Wheel and Pedals for PC, PS5 and PS4', 'gaming-accessories'),
+ ('Acme Wireless Controller for PC and Nintendo Switch, Retro Edition', 'gaming-accessories'),
+ ('Foxin PRIME 64 GB Pen Drive Compatible with Desktop Computer, Laptop, Gaming Console, Laptop USB 2.0 Metal Case', 'pen-drive'),
+ ('ZEBRONICS Zeb-Spectra (White) Mid Tower Cabinet with USB 2.0 and USB 3.0 Ports Compatible with Gaming Console', 'pc-case-chassis'),
+ ('COOLER MASTER MM711 Retro Wired Ergonomic RGB Gaming Mouse ( MM-711-GSOL1 ) ( 16000DPI / 6 Macro Buttons ) ( Grey )', 'mouse'),
+    # --- 2 January 2027 audit controls: the real products next to everything else that moved today: external keyboards, 12 V PC fans, fan hubs and cooling
+    # pads, plain USB adapters, speakers with a mic, laptop bags, gaming chairs, power supplies, webcams, plain boards, game
+    # controllers with RGB, desktops in Flipkart's desktop title and a laptop cooler that is a real product ---
+ ('EVM WDK-216 Wired USB Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac', 'keyboard'),
+ ('Black Air 80x80x25mm High Speed 12VDC Cabinet Fan (3200RPM) | PREMIUM Durable Ball Bearing Cooling Fan Cabinet Cooler', 'fans-cooling'),
+ ('Lum 12V DC Fan for inverter And UPS, PC Cooling Fan All in one Cooler', 'fans-cooling'),
+ ('DEEPCOOL FH-04 4 Ports Fan Hub', 'fans-cooling'),
+ ('EVM ECF-252 1 Fan Ergonomic Cooling Pad', 'fans-cooling'),
+ ('Acme CPU Cooling Fan for Intel LGA 1700 and AMD AM5, 120mm PWM', 'fans-cooling'),
+ ('Portronics USB Adapter', 'accessories'),
+ ('Etake USB To PS2 Converter Cable Connect for Keyboard Mouse USB Connector USB Adapter', 'accessories'),
+ ('KUMB144 M3 Mini Bluetooth Speaker, Portable Deep Bass Sound with Mic & Bluetooth 5.0 3 W Bluetooth Laptop/Desktop Speaker', 'speakers'),
+ ('Snuggle Boxes Mini Bluetooth Karaoke Speaker System with Wireless Microphone 6 W Bluetooth Speaker', 'speakers'),
+ ('boAt Partypal 30, Wired Mic for Karaoke, 6H Battery, RGB LED, TWS Mode, EQ Modes 25 W Bluetooth Speaker', 'speakers'),
+ ('ASUS BP4600 Laptop Backpack', 'accessories'),
+ ('TOMTOC LIGHT-A18 LAPTOP SLEEVE 13 LNCH-BLACK', 'accessories'),
+ ('Upmarkt Pro Gamer Racing Style Ergonomic Multi-Functional Gaming Chair', 'gaming-chair'),
+ ('NEXT LEVEL RACING Pro Gaming Chair Leather Edition', 'gaming-chair'),
+ ('Cooler Master Dyn X Dynamic Racing Simulator', 'components'),
+ ('EVM SMPS 500W ENGUARD', 'power-supply'),
+ ('ZEB Computer Power Supply 450 watt SMPS 450 Watts Computer PSU with 0 SATA Cables', 'power-supply'),
+ ('Acme 650W 80 Plus Bronze ATX Power Supply with Flat Cables', 'power-supply'),
+ ('ZEBRONICS Zeb-Live PRO Full HD Webcam 1080p, with Microphone, Night vision, Ethernet Connectivity', 'webcam'),
+ ('mytechvision X99 LGA 2011-v3Socket XL-ATX Intel X99 Chipset DDR4 Motherboard for Desktop, Server, Workstation', 'motherboard'),
+ ('COOLER MASTER Storm Wireless Gaming Controller', 'gaming-accessories'),
+ ('EvoFox Elite X RGB Wired Gaming Controller for PC - (Transparent)', 'gaming-accessories'),
+ ('Razer Kishi Ultra RGB Gaming Controller', 'gaming-accessories'),
+ ('MSI MAG Vampiric 010X (ATX) Mid Tower Cabinet, ARGB Controller', 'pc-case-chassis'),
+ ('ENTWINO ACE I3-2100 (4 GB RAM/INTEL ONBOARD Graphics/128 GB SSD Capacity/Windows 11 Home (64-bit)/1 GB Graphics Memory) Mid Tower with MS Office', 'desktop-pc'),
+ ('ASUS INTEL CORE I3 4TH GEN 4005U - (4 GB/1 TB HDD/DOS/2 GB GRAPHICS) A555LF-XX234D LAPTOP (15.6 INCH, DARK BLUE & YELLOW, 2.3 KG KG)', 'gaming-laptop'),
+ ('Acme AIO Liquid Cooler 240mm ARGB for Intel LGA1700 and AMD AM5, Windows 11 Software Control, 16 GB Pump Memory', 'fans-cooling'),
+ ('Acme Core i5-12400 Processor with B660M Motherboard Combo, supports Windows 11, 16 GB DDR4', 'bundles'),
+ ('Zebster E19HD 19 Inch LED Monitor, HD Display, HDMI, Black', 'monitor'),
+ ('Razer Hammerhead Duo In-Ear Gaming Earphone (Green) RZ12-03030300-R3M1', 'headset'),
+ ('Acme USB Condenser Microphone with Voice Changer and RGB for Streaming', 'microphone'),
+ ('Acme Spider-Man 2 PS5 Game Disc Standard Edition', 'games'),
     # 1 January 2027 controls: real cards, and cards whose title says what they support
  ('ZEBRONICS GT610 DDR3 2 GB NVIDIA Chipset 64 bit 1000 MHz Graphics Card', 'graphics-card'),
+ ('META Quest 3S 256GB VR Console for Unmatched VR Gaming High-Resolution Display, Comfortable, Lightweight Design 256 GB with All-in-One', 'vr-headset'),
+ ('Meta Quest 3S 128GB Mixed Reality Headset', 'vr-headset'),
+ ('Playstation Sony VR 2 Headset Motion Controller, Brand New PSVR2, Next Generation VR2 VR Headset , Console-Based Digital Game Access GB', 'vr-headset'),
+ ('Acme Quest 3 512GB VR Headset with Elite Strap and Carrying Case', 'vr-headset'),
  ('Acme Quadro T400 Graphics Card Support 4 Displays GDDR6 4 GB NVIDIA Chipset 128 bit 0 MHz Graphics Card', 'graphics-card'),
  ('Acme RTX 3060Ti Graphics Card Support DLSS GDDR6 8 GB NVIDIA Chipset 256 bit 0 MHz Graphics Card', 'graphics-card'),
  ('Acme RX6600XT GPU with FSR Support GDDR6 8 GB AMD Chipset 128 bit 0 MHz Graphics Card', 'graphics-card'),
@@ -1250,7 +1447,7 @@ STAYS = [
     ('Silent Hill Townfall - Day One Edition - PS5', 'games'),
     ('Hyrule Warriors Age of Imprisonment Nintendo Switch 2 Games CD | Zelda Action Battle Adventure with Imprisoning War Story | Kingdom Defense & Epic Warrior Gameplay, switch 2 physical games for Zelda Action Fans, | nintendo 2 games | Perfect gift for Gamer', 'games'),
     ('Cosmic Byte Stratos Xenon PS4/iOS/Android Wireless Programmable Gamepad (Black)', 'gaming-accessories'),
-    ('Playtastic M5 Video Game Console 4k Retro Game tv Box 128 GB with 15000+ Free Games, Two Wireless Controllers for PS-1/CPS/FC/GBA Arcade Gaming', 'gaming-accessories'),
+    ('Playtastic M5 Video Game Console 4k Retro Game tv Box 128 GB with 15000+ Free Games, Two Wireless Controllers for PS-1/CPS/FC/GBA Arcade Gaming', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
     ('Green Soul Zodiac Pro | Nylon Pvc | Office Chair With Seat Slider |Flybird Ergonomic Design|4D Adjustable Armrest|Multi Synchro Tilt Mechanism|Adjustable Lumbar Support |3 Years Warranty(White & Grey)', 'gaming-chair'),
     ('Kepler Brooks Italia Pro Premium Leatherette Office Chair for Work | 3-Year Warranty | Boss Chair for Office, Ergonomic Chair, 2D Adjustable Arm, Lumbar Support, Legrest, Heavy Duty Metal Base (Black)', 'gaming-chair'),
     ('Lenovo LOQ Intel Core i7-13645HX| NVIDIA RTX 4050 6GB (16GB RAM/512GB SSD/144Hz Refresh Rate/15.6" (39.6cm)/Windows 11/Office Home 2024/Grey/2.4Kg), 83DV01K0IN AI Gaming Laptop', 'gaming-laptop'),

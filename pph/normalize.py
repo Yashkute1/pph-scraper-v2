@@ -191,7 +191,12 @@ _VR_REAL = re.compile(r"\bmeta\b|\bquest\b|\boculus\b|\bpsvr\d?\b|\bps ?vr\d?\b|
                       r"|\bvive\b|valve index|apple vision pro|\bpimax\b|\bviture\b|\brokid\b|\breverb g2\b|galaxy xr", A)
 
 
-_VR_SPARE = re.compile(r"\b(camera adapter|adapter|cooling stand|joystick|thumb ?sticks?|replacement kit|lens (protector|cover)|face (cover|pad|cushion)|head ?strap|grips?)\b", A)
+# Gear for a headset. 2 January 2027: the owner wants the VR section to hold headsets only, so docks, straps, cases and
+# cables go with the other gaming accessories. A headset sold "with" a strap or a case is still the headset.
+_VR_SPARE = re.compile(r"\b(camera adapter|adapter|cooling stand|joystick|thumb ?sticks?|replacement kit|lens (protector|cover)|face (cover|pad|cushion)"
+                       r"|(head|elite|halo|comfort) ?strap|grips?|charging (dock|station|stand|base)|dock(ing station)?|(carry(ing)?|travel|storage) (case|bag)"
+                       r"|(link|charging|usb) cable|battery pack|wall mount|(controller|headset) (stand|holder|hook))\b", A)
+_VR_WITH = re.compile(r"(?<!compatible )(?<!works )(?<!use )\b(with|includes?|including|bundle)\b|\+|&", A)
 
 
 def type_of(title):
@@ -199,9 +204,8 @@ def type_of(title):
     cat = _rules_console(title, _type_of(title))
     low = str(title).lower()
     if cat in _VR_FROM and (_VR_HEADSET if cat == "Headset" else _VR).search(low):
-        # adapters, cooling stands and controller spares for a headset are gaming accessories; the headset stays, and so
-        # do official charging docks (kept in the VR section on 8 December 2026)
-        if _VR_SPARE.search(low[:90]) and not re.search(r"^.{0,60}\b(headset|glasses)\b", low):
+        gear = _VR_SPARE.search(low)
+        if gear and not _VR_WITH.search(low[:gear.start()]) and not re.search(r"^.{0,40}\bvr (headset|box|glasses)\b", low):
             return "Gaming Accessories"
         return "VR Headset" if _VR_REAL.search(low) else "Other"
     # 13 December 2026: the owner dropped earbuds, TWS, neckbands and in-ear earphones from Headsets, SD/microSD/CF cards
@@ -214,6 +218,9 @@ def type_of(title):
         return "Other"
     if cat == "Headset" and re.search(r"ancbuds|budstws", low):
         return "Other"      # TECHSCOPE writes its earbuds as one word: "ANCBUDSTWSFH"
+    # 2 January 2027: earbuds whose titles dodge the words above: "EARPHONES_TYPE_C", "earohone", "Earburds"
+    if cat == "Headset" and re.search(r"earphones?_|_earphones?|earohone|earphoner\b|earburds", low):
+        return "Other"
     # NZXT's H-series (H500, H510i) are cases, and i2cart's mouse + shortcut mousepad combos are sold as mice
     if re.search(r"^\W*nzxt h\d{3}[a-z]?\b", low) and cat in ("Motherboard", "Components", "Other components"):
         return "PC Case/Chassis"
@@ -284,6 +291,52 @@ def _bundle(t):
         return True
     return bool(_s(r"\b(backpack|duffel bag)\b.{0,10}\band\b.{0,60}\bmouse\b", t))
 
+# --- 2 January 2027: knock-off retro consoles. The owner's check of the live site found about half of Gaming Accessories
+# was no-name plug-and-play boxes and handhelds with thousands of copied games built in ("SUP 400 in 1", GS5 Pro, M8/M15/M22
+# game sticks, R36S, X7M, 8-bit TV consoles). They are not PC parts and not real consoles, so they are dropped.
+# _KNOCK_SURE is wording only those boxes use; _KNOCK_LOOSE is plain console wording, trusted only when no real maker is named.
+_KNOCK_SURE = (r"\bgs5\b|gs5 ?pro|gspro5|\br36(s|xs?|h)?\b|\br36 ?(max|ultra|pro|plus)\b|\br35xs?\b|\bx7m\b|\brg3566\b|\bgames? ?stick\b|games?stick"
+               r"|\bgamevision\b|\b(4k|hd|hdmi|tv|retro)\b.{0,30}\bgamings? ?s?stick\b|retrogaming|\bemulators?\b|\b\d{2,}\+? ?simulators?\b"
+               r"|\bbrick game\b|\bpop station\b|\btv video gam"
+               r"|\bretro (video |classic |handheld |portable |tv |4k |hd |hdmi |mini |arcade |old |new |super )*(games?|gaming|console|handheld|gamebox|gamepad)\b"
+               r"|\b(in-?built|inbuilt|built-?in|builtin|pre-?loaded|pre-?installed|preinstall\w*) (\d+\+? )?(video |retro |classic |tv |different |hd )*games?\b"
+               r"|\b\d{3,6}(,\d{3})?\+? ?(k ?\+ ?)?(video |retro |classic |preloaded |built-?in |inbuilt |preinstall\w* |hd |free )*games?\b"
+               r"|\bsup\b.{0,40}\bgame|\bgame\b.{0,30}\bsup\b")
+_KNOCK_COUNT = r"\b\d{3,6} ?-?in ?-?1\b|\d{3,4}1n1\b|\b\d{3,6} in one\b|\b(8|16|32) ?-?bit\b"      # "400 in 1", "9991n1", "8 bit": with a game word
+_KNOCK_LOOSE = (r"\b(handheld|video|tv|wireless|4k|mini|pvp|psp) (gaming|game|video game|video gaming) (console|box|player)\b|\b(game|gaming) ?box\b"
+                r"|\bvideo ?game (console|stick|box)\b|\bvideio game\b|\bgam(e|ing) console\W*$|\bhandheld gaming console\b|\bgame console\b"
+                r"|\bgaming console\b.{0,20}\b(for kids|with (dual|two|2) )|\bgamezone\b|\b(tv|play|4k) console\b|\bconsole bundle\b"
+                r"|\bvideo game\b.{0,30}\b(kids|edition)\b|\bgame player\b"
+                r"|\b(\d+(\.\d+)?|na|games?) ?[gm]b with\b.{0,80}\b(mario|contra|tekken|games?|yes|multiple|racing|controllers?|plus|castlevania)\b"
+                r"|\b(game|gaming|console)\b.{0,60}\b\d+ [gm]b with\b")
+# gear and look-alikes that share the words: cases and screen guards for the handhelds, capture cards, wheels, board games, discs
+_KNOCK_NOT = (r"screen (guard|protector)|tempered|protective|\b(carry(ing)?|travel|storage|hard|silicone) (case|bag|pouch)\b|\bcover\b|\bcase for\b"
+              r"|charging (dock|station|stand)|\bboard game\b|\bgame (cd|disc)\b|keyboard|\bmouse\b|capture|steering|\bwheel\b|\bhotas\b|flight"
+              r"|\bmonitor\b|projector")
+_KNOCK_NOT_LOOSE = r"headset|headphone|earphone|\bcable\b|adapter|cabinet|pen ?drive|(flash|otg|hard) (disk )?drive|\bssd\b|pedal|\busb hub\b|chair"
+# real consoles, handheld gaming PCs and the makers of real controllers
+_KNOCK_REAL_LEAD = (r"^\W*(sony|microsoft|nintendo|valve|asus|lenovo|msi)\b|nintendo switch|\bswitch ?(2|lite|oled)\b|steam ?(deck|machine)|\bally\b"
+                    r"|legion go|\bclaw\b|nex playground|thrustmaster|cosmic ?byte|rapoo|8bitdo")
+_KNOCK_REAL = (r"nintendo|\bswitch ?(2|lite|oled)\b|\bxbox\b|playstation|\bps ?[345]\b|dualsense|dualshock|joy-?con|steam ?(deck|machine)|\bvalve\b"
+               r"|\bally\b|legion go|\bclaw\b|nex playground|\bmeta\b|\bquest\b|\bsony\b|microsoft|thrustmaster|logitech|\brazer\b|cosmic ?byte"
+               r"|rapoo|electro wolf|evofox|redgear|ant esports|gamesir|8bitdo|\bvr\b")
+
+
+def _knockoff_console(t):
+    """True for a no-name retro game box, game stick or handheld with copied games built in (see the comment above)."""
+    body = re.split(r"\bcompatible with\b", t)[0]       # Flipkart's "Compatible with ... Gaming Console" tail is not the product
+    if _s(_KNOCK_NOT, t[:140]):
+        return False
+    # a controller that only says which "TV video games" it plays is a controller; one with a console, a stick or games built in is not
+    if _s(r"^.{0,45}\b(bluetooth|wireless|wired|gaming|mobile) (gaming |bluetooth |wireless )?(controller|gamepad)\b", t) \
+            and not _s(r"\d{3,}\+? ?(in ?1|games)|\bgb with\b|emulator|console|\bstick\b|games? ?stick|built-?in|inbuilt", t):
+        return False
+    if _s(_KNOCK_SURE, body) or (_s(_KNOCK_COUNT, body) and _s(r"\b(video ?games?|tv games?|games?|gaming|console|cassettes?)\b", body)):
+        return not _s(_KNOCK_REAL_LEAD, body[:120]) and not _console(t.strip())
+    if _s(_KNOCK_REAL, t) or _s(_KNOCK_NOT_LOOSE, t):
+        return False
+    return bool(_s(_KNOCK_LOOSE, body))
+
 
 def _misfile_sweep(t):
     """Listings the 17 November 2026 check of all 44,887 live titles found in the wrong place. These are head-noun rules:
@@ -302,6 +355,9 @@ def _misfile_sweep(t):
             and _s(r"\b(gpu|graphics card)\b.{0,22}\b(support|pillar|holding)\b|\banti[- ]?(sag|bend)\b", head) \
             and not _s(r"\b(gtx|rtx|rx|arc|gt|quadro|hd|r[579]) ?-?[a-z]?\d{3,4}", t):
         return 'Accessories'
+    # --- 2 January 2027 audit of the live site (1,832 listings in the wrong place; tests/test_misfiled_categories.py) ---
+    if _knockoff_console(t):
+        return 'Other'
     # --- 13 December 2026 audit of the live site (tests/test_misfiled_categories.py) ---
     # condition: refurbished, renewed and open-box returns are not new parts (sellers misspell it: rebfurbished,
     # rebsurbish, rebfirbished). Retailers' "Open Box OEM" CPUs are tray processors sold new, so they stay.
@@ -311,6 +367,75 @@ def _misfile_sweep(t):
     # Flipkart resellers relist one used i5-7500 mini PC thousands of times under a bracketed "[ABCD-LT]" code
     if _s(r"\[[a-z]{4}-lt\]", t):
         return 'Other'
+    # a gamepad with its own HD display is a handheld game player, sold under Flipkart's "Gamepad" ending
+    if _s(r"\bgamepad\W*$", t) and _s(r"\bhd (\d+(\.\d+)?\W{0,2} )?display\b", t) and not _s(r"\b(phone|mobile|controller)\b", t):
+        return 'Other'
+    # "Offline Permanent Activation" sells a login to someone else's game account, not a game
+    if _s(r"\boffline (permanent |forever )?activation\b|\bpermanent activation\b", t):
+        return 'Other'
+    # digital signage (advertising standees, kiosks) is not a PC monitor
+    if _s(r"\bdigital (standee|signage)\b|\bstandee\b.{0,20}\b(display|signage)\b|\bsignage (display|kiosk)\b|\bnon touch kiosk\b", t):
+        return 'Other'
+    # a dome, bullet or pet camera is a CCTV camera, whatever Flipkart's "Webcam" ending says
+    if _s(r"\b(dome|bullet|pet|cctv) camera\b.{0,120}\bwebcam\b|\bbulletmic\b.{0,60}\bwebcam\b", t):
+        return 'Other'
+    # belt and chest bags and MagSafe phone chargers are not PC accessories
+    if _s(r"\b(belt|chest|waist) bag\b", head) or (_s(r"\bmagsafe\b", t) and _s(r"\b(charger|car|phone mount)\b", t) and not _s(r"macbook|laptop", t)):
+        return 'Other'
+    # a box sold as a "voice changer device" is not a headset
+    if _s(r"^.{0,40}\bvoice changer (device|box|gadget)\b", t):
+        return 'Other'
+    # mains-voltage and 18/24/48 V fans under Flipkart's cooler endings are panel, exhaust and machine fans; a PC fan runs on 12 V or 5 V
+    if _s(r"cabinet cooler|all in one cooler|fan with heat sinks", t) and not _s(r"\b(12|5) ?v\b", t) \
+            and _s(r"\b(110|220|230|240) ?v(olts?)? ?ac\b|\bac (axial |cooling |panel |exhaust )?fan\b|(?<![\d.])(18|24|48) ?v(olts?)?\b|\bdc ?(24|48) ?v\b", t):
+        return 'Other'
+    # Flipkart's laptop title: "<name> - (8 GB/256 GB SSD/<system>)". MacBooks and the Steam Deck go with laptops and handheld PCs.
+    if _s(r" - \(\d+ gb/\d+ ?(gb|tb) (ssd|hdd|emmc)\b", t) and not _s(r"\baio\b|all[- ]in[- ]one|desktop|tower|mini pc|keyboard|\bmouse\b|monitor", t):
+        return 'Gaming Laptop'
+    if _s(r"^\W*(apple )?macbook (neo|air|pro)\b|^\W*(valve )?steam deck\b", t) and _s(r"\d+ ?(gb|tb)\b", t) \
+            and not _s(r"\b(for|case|sleeve|cover|skin|adapter|charger|cable|dock|hub|stand|battery|keyboard|screen|protector|upgrade|compatible|grip|bag)\b", t[:60]):
+        return 'Gaming Laptop'
+    # all-in-one PCs, and brand desktops listed by spec sheet with a desktop-only processor (no U/H/P suffix), are desktops
+    if _s(r"win(dows)? ?1[01]\b|\bw11\b", t) and _s(r"\d+ ?gb\b", t) and not _s(r"laptop|notebook|cooler|liquid|radiator|motherboard|\bcombo\b|\bkit\b", t) \
+            and (_s(r"^.{0,25}\b(aio|all[- ]in[- ]one( pc)?)\b", t) or _s(r"^.{0,25}\bdesktop\b", t) and _s(r"\bi[3579]-\d{4,5}\b", t)
+                 or _s(r"[\[(,]\s*(intel core |c)?i[3579]-1[0-4]\d00[fkt]?\b(?![a-z])", t)):
+        return 'Desktop PC'
+    # a motherboard sold "with" a named processor ("X99 motherboard with E5 2697") is a bundle
+    fkb = _c(r"\S*socket\b.{0,40}\bchipset ddr\d motherboard for\b", 0).search(t)
+    if fkb and _s(r"\bmotherboard with\b.{0,30}\b(e5[- ]\d{4}|xeon|i[3579][- ]\d{4})", t[:fkb.start()]):
+        return 'Bundles'
+    # racing cockpits and simulator seats are sim-racing gear, not gaming chairs; apart from one gaming chair, Next Level Racing
+    # makes only cockpits and the stands and mounts that bolt onto them
+    if (_s(r"\b(racing|driving|flight) (simulator|cockpit)s?\b|\bsimulator seat\b", head) and _s(r"\bseat\b|cockpit|gaming chair", t)
+            and not _s(r"\bpc\b|ryzen|\bcore\b|\brtx\b|\bmat\b(?!.{0,8}combo)", t)) \
+            or (_s(r"^\W*next level racing\b", t) and not _s(r"gaming chair", t)):
+        return 'Gaming Accessories'
+    # a case lighting controller is not a game controller
+    if _s(r"^.{0,60}\b(a?rgb|lighting)\b.{0,25}\bcontroller\b", t) \
+            and not _s(r"gaming|wired|wireless|bluetooth|gamepad|\bgame\b|joystick|mobile|xbox|\bps ?[345]\b|switch|\bfans?\b|monitor|keyboard|mouse"
+                       r"|cabinet|\bcase\b|tower|chassis|\bcooler\b|\btv\b|\bstrip\b", t):
+        return 'Components'
+    # fan splitter cables, and replacement fans for inside a laptop or all-in-one, are accessories
+    if _s(r"\bfan splitter\b", head) or (_s(r"\b(replacement|internal)\b.{0,25}\bcooling fan\b|\bcpu ?[+/] ?gpu cooling fan\b"
+                                            r"|\bcpu (cooling )?fan (compatible )?for\b.{0,12}\b(hp|asus|ace ?r|dell|lenovo|ideacentre|aio)\b", head)
+                                         and not _s(r"\b(stand|holder|tray)\b|\blga ?\d{3,4}\b|\bam[45]\b", t)):
+        return 'Accessories'
+    # Wi-Fi, Bluetooth and LAN dongles that Flipkart ends with "USB Adapter" are network adapters. The ending itself
+    # ("USB Adapter", "Wired USB Lan Adapter compatible with ...") is template text, so the words before it decide.
+    fka = _c(r"\b(usb adapter\W*$|(wired |wireless )?usb lan adapter compatible with\b)", 0).search(t)
+    if fka and _s(r"\b(bt|bluetooth)\b.{0,12}\b(dongle|adapter|receiver)\b|\bdongle\b.{0,80}\bbluetooth\b|\bwireless\b|-bt\b|\b(usb )?lan card\b|\bethernet\b", t[:fka.start()] + ' ') \
+            and not _s(r"audio|transmitter|\baux\b|headphone|headset|speaker|\bmic\b|microphone|keyboard|mouse|hdmi|display|gamepad|controller|\bcar\b|music|presenter|\bhub\b|charg", t):
+        return 'Networking'
+    # a microphone with a speaker built in is a microphone (a karaoke one is then dropped, as decided on 13 December 2026)
+    if _s(r"\b(mic|mike|microphone) (with|&|and) ((an?|built-?in|inbuilt|dual|bluetooth|portable|hi fi) ){0,3}speakers?\b|\bkaraoke speaker mic\b|\bmic ?& ?speaker\b", t[:110]) \
+            and not _s(r"^.{0,50}\b(party ?speaker|tower speaker|sound ?bar|home theatre|trolley)|camera|webcam|conference|headset|headphone|earphone", t):
+        return 'Microphone'
+    # a cabinet sold with its power supply fitted is a case: "ATX Office Cabinets with SM45 Power Supply", "M-ATX Case with SMPS"
+    if _s(r"\b(m-?atx|micro-?atx|atx)\b (\w+ ){0,3}with (sm\d{2}|smps|\w+ power supply)\b|\bcabinets with \w+ power supply\b", head):
+        return 'PC Case/Chassis'
+    # replacement keyboards for the inside of a laptop (Flipkart: "Internal Laptop-size Laptop Keyboard") are spares
+    if _s(r"\binternal laptop-size laptop keyboard\b", t):
+        return 'Accessories'
     # household and office goods that borrow PC words: induction-cooker fans, megaphones, projectors (rated in lumens),
     # printers, ink and billing paper, phone cooling fans, DC motors, power inverters, CCTV camera supplies, window cameras
     if _s(r"\binduction (cooker|cooling)\b|\bmegaphone\b|\b\d+ ?(lm|lumens)\b|\bmultimedia projector\b|\b(inkjet|photo|thermal|ink) printers?\b"
@@ -969,6 +1094,11 @@ _RESCUE = [
     ('Speakers', r"^\W*spk\b|\bedifier r\d{2}\b", None, None),
     ('Headset', r"headbug|tuf gaming h\d|\bearpods\b|\btune (beam|buds|\d)|nothing ear|edifier w\d{3}|logitech (zone vibe|h\d{3}|g733)|true wireless|linkbuds|on the ear|fone de ouvido|\bphilips (audio )?ta[eh]\d", None, None),
     ('Keyboard', r"aula hero 68|redragon k\d{3}|mechanical numpad|gaming combo kit", None, None),
+    # 2 January 2027: case and desk add-ons that the general rules leave in the catch-all
+    ('Accessories', r"\b(a?rgb|pwm and rgb|link system|powered universal) hub\b|\brgb convertor\b|\b(leds?|rgb|d-rgb|argb) strip\b|\bmesh kit\b|\bside panel\b"
+                    r"|\blcd (screen |panel )?kit\b|\buniversal (lcd )?screen\b|\busb receiver\b|\bstylus\b|\btool ?kit\b|\bmultibracket\b", None,
+     r"\bcontroller\b|keyboard|\bmouse\b(?!.{0,20}receiver)|monitor|\bfans?\b"),
+    ('Fans & Cooling', r"\btubing\b|\bpush to connect fittings\b|\bpush connects\b.{0,20}\bfittings\b", None, None),
     ('Networking', r"network interface card|\busb-ac\d+|\bdeco m\d", None, None),
     ('Gaming Accessories', r"xscreen|(racing )?simulator wheel|driving force|racing gaming wheel|hand brake|chargeplay|(norzic|nitho).{0,20}charging station|dust[- ]?proof (silicone )?kit|vinyl skin|"
               r"\bbase station\b|razer (bungee|dock|power up)|gamevision|game ?stick|wireless console|\bplay console\b|\bcosmic byte ares\b", None, None),
