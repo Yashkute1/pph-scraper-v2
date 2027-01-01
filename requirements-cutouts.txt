@@ -1,2 +1,2 @@
-rembg[cpu]==2.0.85
+rembg[cpu]==2.0.98
 pillow>=10
