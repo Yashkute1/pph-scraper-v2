@@ -6,6 +6,72 @@ from pph.group import slug
 from pph.normalize import type_of
 
 MISFILED = [
+    # --- 2 January 2027, second round. The owner decided four groups that older tests had pinned the other way:
+    # keycap sets, loose switch packs, lube and keyboard tools are accessories, not keyboards ---
+ ('HYPERX Rubber Keycaps (Blue)', 'accessories'),
+ ('RAZER PBT Keycap Upgrade Set - Quartz Pink', 'accessories'),
+ ('CORSAIR PBT Double Shot Pro Keycap Mod Kit ( Origin Red )', 'accessories'),
+ ('Aula Leobog PBT Pudding Keycaps 119 Qty Pudding keycaps Mixcolor (PdKMix)', 'accessories'),
+ ('ASUS ROG Keycaps Mystery Box Editon 20', 'accessories'),
+ ('RAZER Mechanical Switches Pack 36 Pack (Yellow Linear Switches) RC21-02040100-R3M1', 'accessories'),
+ ('Glorious X36 Unlubed Lynx Mechanical Linear Switches', 'accessories'),
+ ('AULA LEOBOG Graywood Switch V3 Ultra-Smooth, Pre-Lubed, Hot-Swappable, Ideal for Custom Keyboards 100pcs (GrWS100)', 'accessories'),
+ ('AULA LEOBOG Ice Vein Linear Mechanical Switch Ultra-Smooth, Pre-Lubed, Hot-Swappable, Ideal for Custom Keyboards (100pcs)', 'accessories'),
+ ('GLORIOUS G-Lube Switch Lubricant For Mechanical Keyboards', 'accessories'),
+ ('GLORIOUS Lube Station Mechanical Keyboard Lubing Organizer', 'accessories'),
+ ('Keychron Gateron Switch and Keycap Puller, 2-in-1 Mechanical Keyboard Switch and Keycap Removal Tool, Black', 'accessories'),
+ ('Keychron Coiled Aviator Cable, USB Type-C Keyboard Cable, 5-Pin GX12 Aviator Connector, 136cm', 'accessories'),
+    # --- software keys, desks, signage screens and other things that are not PC parts leave Components; presenters,
+    # drawing tablets and display adapters are accessories; audio mixers and streaming gear are gaming accessories ---
+ ('K7 2026 1 PC 1 Year Total Security Compatible with Windows (Email Delivery - No CD)', 'other'),
+ ('McAfee 2026 1 PC 3 Years Anti-virus Compatible with Windows (Email Delivery - No CD)', 'other'),
+ ('MICROSOFT WINDOWS HOME 11 64-BIT ALL LANGUAGES (LICENSE VIA EMAIL)', 'other'),
+ ('MICROSOFT OFFICE HOME AND BUSINESS 2021 ALL LANGU (BOX PACK) NO MEDIA', 'other'),
+ ('MICROSOFT365 BUS STANDARD RETAIL MAC/WIN ALL LANG (LICENSE VIA EMAIL)', 'other'),
+ ('GAMDIAS Daedalus M1 RGB Gaming Desk (Black-White)', 'other'),
+ ('Coltec Rise Series 75 Interactive Flat Panel Display', 'other'),
+ ('Aero BIZVUE T 43 Ultra Slim Touch Kiosk', 'other'),
+ ('BenQ InstaShow WDC15 4K UHD Wireless Presentation System', 'other'),
+ ('RAZER Anzu Smart Glasses (Large)', 'other'),
+ ('HP CD Recordable 700MB Blank CD-R Disc Spindle Pack (50-Pack) 700 MB', 'other'),
+ ('Logitech R400 Wireless Laser Presentation Remote', 'accessories'),
+ ('LOGITECH R800 Laser Professional Presenter 910-001358', 'accessories'),
+ ('LOGITECH Spotlight 2 Advanced Presentation Remote ( Sand ) 910-007677', 'accessories'),
+ ('WACOM CINTIQ 16 DTK-1660/K2-CX', 'accessories'),
+ ('XPPEN ARTIST PRO 14 (GEN 2) MD140FH', 'accessories'),
+ ('XP Pen Magic Drawing Pad', 'accessories'),
+ ('j5create JVAW56 ScreenCast HDMI Wireless Display', 'accessories'),
+ ('HyperX Audio Mixer ( Black )', 'gaming-accessories'),
+ ('FIFINE Amplisound SC1 Streaming Mixer', 'gaming-accessories'),
+ ('RAZER Audio Mixer For Broadcasting And Streaming Mixer', 'gaming-accessories'),
+ ('Elgato Wave XLR MK.2 USB Audio Interface and DSP Mixer', 'gaming-accessories'),
+ ('ELGATO Wave XLR MK.2 Mic Interface ( Black )', 'gaming-accessories'),
+ ('ELGATO PROMPTER XL (10WAG9901)', 'gaming-accessories'),
+ ('ELGATO Flex Arm ( Large )', 'gaming-accessories'),
+ ('COOLER MASTER DYN X Dynamic Racing Experience Simulator', 'gaming-accessories'),
+    # --- earphones, earbuds and IEMs are not headsets even from a gaming brand (13 December 2026 decision, now without
+    # the gaming-brand exception) ---
+ ('HYPERX Cloud Earbuds II Gaming Earphones (Black)', 'other'),
+ ('Logitech G333 Gaming Earphones with Dual Drivers White', 'other'),
+ ('ASUS ROG Cetra II Core Gaming Earphones', 'other'),
+ ('ASUS ROG Cetra II Core in-Ear Gaming Headphones with Liquid Silicone Rubber', 'other'),
+ ('Razer Hammerhead V3 Wired Gaming Earbuds', 'other'),
+ ('Razer Hammerhead Bt Gaming Headset', 'other'),
+ ('MSI Immerse GH10 Gaming Earphones', 'other'),
+ ('COSMIC BYTE CB-EP-04 Gaming Earphone with Detachable Microphone (Black)', 'other'),
+ ('SpinBot BattleBudz G20 Type-C IEM Gaming Earphone|Detachable Boom mic ||2 Pin Connector| Wired Gaming', 'other'),
+ ('Mad Catz E.S. Pro + Gaming Ear Buds (Black) (Ae21Cdinbl000-0)', 'other'),
+ ('Sony LinkBuds WF-L900 (Grey)', 'other'),
+ ('Nothing Ear 2024 (White)', 'other'),
+    # --- wireless clip-on mics for phones (the K8, K9 and K35 kind) are phone accessories, not PC microphones ---
+ ('Clairbell K8 Wireless Lavalier Microphone With Noise Canceling Mic for YouTube/ReelsiC309 Microphone', 'other'),
+ ('BORNTOGLOW K8 Omnidirectional Lapel Plug and Play Type C Collar Mic Recording Vlog B383 Microphone', 'other'),
+ ('SYARA K35 3.5mm Aux Dual Receivers With Wireless Collar Mic For YouTube & VlogingU329 Microphone', 'other'),
+ ('FRONY K9_78Type C Wireless Mic for Mobiles – Perfect for YouTubers Microphone', 'other'),
+ ('MOBIZAC Magnetic Clip On Wireless Collar Mic for Video Recording, Vlogs, Reels Interviews ASMR Microphones', 'other'),
+ ('AGINDUSTRY S10 Dual Wireless Lavalier Microphone with Charging Case for Android & iPhone Microphone', 'other'),
+ ('Doz M1 Wireless Clip-On Lavalier Microphone with Noise Reduction for Smartphones Microphone', 'other'),
+ ('YAROH Dual Wireless Mic for YouTube with ANC & 20M Clear Audio BZ381 Microphone', 'other'),
     # --- 2 January 2027 audit: knock-off retro consoles (SUP '400 in 1' boxes, GS5 Pro, M8/M15/M22 game sticks, R36S, X7M, 8-bit TV consoles) were
     # about half of Gaming Accessories; they are not PC parts and not real consoles, so they are dropped ---
  ('GUPTA JIIII 2345671 Handheld Gaming Console', 'other'),
@@ -148,7 +214,7 @@ MISFILED = [
  ('SONY WF-C700N NOISE CANCELLATION BLUETOOTH EARBUDS WITH MIC', 'other'),
  ('Boat Airdopes 121 PRO Truly Wireless in Ear Buds (Active Black)', 'other'),
  ('Sennheiser IE 100 Pro Wired in Ear Earphones (Clear)', 'other'),
- ('Razer Hammerhead Duo In-Ear Gaming Earphone (Green) RZ12-03030300-R3M1', 'headset'),
+ ('Razer Hammerhead Duo In-Ear Gaming Earphone (Green) RZ12-03030300-R3M1', 'other'),  # headset until 2 January 2027: gaming-brand earphones are dropped too
  ('BOSE QuietComfort TWS Earbuds with Active Noise Cancellation (Black)', 'other'),
  ('SSRB Nano Glass for AirPods Pro with always-on display AirPods Pro with always-on di--', 'other'),
  ('Clubics DX21 AeroPods Neo – Compact Earbud Bliss with Deep Bass Bluetooth', 'other'),
@@ -547,8 +613,8 @@ MISFILED = [
     ('ANT ESPORTS AEMDS412 Table Pop Up Power Outlet (Black)', 'other'),
     ('NeoSapien Neo 1 AI Wearable | Meeting Notetaker | Summaries, To-Dos & Reminders', 'other'),
     ('COOLER MASTER Gem (Black)', 'components'),
-    ('GAMDIAS Daedalus E2 Gaming Desk (Black-Red)', 'components'),
-    ('Cooler Master Dyn X Dynamic Racing Simulator', 'components'),
+    ('GAMDIAS Daedalus E2 Gaming Desk (Black-Red)', 'other'),  # components until 2 January 2027: furniture is dropped
+    ('Cooler Master Dyn X Dynamic Racing Simulator', 'gaming-accessories'),  # components until 2 January 2027: racing simulators are sim-racing gear
     # --- over-reach caught by the safety net in the third round ---
     ('MSI CYBORG 15 A12UDX-1468IN TRANSLUCENT BLACK/I5-12450H/RTX 3050 6GB/GDDR6 6GB/8GB*2/512GB/IPS-LEVEL FHD 15.6(144HZ)MS2021', 'gaming-laptop'),
     ('MSI SWORD 16 HX B14VFKG-287IN I9-14900HX/RTX 4060/GDDR6 8GB/8GB*2/1TB/IPS-LEVEL FHD+ 16(144HZ)/W/O-BAG-MS2021/24-ZONE RGB', 'gaming-laptop'),
@@ -647,14 +713,14 @@ MISFILED = [
     ('Asus Tuf Gaming H3 (Gun Metal)', 'headset'),
     ('Apple EarPods Wired USB-C', 'other'),
     ('JBL Tune Beam, Black', 'headset'),
-    ('Nothing Ear 2024 (Black)', 'headset'),
+    ('Nothing Ear 2024 (Black)', 'other'),  # headset until 2 January 2027: earbuds are dropped
     ('EDIFIER W320 TN GREY', 'headset'),
     ('Logitech G733 Lightspeed Wireless RGB Bluetooth Gaming', 'headset'),
     ('Logitech H150 Blue', 'headset'),
     ('LOGITECH ZONE VIBE 100-GRAPHITE', 'headset'),
     ('PHILIPS AUDIO TAH4209BL/00 BLUETOOTH (BLUE, ON THE EAR)', 'headset'),
     ('Sennheiser MOMENTUM True Wireless 3', 'other'),
-    ('Sony LinkBuds WF-L900 White', 'headset'),
+    ('Sony LinkBuds WF-L900 White', 'other'),  # headset until 2 January 2027: earbuds are dropped
     ('EDIFIER R33 BT', 'speakers'),
     ('SPK ZEBRONICS 2.0 (PLUTO)', 'speakers'),
     ('AULA HERO 68 HE (White)', 'keyboard'),
@@ -717,11 +783,11 @@ MISFILED = [
     ('THERMALTAKE Sim Rig Floor Mat', 'other'),
     ('TRONE SteadyMat Premium Floor Mat for Racing & Gaming Rigs', 'other'),
     ('Wondershare Filmora 15 Video Editor|1 Year|All|Activation Details Only|', 'components'),
-    ('FIFINE N5 Audio Mixer', 'components'),
-    ('Xp Pen Artist 12 3rd Gen', 'components'),
+    ('FIFINE N5 Audio Mixer', 'gaming-accessories'),  # components until 2 January 2027: audio mixers are streaming gear
+    ('Xp Pen Artist 12 3rd Gen', 'accessories'),  # components until 2 January 2027: drawing tablets are accessories
     ('Brother FAX-2840 Fax Machine', 'other'),
-    ('LOGITECH R500s Laser Presentation Remote (Graphite) 910-006521', 'components'),
-    ('Kaspersky Internet Security 1 User 1 Year', 'components'),
+    ('LOGITECH R500s Laser Presentation Remote (Graphite) 910-006521', 'accessories'),  # components until 2 January 2027: presenters are accessories
+    ('Kaspersky Internet Security 1 User 1 Year', 'other'),  # components until 2 January 2027: software is dropped
     # --- over-reach caught by the frozen-category safety net on the second audit round ---
     ('QNAP TS-433-4G 4-Bay NAS Enclosure', 'networking'),
     ('Synology DiskStation DS225+ NAS Enclosure', 'networking'),
@@ -812,12 +878,12 @@ MISFILED = [
     ('Computer Hardware Maintenance Technician Book in Hindi & English | Complete Guide for Beginners & Professionals | Updated Syllabus', 'other'),
     ('Introduction to AI & Prompt Engineering | Artificial Intelligence, ChatGPT, Generative AI, Machine Learning & Practical Prompt Design | Concepts, Tools & Applications |', 'other'),
     ('BritPrep AMD Pro Series: Graphics Dev Frame Pacing Asset Organization Video Course', 'other'),
-    ('NPAV Anti-virus 1 User 1 Year', 'components'),
+    ('NPAV Anti-virus 1 User 1 Year', 'other'),  # components until 2 January 2027: software is dropped
     ('Canon MAXIFY GX5170 MegaTank for Business - High Performance for High Volume Printing', 'other'),
     ('LG GH24NS95 DVD Writer 24X SATA Internal OEM (Black)', 'components'),
     ('Mellanox MCX516A-CDAT Network Interface Card', 'networking'),
     ('Nvidia Jetson Orin NX 16GB Module', 'components'),
-    ('Coltec Inspire Series 86 Interactive Flat Panel Display', 'components'),
+    ('Coltec Inspire Series 86 Interactive Flat Panel Display', 'other'),  # components until 2 January 2027: classroom panels are dropped
     ('Nitho Series/One S/X Charging Station', 'gaming-accessories'),
     ('Ant Esports H530 Wired Gaming', 'headset'),
     ('Ant Esports H950 Wired', 'headset'),
@@ -888,7 +954,7 @@ MISFILED = [
     ('VOIZO Bluetooth Sound System 10W Bass, RGB LED, Mic, USB, AUX 10 W Bluetooth Party Speaker', 'speakers'),
     ('kp,enterprises Pro 2 Bluetooth TWS with Charging Case Wired without Mic', 'other'),
     ("SONY MARVEL'S WOLVERINE (STANDARD)", 'games'),
-    ('SONY MSM2 Limited Edition Bundle 825 GB with Spider-Man 2', 'components'),
+    # 2 January 2027 recheck: this is the PS5 Spider-Man 2 console bundle, so it is pinned as PlayStation further down
     ('[UPGRADE] Microsoft Office 2016 Pro Plus Digital Key|1 PC/Lifetime Validity, No CD/DVD|', 'components'),
     ('ANT ESPORTS NC130 Notebook Cooler', 'accessories'),
     ('Antec Dark Cube Mid-Cube Case', 'pc-case-chassis'),
@@ -926,7 +992,7 @@ MISFILED = [
     ('MARSHALL WOBURN III MS-WBRN3-BRN', 'speakers'),
     ('MARSHALL MAJOR IV BT MS-MAJ4BT-BLK', 'headset'),
     ('Razer Blackshark V2 Pro 2023 Edition', 'headset'),
-    ('Razer Hammerhead HyperSpeed (PlayStation Licensed)', 'headset'),
+    ('Razer Hammerhead HyperSpeed (PlayStation Licensed)', 'other'),  # headset until 2 January 2027: gaming-brand earbuds are dropped too
     ('Razer Mamba Elite', 'mouse'),
     ('Razer BlackWidow Lite Orange Switch Black', 'keyboard'),
     ('Razer GIGANTUS ELITE Ultra (Large)', 'mousepad'),
@@ -963,8 +1029,8 @@ MISFILED = [
     ('BenQ Zowie EC1 (Black)', 'mouse'),
     ('BenQ Zowie PTF-X (Small)', 'mousepad'),
     ('ASUS 65W Universal Mini Multi-tips Adaptor U65W-01', 'accessories'),
-    ('MICROSOFT WINDOWS HOME 11 64-BIT ALL LANGUAGES (LICENSE VIA EMAIL)', 'components'),
-    ('WACOM INTUOS PRO SMALL PTH-460/K0-CB', 'components'),
+    ('MICROSOFT WINDOWS HOME 11 64-BIT ALL LANGUAGES (LICENSE VIA EMAIL)', 'other'),  # components until 2 January 2027: software is dropped
+    ('WACOM INTUOS PRO SMALL PTH-460/K0-CB', 'accessories'),  # components until 2 January 2027: drawing tablets are accessories
     ('HP LASER 1008W MONOCHROME LASER PRINTERS,WIRELESS,SINGLE FUNCTION,PRINT,HI-SPEED USB 2.0 714Z9A', 'other'),
     ('Verilux USB C USB A to 35mm Audio Adapter DAC Headphone Jack with Mic Support Devices USB Adapter', 'accessories'),
     ('SarvoTeleweb USB Jack Audio Adapter to 3.5mm External Stereo Sound Headset and Microphone USB Adapter', 'accessories'),
@@ -997,7 +1063,7 @@ MISFILED = [
     ('TP-Link TL-WN823N 300Mbps Mini Wireless N USB Adapter', 'networking'),
     ('ASUS PCE-N15 WIRELESS N300 PCI EXPRESS ADAPTER', 'networking'),
     ('BeatLink Premium Quality Handsfree YS Earphones with mic for Sports, Calling, Gym Wired Gaming', 'other'),
-    ('SpinBot BattleBudz C30 Wired in Ear Type C Gaming Earphone with Detachable Boom Mic |12mm Drivers | Dedicated Mic Mute Switch', 'headset'),
+    ('SpinBot BattleBudz C30 Wired in Ear Type C Gaming Earphone with Detachable Boom Mic |12mm Drivers | Dedicated Mic Mute Switch', 'other'),  # headset until 2 January 2027: gaming-brand earphones are dropped too
     ('Pioneer Dj CUE1 On-Ear DJ - Wired without Mic', 'headset'),
     ('Originlx Applee phone 15 16 17 Type C Earphones | Clear Sound, Deep Bass & Mic Wired', 'other'),
     ('Massage Gaming Chair, Reclining High Back Office Chair w/Adjustable Backrest & Footrest, PU Leather Swivel Ergonomic Computer Chair w/Side Pouch & Cup Holder for Adults (Navy)', 'gaming-chair'),
@@ -1007,7 +1073,7 @@ MISFILED = [
     ('SONY NEW SRS-XV500/BC E12 WIRELESS PORTABLE BLUETOOTH', 'speakers'),
     ('COCONUT Vintage Retro Wireless Combo, Blue', 'keyboard'),
     ('Alienware 25 320Hz AW2525HM 24.5" Full HD (1920×1080) 320Hz 0.50ms IPS Fast AMD FreeSync Premium, G-Sync Compatible, VESA AdaptiveSync, 16.7 Million Colors', 'monitor'),
-    ('LOGITECH Spotlight Wireless Presentation Remote (Slate) 910-004863', 'components'),
+    ('LOGITECH Spotlight Wireless Presentation Remote (Slate) 910-004863', 'accessories'),  # components until 2 January 2027: presenters are accessories
     ('Corsair Vengeance RGB 64GB (2x32GB) 6000MHz Memory CMH64GX5M2B6000C30W', 'memory-ram'),
     ('ADATA XPG 8GB D4 3200MHZ D20 DESKTOP AX4U32008G16A-CBK20', 'memory-ram'),
     ('G.Skill Trident Z Royal Gold 16GB (2x8GB) 5066MHz Memory F4-5066C20D-16GTRG', 'memory-ram'),
@@ -1215,9 +1281,67 @@ MISFILED = [
     ('HG WORLD V10 Ultra Force Feedback Steering Wheel With Direct Drive Servo Racing Tri-Mode with Built-in 2.1 channel speaker system, Perfect Gift For Gamers, True 4K UHD', 'gaming-accessories'),
     ('HG WORLD V10 Ultra Gaming Steering Wheel with Servo Direct Drive Force Feedback Tri-Mode with Built-in 2.1 channel speaker system, True 4K UHD, Perfect Gift For Gamers', 'gaming-accessories'),
     ('Acer Nitro Katana NT-02 Wireless Multi-Platform Game Controller | Bluetooth 5.3 | Touchpad & Built-in Speaker | Dual Vibration | MR/ML Programmable Buttons | Hall Triggers | Switch/PC/Android/iOS/PS4', 'gaming-accessories'),
+    # --- 2 January 2027: what was still at the cheap end of each category after the audit fixes ---
+    ('AURIXA Latest 2026 Powerful Bass Stereo Sound for PC Laptop Computer Home Office 20 W Bluetooth Home Theatre', 'speakers'),
+    ('RZW Phone/TV/Laptop/Tablets/Projectors, Multi Modes Aux 10 W Bluetooth Lapto-6 20 W Bluetooth Soundbar', 'speakers'),
+    ('volkano K8 Wireless collar microphone, with type c Mic Supports Type-C Android & iPhone Plug and Play/No Bluetooth', 'other'),
+    ('OG X NEXSA Supports Windows 11/10/8.1/7 for Desktop, Laptop, Mouse, Keyboard, Printers USB Adapter', 'accessories'),
+    ('Sancy Supports Windows 11/10/8.1/7 for Desktop, Laptop, Mouse, Keyboard, Printers USB Adapter', 'accessories'),
+    ('fotokina Type C 1 m Jack Aux Adapter Cable Type C USB-c to 3.5mm Male Audio Microphone', 'accessories'),
+    ('F1 25 Steam PC Digital Download Only(Offline Mode)', 'other'),
+    ('God of War Ragnarok Pc Steam Digital download offline (No cd-dvd)', 'other'),
+    ('AGpackers Dc to Ac converter 100 Watt capacity, Direct battery 12 volt and 24 volt Worldwide Adaptor', 'other'),
+    ('Acme Sims 4 PC Digital Download Code', 'games'),
+    # short titles that the catch-all Components kept
+    ('Logitech M171 Blue', 'mouse'),
+    ('MOBIZAC Wireless Lavalier Mike for Vlogging, Teaching, Reels, Interviews Youtube Video Making', 'other'),
+    ('Image Processing Using FPGAs', 'other'),
+    ('Lian Li O11 Dynamic Mini V2 – Black', 'pc-case-chassis'),
+    ('Lian Li O11 Dynamic Evo XL – White', 'pc-case-chassis'),
+    ('SANDISK E10 1TB Portable Drive SDSSDE10-1T00-G25', 'ssd'),
+    ('SONY Inzone H5 WH-G500 Wireless, 360 Spatial Sound,Compatible with PC&PS5,28 Hrs Batt Bluetooth Gaming', 'headset'),
+    ('Samsung 32" - 4K(3840x2160),Hight adjustment,srgb99%, 60hz , Type C,KVM Switch,Lan port', 'monitor'),
+    ('Asrock Intel Arc B580 Challenger 12GB OC GDDDR6', 'graphics-card'),
+    ('SONY MSM2 Limited Edition Bundle 825 GB with Spider-Man 2', 'playstation'),
 ]
 
 STAYS = [
+    # 2 January 2027, second round: the real products next to the four groups. Keyboards that name their keycaps or
+    # switches, internal and capture parts, over-ear and on-ear headsets, and PC, studio and real-brand microphones
+ ('Cosmic Byte CB-GK-28 Vanth Mechanical Gaming Keyboard with Red Switches', 'keyboard'),
+ ('KARNAGE Sentinel 65% Wired Mechanical RGB Gaming Keyboard ( White / Blue ) ( Red Switches ) ( EVM-WDK-513-WB )', 'keyboard'),
+ ('AULA WIN60 HE 60% RGB Magnetic Wired Gaming Keyboard | Hall Effect Magnetic Switches For PC/Mac | Black – Graywood Magnetic Switch (WIN60BW)', 'keyboard'),
+ ('Asus TUF Gaming K3 RGB Mechanical Gaming Keyboard Red Linear Switches', 'keyboard'),
+ ('BenQ Zowie Celeritas II Optical Switches Mechanical Keyboard', 'keyboard'),
+ ('Acme K75 Wireless Mechanical Keyboard with PBT Keycaps and Hot-Swappable Red Switches', 'keyboard'),
+ ('Acme 65% Gasket Mount Keyboard, Double-Shot PBT Keycaps, Pre-Lubed Linear Switches, Coiled Cable Included', 'keyboard'),
+ ('ANT ESPORTS 7.1 USB Sound Card (Black)', 'components'),
+ ('ASUS XONAR AE SOUND CARD', 'components'),
+ ('LG GH24NS95 DVD Writer 24X SATA Internal OEM (Black)', 'components'),
+ ('ASUS DRW-24D5MT Optical Drive', 'components'),
+ ('AVERMEDIA 1080p60 HDMI Mini-PCIe (CM311-H)', 'components'),
+ ('ELGATO HD60 X - STREAM AND RECORD IN 1080P60 HDR10 OR 4K30 10GBE9901', 'components'),
+ ('Nvidia Jetson Orin NX 16GB Module', 'components'),
+ ('ZEBRONICS Havoc Premium Gaming Over Ear Headphone with Dolby Atmos Subscription, 50mm Neodymium Drivers, Extra Soft Ear Cushion, Suspension Headband,Braided Cable (Purple)', 'headset'),
+ ('FINGERS S7 Wired On-Ear Headset', 'headset'),
+ ('Logitech H540 Stereo Wired On Ear Headphones With Mic (Black)', 'headset'),
+ ('ShreeVistaar Wireless Music Headphones with Built In Mic Soft Ear Cushions Bluetooth', 'headset'),
+ ('Acme Pro Wireless Gaming Headset with In-Ear Monitoring Mode and Memory Foam Ear Cushions', 'headset'),
+ ('Razer Kraken V3 Wired USB Gaming Headset', 'headset'),
+ ('HyperX Cloud II Gaming Headset (Red)', 'headset'),
+ ('BOYA BY-WM3T2-U2 2.4GHz Wireless Lavalier Lapel Mic for Tablet Laptop USB-C Devices Microphone', 'microphone'),
+ ('COMICA Vimo Me Camera Dual-Channel 2.4GHz Wireless Lavalier Microphone with 3.5mm TRS Receiver and AI Noise Cancellation', 'microphone'),
+ ('FIFINE K037B Lavalier Lapel Wireless Microphone With Headset', 'microphone'),
+ ('HOLLYLAND Lark M2 USB-C Version Microphone', 'microphone'),
+ ('DRUMSTONE Hollyland Lark A1 Duo Wireless Lavalier Microphone Microphone', 'microphone'),
+ ('BOYA LINK 2-Person Wireless with Charging Case - 30H Battery Life Microphone', 'microphone'),
+ ('Gentle e kart Professional Mini Wired USB External Microphone with Collar Clip Microphone', 'microphone'),
+ ('VOLTegIC USB RGB Desktop Mic for PC Gaming Voice Recording Live Streaming and Podcast Microphone', 'microphone'),
+ ('FIFINE K669D XLR Dynamic Microphone', 'microphone'),
+ ('ELGATO Wave DX Dynamic XLR Microphone', 'microphone'),
+ ('ELGATO Wave 3 MK.2 USB Condenser Microphone ( Black )', 'microphone'),
+ ('MOOZMOB BM800 Condenser Microphone Studio Setup with Sound Card for Singing and YouTube Microphone', 'microphone'),
+ ('Digimore D-343 UHF Wireless Handheld Mic|Camera & Smartphones| Interview, Vlog, Recording Microphone', 'microphone'),
     # --- 2 January 2027 audit controls: real consoles, handheld gaming PCs, controllers and console gear next to the knock-off boxes ---
  ('COSMIC BYTE Ares Wireless Console (White)', 'gaming-accessories'),
  ('RAPOO V600S WIRELESS GAMING CONSOLE BLACK', 'gaming-accessories'),
@@ -1262,7 +1386,7 @@ STAYS = [
  ('TOMTOC LIGHT-A18 LAPTOP SLEEVE 13 LNCH-BLACK', 'accessories'),
  ('Upmarkt Pro Gamer Racing Style Ergonomic Multi-Functional Gaming Chair', 'gaming-chair'),
  ('NEXT LEVEL RACING Pro Gaming Chair Leather Edition', 'gaming-chair'),
- ('Cooler Master Dyn X Dynamic Racing Simulator', 'components'),
+ ('Cooler Master Dyn X Dynamic Racing Simulator', 'gaming-accessories'),  # components until 2 January 2027: racing simulators are sim-racing gear
  ('EVM SMPS 500W ENGUARD', 'power-supply'),
  ('ZEB Computer Power Supply 450 watt SMPS 450 Watts Computer PSU with 0 SATA Cables', 'power-supply'),
  ('Acme 650W 80 Plus Bronze ATX Power Supply with Flat Cables', 'power-supply'),
@@ -1277,11 +1401,18 @@ STAYS = [
  ('Acme AIO Liquid Cooler 240mm ARGB for Intel LGA1700 and AMD AM5, Windows 11 Software Control, 16 GB Pump Memory', 'fans-cooling'),
  ('Acme Core i5-12400 Processor with B660M Motherboard Combo, supports Windows 11, 16 GB DDR4', 'bundles'),
  ('Zebster E19HD 19 Inch LED Monitor, HD Display, HDMI, Black', 'monitor'),
- ('Razer Hammerhead Duo In-Ear Gaming Earphone (Green) RZ12-03030300-R3M1', 'headset'),
+ ('Razer Hammerhead Duo In-Ear Gaming Earphone (Green) RZ12-03030300-R3M1', 'other'),  # headset until 2 January 2027: gaming-brand earphones are dropped too
  ('Acme USB Condenser Microphone with Voice Changer and RGB for Streaming', 'microphone'),
  ('Acme Spider-Man 2 PS5 Game Disc Standard Edition', 'games'),
     # 1 January 2027 controls: real cards, and cards whose title says what they support
  ('ZEBRONICS GT610 DDR3 2 GB NVIDIA Chipset 64 bit 1000 MHz Graphics Card', 'graphics-card'),
+ ('Lian Li O11 Vision-M 9.2 Inches White LCD Screen', 'components'),
+ ('COOLER MASTER ARGB Controller', 'components'),
+ ('ASUS DRW-24D5MT Optical Drive', 'components'),
+ ('HP LAPTOP 15, INTEL CORE 3 100U,15.6-INCH(39.6 CM),FHD,ANTI-GLARE,8GB DDR4,512GB SSD,DUAL SPEAKERS,WINDOWS 11,NATURAL SILVER,1.65 KG,S15-FD1095TU', 'gaming-laptop'),
+ ('SCALEBEE USB 2.0 Mini Microphone Adapter for Chat, Skype,Youtube,PC,Laptop Usb Dongle Mic Microphone', 'microphone'),
+ ('KADENCE K222 Wired Dynamic Vocal Mic with 10ft Cable & ON/OFF Switch Microphone', 'microphone'),
+ ('Ant Value FKBRI01 Wired USB Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac with 107 Keys', 'keyboard'),
  ('META Quest 3S 256GB VR Console for Unmatched VR Gaming High-Resolution Display, Comfortable, Lightweight Design 256 GB with All-in-One', 'vr-headset'),
  ('Meta Quest 3S 128GB Mixed Reality Headset', 'vr-headset'),
  ('Playstation Sony VR 2 Headset Motion Controller, Brand New PSVR2, Next Generation VR2 VR Headset , Console-Based Digital Game Access GB', 'vr-headset'),
@@ -1337,8 +1468,8 @@ STAYS = [
  ('EVOFOX Warhammer 2 Semi-Mechanical Wired Keyboard & Mouse, Magnetic Wrist Pad, 7200 DPI Wired USB Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac', 'keyboard'),
  ('SONY PS5 Console Disc - Fortnite Bundle (Slim) 1 TB with Yes', 'playstation'),
  ('ASUS DRW-24D5MT Optical Drive', 'components'),
- ('XP PEN Artist 16 3RD GEN (CD161FH)', 'components'),
- ('HP CD Recordable 700MB Blank CD-R Disc Spindle Pack (50-Pack) 700 MB', 'components'),
+ ('XP PEN Artist 16 3RD GEN (CD161FH)', 'accessories'),  # components until 2 January 2027: drawing tablets are accessories
+ ('HP CD Recordable 700MB Blank CD-R Disc Spindle Pack (50-Pack) 700 MB', 'other'),  # components until 2 January 2027: blank discs are dropped
     # --- 13 December 2026 audit controls: open-box OEM tray CPUs from retailers, 'used' as a plain verb, DC fans
     # for inverters, projector cables and stands, cooling pads, and real SSDs/NAS cards/mouse pads ---
  ('AMD Ryzen 3 4100 Open Box OEM AM4 Desktop Processor (4 GHz / 4 Cores / 8 Threads)', 'processor-cpu'),
@@ -1439,7 +1570,7 @@ STAYS = [
     ('SONY PS5 Digital Astro Bot Bundle (Slim) 1000 GB with ASTRO BOT full game', 'playstation'),
     ('spincart SATA to USB 3.0 External Hard Drive Enclosure HDD/SSD, Transparent Hard Disk Box 2.5 inch Hard Drive Enclosure', 'accessories'),
     ('CADYCE USB-C 14 IN 1 WINDOWS MST DOCKING STATION CA-WINMST14', 'accessories'),
-    ('J5Create JVAW56 ScreenCast HDMI Wireless Display', 'components'),
+    ('J5Create JVAW56 ScreenCast HDMI Wireless Display', 'accessories'),  # components until 2 January 2027: display adapters are accessories
     ('SymX FS27 ( Intel Core 5 225F / NVIDIA RTX 5070 12GB / 32GB RAM DDR5 / 500GB M.2 NVME Gen4 SSD ) Custom PC Build ( For Flight Simulator & Racing Simulators )', 'desktop-pc'),
     ('NeroX HD30 ( AMD Ryzen 9 9900X / NVIDIA RTX 5070 Ti 16GB / 96GB RAM DDR5 / 1TB M.2 NVME Gen4 SSD / 500GB M.2 NVME Gen4 SSD ) Custom PC Build for Houdini Rendering', 'desktop-pc'),
     ('Lian Li Hydroshift II LCD-C 360N Fan less CPU Liquid Cooler (G89-GHS2LCD36B-IN)', 'fans-cooling'),
@@ -1462,7 +1593,7 @@ STAYS = [
     ('Kisnt KN104 Wireless Mechanical Keyboard, 100% Full Size with Knob, Bluetooth/2.4GHz/USB-C, Custom RGB Backlit, Hot-Swappable Linear Switch, Creamy Sound for Gaming/Typing (Retro Beige)', 'keyboard'),
     ('Corsair Vengeance DDR5 16GB (16GBx1) 5200MHz CL40 Desktop Ram (Black)', 'memory-ram'),
     ('GSkill Ripjaws S5 32Gb (32Gbx1) DDR5 5200MHz Desktop RAM (Black) (F5-5200J4040A32GX1-RS5K)', 'memory-ram'),
-    ('Morbee K8 Wireless Microphone, Digital Mini Portable Recording Clip Mic Receiver fr4 Microphone', 'microphone'),
+    ('Morbee K8 Wireless Microphone, Digital Mini Portable Recording Clip Mic Receiver fr4 Microphone', 'other'),  # microphone until 2 January 2027: phone clip mics are dropped
     ('Audio Array AM-C41 Plug & Play AI Noise Cancellation USB Condenser Microphone | Mute Button/Echo/Volume Knob | Kit with Tripod, Mic Cover | Gaming, Streaming, Podcast | Mac/PC/Laptop/Mobile', 'microphone'),
     ('LG 23.8 inch Full HD IPS Display with AMD FreeSync (24MP60G)', 'monitor'),
     ('ASUS 23.8 inch TUF Gaming Series Gaming Monitor (VG249Q5R)', 'monitor'),

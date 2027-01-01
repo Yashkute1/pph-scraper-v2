@@ -231,8 +231,8 @@ def test_third_sweep(title, want):
     ("Rode NT-USB Mini USB Microphone", "Microphone"),
     ("Wifton USB RGB Condenser Microphone with Adjustable Stand for Podcasting Gaming Singing Microphone", "Microphone"),
     ("CAPLIC XLR Cable for Condenser Microphone Balanced 3 Pin for Studio Amplifier Mixer Speaker Cabinets", "Accessories"),
-    ("GLORIOUS Panda Tactile Switches X36 Unlubed (GLO-SWT-HPANDA)", "Keyboard"),
-    ("HYPERX Pudding Keycaps Double Shot PBT (Pink)", "Keyboard"),
+    ("GLORIOUS Panda Tactile Switches X36 Unlubed (GLO-SWT-HPANDA)", "Accessories"),  # Keyboard until 2 January 2027: keycap sets and switch packs are accessories
+    ("HYPERX Pudding Keycaps Double Shot PBT (Pink)", "Accessories"),  # Keyboard until 2 January 2027: keycap sets and switch packs are accessories
     ("Thermal Grizzly Conductonaut Desktop Liquid Metal Paste - 1.0 Gram", "Thermal Paste"),
     ("ASUS ROG Matrix Platinum GeForce RTX 5090 OC 30th-Anniversary Edition Gaming Graphics Card, 32GB GDDR7, PCIe 5.0, 512-bit, Liquid Metal Cooling", "Graphics Card"),
     ("THRUSTMASTER T-598 Direct Drive Wheel For Playstation & PC", "Gaming Accessories"),

@@ -198,6 +198,22 @@ _VR_SPARE = re.compile(r"\b(camera adapter|adapter|cooling stand|joystick|thumb 
                        r"|(link|charging|usb) cable|battery pack|wall mount|(controller|headset) (stand|holder|hook))\b", A)
 _VR_WITH = re.compile(r"(?<!compatible )(?<!works )(?<!use )\b(with|includes?|including|bundle)\b|\+|&", A)
 
+_KEY_PART = re.compile(r"\bkeycaps?\b|\bkey ?set\b|\bswitch(es)? pack\b|\b(linear|tactile|clicky|mechanical|magnetic) switch(es)?\b"
+                       r"|\b(graywood|panda|lynx) \w* ?switch(es)?\b|\blub(e|ed|ing|ricant)\b|\bswitch (opener|puller|lubricant)\b"
+                       r"|\bkeyboard cable\b", A)
+_KEY_FOR = re.compile(r"\bfor (custom |mechanical |gaming |all |most )*keyboards?\b|\b(mechanical |custom )?keyboards? (switch(es)?|keycaps?"
+                      r"|cable|lub\w+|and keycap)\b", A)
+_PHONE_MIC = re.compile(r"\b(lavalier|lavaliere|lapel|collar|clip[- ]?on|clip mic)\b|\bk ?(8|9|11|15|35)(\b|_)|\b(j13|q8|sx31)\b"
+                        r"|\b(wireless|cordless)\b.{0,60}\b(mobiles?|smartphones?|phones?|type[- ]?c|usb[- ]?c|iphone|android|ios|lightning"
+                        r"|youtube\w*|vlog\w*|reels?)\b", A)
+_MIC_BRAND = re.compile(r"^\W*(rode|boya|maono|fifine|hollyland|hollyview|dji|sennheiser|shure|jbl|saramonic|comica|synco|godox|digitek"
+                        r"|audio[- ]technica|samson|sony|zoom|akg|behringer|razer|hyperx|elgato|logitech|blue|zebronics|portronics|boat"
+                        r"|ant esports|cosmic byte|claw|peoplelink|insta360|movo|deity)\b"
+                        r"|\b(hollyland|saramonic|sennheiser|boya|comica|maono|fifine|shure|rode wireless|dji mic)\b", A)
+_MIC_PC = re.compile(r"\bxlr\b|condenser|\bhandheld\b|\bsinging\b|\bstudio\b|\bsound ?card\b|\bboom arm\b|\bgooseneck\b|\bdesktop\b|\buhf\b"
+                     r"|\b(pc|laptops?|computers?)\b|\bwired usb\b|\busb (condenser|desktop|gaming|computer|microphone|mic)\b|\bheadset mic\b"
+                     r"|\bheadworn\b|\bconference\b", A)
+
 
 def type_of(title):
     """The site category for a listing title, or "Other" when it is not a PC product."""
@@ -210,16 +226,85 @@ def type_of(title):
         return "VR Headset" if _VR_REAL.search(low) else "Other"
     # 13 December 2026: the owner dropped earbuds, TWS, neckbands and in-ear earphones from Headsets, SD/microSD/CF cards
     # from Pen drives (card readers stay) and karaoke mics from Microphones (USB, XLR and condenser mics stay)
+    # 2 January 2027: the gaming-brand exception is gone (HyperX Cloud Earbuds, Logitech G333, ROG Cetra and Razer
+    # Hammerhead are earphones too). "In-ear monitoring" is a feature of a headset, not an earphone.
     if cat == "Headset" and re.search(r"\b(ear ?buds?|buds|tws|true wireless|truly wireless|neckband|airdopes|air ?pods|ear ?pods"
-                                      r"|ear ?phones?|in[- ]ear)\b", low) \
-            and not re.search(r"\bover[- ]?ear", low) \
-            and not (re.search(r"\bgaming\b", low) and re.search(r"^\W*(asus )?(razer|hyperx|logitech|rog|cosmic ?byte|msi|mad ?catz"
-                                                              r"|steelseries|corsair|turtle beach|spinbot|redragon|ant esports|rapoo)\b", low)):
+                                      r"|ear ?phones?|in[- ]ear(?! monitoring)|iems?|linkbuds|hammerhead|rog cetra)\b|^\W*nothing ear\b", low) \
+            and not re.search(r"\bover[- ]?(the[- ])?ear|\bon[- ]?(the[- ])?ear\b|\bheadband\b", low):
         return "Other"
     if cat == "Headset" and re.search(r"ancbuds|budstws", low):
         return "Other"      # TECHSCOPE writes its earbuds as one word: "ANCBUDSTWSFH"
     # 2 January 2027: earbuds whose titles dodge the words above: "EARPHONES_TYPE_C", "earohone", "Earburds"
     if cat == "Headset" and re.search(r"earphones?_|_earphones?|earohone|earphoner\b|earburds", low):
+        return "Other"
+    # --- 2 January 2027, recheck of every category after the audit: what was still at the cheap end ---
+    # Flipkart ends a speaker's title with its type; "for PC Laptop" earlier in the title must not make it a laptop
+    if cat == "Gaming Laptop" and re.search(r"\d ?w bluetooth [a-z/ -]{0,24}(home theatre|soundbar|speaker)s?\s*$", low):
+        return "Speakers"
+    # a phone collar mic that mentions Bluetooth is not a headset
+    if cat == "Headset" and re.search(r"\b(collar|lavalier|lapel) (mic|microphone)\b", low[:70]) \
+            and not re.search(r"head(set|phone)|ear(phone|bud)|neckband", low):
+        return "Other"
+    # an adapter that lists "Mouse, Keyboard, Printers" as what it connects
+    if cat == "Keyboard" and re.search(r"\busb adapter\s*$", low) and not re.search(r"\bkeyboards?\b", low[:45]):
+        return "Accessories"
+    # an audio cable that Flipkart files under microphones
+    if cat == "Microphone" and re.search(r"\b(aux|audio) adapter cable\b|\bjack aux\b", low[:70]):
+        return "Accessories"
+    # "offline mode" Steam downloads are shared accounts, not game keys; a plain download code is a game
+    if cat == "Components" and re.search(r"\bdigital download\b", low):
+        return "Other" if re.search(r"\boffline\b", low) else "Games"
+    # short titles with no type word, which the catch-all kept as Components
+    if cat == "Components":
+        if re.search(r"\barc [ab]\d{3}\b", low):
+            return "Graphics Card"
+        if re.search(r"^\W*lian li o11 dynamic\b", low):
+            return "PC Case/Chassis"
+        if re.search(r"^\W*logitech m\d{3}\b", low):
+            return "Mouse"
+        if re.search(r"^\W*sony inzone h\d\b", low):
+            return "Headset"
+        if re.search(r"^\W*sandisk e\d\d \d+ ?[gt]b portable drive\b", low):
+            return "SSD"
+        if re.search(r"\(\d{4}x\d{4}\).*\b\d{2,3} ?hz\b", low):
+            return "Monitor"
+        if re.search(r"^\W*sony\b.*\bbundle 825 gb with\b", low):
+            return "PlayStation"
+        if re.search(r"\blavalier (mike|mic)\b|^\W*image processing using\b", low):
+            return "Other"
+    # a car or battery inverter is not a PC power supply
+    if cat == "Power Supply" and re.search(r"\bdc to ac\b|\b(car|power|solar) inverter\b", low[:70]):
+        return "Other"
+    # --- 2 January 2027, second round: four groups the owner decided (tests/test_misfiled_categories.py) ---
+    # keycap sets, loose switch packs, lube and keyboard tools are accessories. A keyboard that lists its keycaps or
+    # switches still says "keyboard" on its own, outside phrases like "for mechanical keyboards" or "keyboard cable".
+    if cat == "Keyboard" and _KEY_PART.search(low) and not re.search(r"\bkeyboards?\b", _KEY_FOR.sub(" ", low)) \
+            and not re.search(r"\b(combo|mouse|\d{2,3} ?keys? (rgb|wired|wireless|mechanical|gaming))\b", low):
+        return "Accessories"
+    # audio mixers and mic interfaces are streaming gear, not microphones or PC parts
+    if cat in ("Microphone", "Components") and re.search(r"\b(audio|streaming|dsp|sound) (mixer|interface|matrix)\b|\bmic interface\b"
+                                                         r"|^\W*elgato wave xlr\b", low) \
+            and not re.search(r"\b(microphone|mic) (kit|set|with)\b|condenser|karaoke", low):
+        return "Gaming Accessories"
+    if cat == "Components":
+        # software keys, furniture, classroom and signage screens, smart glasses and blank discs are not PC parts
+        if re.search(r"anti-?virus|\b(internet|total|plus) security\b|\blicen[sc]e via email\b|\bemail delivery\b|^\W*microsoft ?(windows|win|office|visio"
+                     r"|project|365)\b|\bgaming desk\b|\binteractive flat panel\b|\bkiosk\b|\bwireless (presentation|conferencing) system\b"
+                     r"|^\W*benq board\b|\b(smart|gaming) glasses\b|\bblank (cd|dvd)\b", low):
+            return "Other"
+        # presenters, drawing tablets and display adapters are accessories. Wacom and XP-Pen sell only pen tablets, pen
+        # displays and their pens; j5create sells only adapters, docks and wireless display dongles.
+        if re.search(r"\bpresentation remote\b|\blaser (professional )?presenter\b|^\W*(wacom|xp[- ]?pen)\b", low) \
+                or (re.search(r"^\W*j5create\b", low) and not re.search(r"capture|meeting|webcam|camera", low)):
+            return "Accessories"
+        # gamepads, racing rigs and Elgato's camera arms and prompters are gaming and streaming gear
+        if re.search(r"\bwired gaming pad\b|\bracing (experience )?simulator\b|\brace-driving seat\b|\bmasterhub\b"
+                     r"|^\W*elgato\b.{0,30}\b(arm|clamp|promp?ter)\b", low):
+            return "Gaming Accessories"
+    # wireless clip-on mics for phones (the K8, K9 and K35 kind, sold for "mobile", "Type-C", "YouTube", "vlogging") are
+    # phone accessories. Lavalier mics from audio and camera brands, and anything USB, XLR, condenser, studio, handheld or
+    # for a PC, stay.
+    if cat == "Microphone" and _PHONE_MIC.search(low) and not _MIC_BRAND.search(low) and not _MIC_PC.search(low):
         return "Other"
     # NZXT's H-series (H500, H510i) are cases, and i2cart's mouse + shortcut mousepad combos are sold as mice
     if re.search(r"^\W*nzxt h\d{3}[a-z]?\b", low) and cat in ("Motherboard", "Components", "Other components"):
