@@ -191,7 +191,7 @@ def test_audit_finds(title, want):
     ('Bolt Dust Proof Kit for PS5 Slim, Set of Plugs', "Gaming Accessories"),  # Accessories until 2 January 2027: console gear is gaming gear
     ("TMG Dust Proof Kit Compatible with Xbox Series X Console", "Gaming Accessories"),
     ("KingSpec XG7000 2TB NVMe SSD PCIe 4.0-7400MB/s Read Speed, M.2 2280 Internal SSD, Compatible with Gaming PC, Laptop, PS5 Console", "SSD"),
-    ("RAZER Kraken X for Console Wired Gaming Headphones With Mic ( Pc / Mac / Xbox / PS4 / PS5 )", "Gaming Accessories"),
+    ("RAZER Kraken X for Console Wired Gaming Headphones With Mic ( Pc / Mac / Xbox / PS4 / PS5 )", "Headset"),  # Gaming Accessories until 2 January 2027: the A to Z read
 ])
 def test_consoles(title, want):
     assert type_of(title) == want
@@ -305,7 +305,7 @@ def test_fifth_sweep(title, want):
     ("Darahs Adaptor Power Supply Cord for Stage Piano's/Portable Keyboards/Piaggero Digital Worldwide Adaptor", "Other"),
     ("TEASER Multi-Purpose Wall Cabinet, 35 x 45 cm, Double Door, Grey with Orange Handles.", "Other"),
     ("Black Air BBQ/ Wood Stove 12V DC 23000 RPM Blower Fan with adjustable speed controller Fan with Heat Pipes Cabinet Cooler", "Other"),
-    ("Cubonic x Memo DL03 FrostEdge Compact Design Wired Cooling & Turbo Airflow Fan with Radiator Cabinet Cooler", "Fans & Cooling"),
+    ("Cubonic x Memo DL03 FrostEdge Compact Design Wired Cooling & Turbo Airflow Fan with Radiator Cabinet Cooler", "Gaming Accessories"),  # Fans & Cooling until 2 January 2027: the A to Z read
     # and what those rules must leave alone
     ("TP-Link Archer TX20U Plus AX1800 Dual Antennas High Gain USB Adapter", "Networking"),
     ("MSI GeForce RTX 5070 World of Warcraft Midnight Light OC Edition 12GB Nvidia Graphic Card", "Graphics Card"),
