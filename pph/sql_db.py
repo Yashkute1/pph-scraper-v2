@@ -15,7 +15,7 @@ from urllib.parse import unquote, urlsplit
 from .benchmarks import build_lookup
 from .group import AMAZON, AMAZON_MAX_AGE, rollup
 from .merge import better_redirects, merge_map, split_map
-from .normalize import recategorize
+from .normalize import fake_capacity, recategorize
 from .store_db import BATCH, DELETE_AFTER, MISSED_LIMIT, _history, gate, offer_id  # noqa: F401  (shared rules)
 
 SIZE_BUDGET = int(2.5 * 1024 ** 3)       # Hostinger gives each database 3 GB
@@ -366,7 +366,7 @@ def recategorize_offers(db, now):
         live = []
         for oid, title, cat, gid, brand, price, store in rows:
             r = recategorize(title, cat, gid, brand or "Generic")
-            if r is None:
+            if r is None or fake_capacity(title, r[0], price):     # no longer a PC product, or a fake-capacity pen drive
                 gone.append((oid,))
                 continue
             if r != (cat, gid):

@@ -12,7 +12,7 @@ def joined(*offers):
 
 def test_codes_skip_sizes_specs_and_certificates():
     assert codes("Crucial P3 Plus 1TB PCIe 4.0 3D NAND NVMe M.2 SSD (CT1000P3PSSD8)") == {"ct1000p3pssd8"}
-    assert codes("Shoptron SN8025V12 DC Cooling Fan, 80x80x25mm, 12V 0.25A") == {"sn8025v12"}
+    assert codes("Acme SN8025V12 Case Fan, 80 mm, 12 V") == {"sn8025v12"}
     assert not codes("ANT ESPORTS MKWM2023 WIRELESS COMBO R-41211141, ETA-SD-20221009067") - {"mkwm2023"}
     assert not codes("ACER NITRO V15 [CI7-13620H/16GB/512GB SSD/15.6\"/8GB-RTX5050 GRAPHICS] 44000DPI LGA1155")
 

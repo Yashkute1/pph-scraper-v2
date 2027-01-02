@@ -114,3 +114,26 @@ def test_gamer_storm_is_deepcool():
 def test_moza_is_a_brand():
     assert brand_of("MOZA SRP2 Racing Pedals") == "MOZA"
 
+
+
+# 2 January 2027: unbranded pen drives sold far below what that much storage costs are fake-capacity drives
+@pytest.mark.parametrize("title,price", [
+    ("Orbit Z512 512 GB Pen Drive for Laptop USB 3.0 Metal Case", 990),
+    ("Orbit R256 256 GB Pen Drive for Desktop Computer, Laptop", 664),
+    ("Orbit M128 OTG 128 GB Pen Drive USB 3.0", 470),
+    ("Orbit Dual Connector Flash Drive 2 TB Pen Drive", 11000),
+])
+def test_an_unbranded_pen_drive_priced_far_below_its_size_is_dropped(title, price):
+    assert normalize({"title": title, "price": price, "url": "https://example.com/p/1"}, "flipkart") is None
+
+
+@pytest.mark.parametrize("title,price", [
+    ("Kingston DataTraveler Exodia 128GB Pen Drive", 725),        # a real brand at a real price
+    ("SanDisk Ultra 128 GB Pen Drive USB 3.0", 520),             # a known brand on sale is not judged
+    ("Orbit M128 128 GB Pen Drive USB 3.0", 780),                # unbranded but priced like the real thing
+    ("Orbit M64 64 GB Pen Drive USB 2.0", 260),                  # small drives are not judged
+    ("Orbit M32 Pen Drive USB 2.0", 150),                        # no size in the title
+])
+def test_other_pen_drives_stay(title, price):
+    o = normalize({"title": title, "price": price, "url": "https://example.com/p/1"}, "flipkart")
+    assert o and o["category"] == "Pen Drive"

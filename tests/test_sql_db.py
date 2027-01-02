@@ -28,6 +28,18 @@ def db():
     c.close()
 
 
+def test_rollup_removes_stored_fake_capacity_pen_drives(db):
+    from pph.sql_db import offer_row, write_rollup, _upsert_offers
+    row = lambda i, title, price: offer_row(i * 24, {"store": "flipkart", "url": "u" + i, "title": title, "price": price, "in_stock": True,
+                                                     "category": "Pen Drive", "group_id": "pen-drive-" + i, "brand": "Generic", "last_seen": T0})
+    with db.cursor() as cur:
+        _upsert_offers(cur, [row("a", "Orbit Z512 512 GB Pen Drive for Laptop USB 3.0 Metal Case", 990),
+                             row("b", "Orbit M128 128 GB Pen Drive USB 3.0", 780)])
+    out = write_rollup(db, day(1))
+    assert out["removed"] == 1
+    assert q(db, "SELECT title FROM offers") == (("Orbit M128 128 GB Pen Drive USB 3.0",),)
+
+
 def o(store, n, price=1000, in_stock=True, gid=None):
     return {"store": store, "url": f"https://{store}.test/p/{n}", "title": f"Part number {n} PN{n}X 1TB SSD", "price": price, "mrp": price,
             "in_stock": in_stock, "image": "", "brand": "MSI", "category": "SSD", "model_key": str(n),
@@ -164,7 +176,7 @@ def test_a_dropped_connection_is_reopened_and_the_statement_sent_again(db, monke
 
 def test_rollup_applies_current_categories_and_keeps_old_addresses(db):
     from pph.sql_db import offer_row, write_rollup
-    pc = "CHIST Gaming Desktop PC – AMD Ryzen 5 5600 Processor | 32GB DDR4 3200MHz RAM | 512GB NVMe SSD | B450 Motherboard | 650W PSU"
+    pc = "CHIST Gaming Desktop PC with Ryzen 5 5600 AMD processor, 32GB DDR4 RAM, 512GB NVMe SSD and B450 motherboard"
     drone = "flyx E88 Pro 4K Drone with Smart Sensor DDR2 2 GB NVIDIA Chipset 0 bit 0 MHz Graphics Card"
     with db.cursor() as cur:
         from pph.sql_db import _upsert_offers

@@ -241,6 +241,73 @@ _MIC_KEEP = (r"\bxlr\b|\bhandheld\b|\buhf\b|\bboom arm\b|\bsinging\b(?! youtube)
              r"|\brgb\b|\bspeakers?\b|\bgaming\b|\bdongle\b|\bpc (and|&) mac\b|\bcompatible with pc\b")
 
 
+# 2 January 2027: what was left after the audits
+_MIC_FOR_PC = (r"\busb\b|\bxlr\b|\bcondenser\b|\bsound ?card\b|\bconference\b|\bspeakerphone\b|\bbm-? ?800\b|\bpodcast\w*|\bmodmic\b"
+               r"|\bfor (pc|computer|laptop|zoom)\b|\bgaming\b|\bstream\w*")
+# these say what the mic is for, whatever else the title lists
+_MIC_STAGE_OR_PHONE = (r"(?<![a-z0-9])ws ?858|\bselfie\b|\bwire?less (lavalier|lapel|handheld|karaoke)\b|\b(lavalier|lapel) wire?less\b|\blark\b"
+                       r"|\bboya link\b|\buhf\b|\bwire?less (microphone|mic) system\b|\bbluetooth karaoke\b|\bkaraoke\b.{0,30}\bbluetooth\b"
+                       r"|\bseiren bluetooth\b|\bon-?camera\b|\bwire?less bluetooth mic\b|\bmini wireless audio\b")
+_MIC_NOT_PC = (r"\bi ?phone\b|\bbluetooth\b|\bwire?less\b|\bwirless\b|\bvlog\w*|\breport\w*|\bdslrs?\b|\b(lavalier|lapel|clip|collar)\b"
+               r"|\bmike? with (dual )?speakers?\b|\bsinging mi(c|ke)\b")
+_USB_POWER = r"\busb[- ]?c?\s*(type-c )?(charging|rechargeable|receivers?|charge)\b|\btype-c (receiver|charging)\b"
+_BARE_GAMES = r"^(lego city undercover|red dead redemption|destruction all ?stars|grand theft auto v)\b"
+
+
+def _leftovers(cat, low):
+    """Listings the category audits left: returns the right category, or None to leave ``cat`` alone."""
+    if cat == "Microphone":
+        if _s(r"\bon the ear\b|\bover the ear\b", low):
+            return "Headset"
+        if _s(r"\d+ w bluetooth (home audio|tower|laptop/desktop) speaker$", low):
+            return "Speakers"
+        if _s(r"\bmic adapter\b|\bphantom power supply\b", low) and not _s(r"\b(kit|set)\b|\bmicrophone\b.*\bmic adapter\b", low):
+            return "Accessories"
+        # karaoke handhelds, stage systems, phone and camera mics; a USB, XLR or studio mic stays
+        if _s(_MIC_STAGE_OR_PHONE, low) and not _s(r"\bconference\b|\bspeakerphone\b|\bteachers?\b|\bmodmic\b|\bgaming\b|\b(pc|computer|laptop)\b", low):
+            return "Other"
+        if _s(_MIC_NOT_PC, low) and not _s(_MIC_FOR_PC, re.sub(_USB_POWER, " ", low)):
+            return "Other"
+    if cat == "Components":
+        if _s(r"\bcharging station\b|\bcharger box\b|\bvideo capture\b|\belgato hd60\b", low):
+            return "Gaming Accessories"
+        if _s(r"\bxpg (emix|precog)\b|rog ?delta ?ii\b", low):
+            return "Headset"
+        if _s(r"\bxpg infarex m\d", low):
+            return "Mouse"
+        if _s(r"\bxpg battle ?cruiser\b|\bzeb cora\b", low):
+            return "PC Case/Chassis"
+        if _s(r"\blaptop\b.{0,12}\bcooler\b|\bwind pal\b", low):
+            return "Accessories"
+        if _s(_BARE_GAMES, low):
+            return "Games"
+        if _s(r"\b360 meeting\b", low):
+            return "Webcam"
+        if _s(r"\bpg\d\d[a-z]{3,6}\b", low):
+            return "Monitor"
+        if _s(r"\bartisan zero\b", low):
+            return "Mousepad"
+        if _s(r"\bgoboult groove\b", low):
+            return "Speakers"
+        if _s(r"\bseagate one touch\b", low):
+            return "HDD"
+        if _s(r"\bfake call\b|\bthermoseal\b|: a [a-z ]{3,30} approach\b|\bisolated output\b|\bwall return\b", low):
+            return "Other"
+    if cat == "Accessories" and _s(r"\bswitch( 2| oled| lite)?\b", low) and _s(r"\bac adapter\b|\bwall charger\b|\bdecal\b|\bsticker\b", low):
+        return "Gaming Accessories"
+    if cat in ("Accessories", "Components") and _s(r"\bsecurity camera with\b|\bwireless charg(er|ing)\b.{0,80}\bsmartphones?\b|\bvlogging kit\b", low):
+        return "Other"
+    if cat == "Gaming Accessories" and _s(r"\b\d+ in 1 game collection\b", low):
+        return "Games"
+    if cat == "Keyboard" and _s(r"\bkeyboard\b.*\|.*\bgaming mouse$", low):
+        return "Bundles"
+    if cat == "Mouse" and _s(r"\bmouses?pads\b", low) and not _s(r"\b(with|and|\+|&)\b", low):
+        return "Mousepad"
+    if cat == "Speakers" and _s(r"\bbanana\b.{0,12}\bplugs?\b", low):
+        return "Accessories"
+    return None
+
+
 def _amazon_audit(cat, low):
     """The right category for a listing the Amazon-only audit found in the wrong one, or None to leave it where it is."""
     low = low.replace("\ufffd", " ")        # a few titles carry a broken character at the start
@@ -333,9 +400,9 @@ def _amazon_audit(cat, low):
         # A real gaming chair says so as a phrase ("gaming chair", "office & gaming chair", "racing") or by its brand.
         if not _s(_CHAIR_PHRASE, low) and _s(_CHAIR_USES, low):
             return "Other"
-        # lounge furniture sold as a gaming chair: couches, sleeper beds and lazy loungers.
+        # lounge furniture sold as a gaming chair: couches, sleeper beds, lazy loungers and inflatable seats.
         # Floor rockers and folding gaming floor chairs stay.
-        if _s(r"\bcouch\b|\bsleeper bed\b|\blazy (lounger?|chair|sofa)\b", low):
+        if _s(r"\bcouch\b|\bsleeper bed\b|\blazy (lounger?|chair|sofa)\b|\binflatable\b", low):
             return "Other"
     if cat == "Components":
         # beauty, furniture, cameras, lamps, glasses and books
@@ -686,6 +753,7 @@ def type_of(title):
         return "Other"
     # --- 2 January 2027: audit of Amazon-only listings --- (rules in _amazon_audit, tests in tests/test_misfiled_categories.py)
     cat = _amazon_audit(cat, low) or cat
+    cat = _leftovers(cat, low) or cat
     # books about computers are not computers
     if re.search(r"comprehensive guide|\bpaperback\b|\bhardcover\b|\bkindle edition\b|\bebook\b|\bhandbook\b", str(title), re.I):
         return "Other"
@@ -2284,6 +2352,29 @@ def _canon_brand(raw_brand, title):
     return brand_of(title)
 
 
+_CAPACITY = re.compile(r"(\d+(?:\.\d+)?)\s*(tb|gb)\b", re.I)
+FAKE_DRIVE_MIN_GB = 128          # smaller drives are cheap enough that price says nothing
+FAKE_DRIVE_RUPEES_PER_GB = 4.5   # real 128 GB to 512 GB drives cost Rs 5.5 a GB and up (January 2027)
+FAKE_DRIVE_RUPEES_PER_GB_1TB = 8 # 1 TB and larger pen drives are never cheap
+
+
+# makers whose drives hold what they say, so a low price is a sale and not a sign (most are not in BRANDS)
+_DRIVE_MAKERS = re.compile(r"\b(sandisk|kingston|samsung|sony|hp|transcend|lexar|silicon power|adata|crucial|pny|strontium|toshiba|kioxia|corsair"
+                           r"|patriot|team ?group|zebronics|verbatim|evm|consistent|hikvision|hiksemi|netac|ant esports|acer|wd|western digital"
+                           r"|seagate|lenovo|dell|philips|moserbaer|iball|amkette|portronics|simmtronics|frontech|kodak|lapcare|foxin|intex"
+                           r"|biwin|addlink|dahua|imation|apacer|integral|emtec)\b", re.I)
+
+
+def fake_capacity(title, category, price):
+    """An unbranded pen drive priced far below what its stated size costs: the size printed on it is not real."""
+    if category != "Pen Drive" or not price or brand_of(title) or _DRIVE_MAKERS.search(title):
+        return False
+    gb = max((float(n) * (1024 if u.lower() == "tb" else 1) for n, u in _CAPACITY.findall(title)), default=0)
+    if gb < FAKE_DRIVE_MIN_GB:
+        return False
+    return price / gb < (FAKE_DRIVE_RUPEES_PER_GB_1TB if gb >= 1024 else FAKE_DRIVE_RUPEES_PER_GB)
+
+
 def normalize(raw, store):
     """Raw adapter offer -> clean offer dict, or None when it is not a usable PC product."""
     if not raw:
@@ -2305,6 +2396,8 @@ def normalize(raw, store):
     mrp = max(mrp, price)        # a "compare-at" price below the price (EliteHubs on sold-out PCs) is not an MRP
     url = str(raw.get("url") or "").strip()
     if price <= 0 or not url:
+        return None
+    if fake_capacity(title, category, price):
         return None
     brand = _canon_brand(raw.get("brand"), title)
     if category == "PlayStation": brand = "Sony"
