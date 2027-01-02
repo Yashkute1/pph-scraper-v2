@@ -229,6 +229,11 @@ _CONSOLE_PLAIN = (r"\bhubs?\b|\benclosure\b|\bhard (drive|disk)\b|\b(hdmi|vga|po
 # a chair stays when it says it is for gaming, or comes from a brand or line that sells only gaming chairs
 _CHAIR_GAMING = (r"\bgam(e|es|er|ers)\b|gaming|\brac(e|er|ing)\b|\be-?sports?\b|\bsimulator\b|\bcockpit\b|\bplayseat\b|\bmatchspel\b|\bcougar\b|\bcybeart\b"
                  r"|\bdxracer\b|\bsecret ?lab\b")
+_CHAIR_PHRASE = (r"gam(ing|er|ers)[\s&/,|+-]*(and |& |or )?(style |office |computer |desk |racing |pc |ergonomic |floor )*(chair|seat|sofa|recliner)"
+                 r"|\b(chair|seat)s? for gamers?\b|\brac(e|er|ing)\b|\be-?sports?\b|\bgaming (series|edition)\b|^\W*\S+ gaming\b|\bsimulator\b|\bcockpit\b"
+                 r"|\bplayseat\b|\bmatchspel\b|\bcougar\b|\bcybeart\b|\bdxracer\b|\bsecret ?lab\b|\bvideo games?\b")
+_CHAIR_USES = (r"\b(for|ideal for|perfect for|suitable for)\b[^|()]{0,70}\bgaming\b|/ ?gaming\b|\bgaming ?/|, ?gaming\b|\binflatable\b"
+               r"|\bair (sofa|lounge|chair)\b|\blounger?\b|\bbean bag\b|\bstool\b")
 _PHONE_USE = (r"\bandroid\b|\biphone\b|\bios\b|\bsmart ?phones?\b|\bmobile phones?\b|\bfor mobile\b|\byoutube, mobile\b|\bvlog\w*|\byoutubers\b|\bvideo recording\b"
               r"|\bfor youtube\b")
 # a wired USB clip mic for a computer, a stage mic and a desk mic stay, whatever phones they also work with
@@ -313,11 +318,20 @@ def _amazon_audit(cat, low):
                 and _s(r"\bcombo\b|\bset\b|\bbundle\b|\bkeyboard (and|&|\+|with) .{0,40}\bmouse\b", low) \
                 and not _s(r"\btouchpad\b|\bmouse conver", low):
             return "Bundles"
+    # a keyboard and mouse set that the general rules read as a mouse, and a pack of mice read as a keyboard
+    if cat == "Mouse" and _s(r"\bcombo mouse and\b.{0,40}\bkeyboard\b", low):
+        return "Bundles"
+    if cat == "Keyboard" and _s(r"\bmouse combo pack of \d\b", low) and not _s(r"\bkeyboard\b", low[:60]):
+        return "Mouse"
     if cat == "Gaming Chair":
         if _s(r"\bhaptic\b.{0,30}\bcushion\b", low):
             return "Gaming Accessories"
         # office, study, executive, visitor and floor chairs
         if not _s(_CHAIR_GAMING, low):
+            return "Other"
+        # a chair that only lists gaming among its uses ("for Work/Study/Gaming"), and inflatable or lounge seats.
+        # A real gaming chair says so as a phrase ("gaming chair", "office & gaming chair", "racing") or by its brand.
+        if not _s(_CHAIR_PHRASE, low) and _s(_CHAIR_USES, low):
             return "Other"
     if cat == "Components":
         # beauty, furniture, cameras, lamps, glasses and books

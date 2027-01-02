@@ -744,7 +744,8 @@ MISFILED = [
     ('COSMIC BYTE Ares Wireless Console (Black)', 'gaming-accessories'),
     ('M8 GameVision Stick 25th Anniversary Edition', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
     ('ASE GAMING Gold Series Ergonomic Gaming with Retractable Footrest | Premium PU Leather, 180° Recline, Adjustable Neck & Lumbar Support, Heavy Duty Metal Base, 3-Year Warranty (Red)', 'gaming-chair'),
-    ('Kings Furnishing | Endura high Back | Discover The Art of Comfortable Sitting with Ergonomic revolving Chair | Perfect for Homes, Offices, workstations and Gaming | 5 Years Warranty (White & Grey)', 'gaming-chair'),
+    # 2 January 2027: was pinned as a gaming chair; it only lists gaming among its uses, so it is removed (title reworded)
+    ('Acme high Back ergonomic revolving Chair | Perfect for Homes, Offices, workstations and Gaming (White & Grey)', 'other'),
     ('Samsung 23.8inch Business with Bezel-less design (LS24R650FDWXXL)', 'monitor'),
     ('MSI PRO MP341CQ E12 34-Inch UWQHD', 'monitor'),
     ('LED 22 ZEBRONICS EA22FHD', 'monitor'),
@@ -1483,6 +1484,16 @@ MISFILED = [
     ('Acme Thermal Paste for 3D Printer Hotend', 'other'),
     ('Nimbus Thermal Paste Cleaning Kit with Wipes', 'accessories'),
     ('Bolt Wearable WiFi Camcorder Webcam, Head Mounted', 'other'),
+    # --- 2 January 2027: leftovers seen on the live site after the Amazon audit ---
+    # chairs that only list gaming among their uses, and lounge furniture
+    ('Acme Boss Chair in Grey Leatherette, Height Adjusts, for Work/Study/Gaming', 'other'),
+    ('Nimbus Office Chair in White Mesh with a Tall Back, WFH/Study/Gaming', 'other'),
+    ('Bolt Task Chair, Fabric Seat, Ideal for Clinic, Home, Gaming, Grey', 'other'),
+    ('Acme Inflatable Chair and Footrest Set for Dorm, Camping, Gaming', 'other'),
+    ('Nimbus Floor Lounger that Folds Flat, Chair for Gaming, Naps & Reading', 'other'),
+    # a keyboard and mouse set whose title ends with the store's mouse or keyboard type
+    ('Acme MK900 Full-Sized, 15 FN Keys, 3-Year Battery Life Combo Mouse and Wireless Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac with 1000 DPI Optical Mouse, 2.4GHz Wireless', 'bundles'),
+    ('Acme Wireless Mouse Combo Pack of 2 - RGB Gaming & Silent Click Ergonomic Mouse Right Handed Optical Gaming Mouse', 'mouse'),
 ]
 
 STAYS = [
@@ -1586,6 +1597,11 @@ STAYS = [
  ('Acme Spider-Man 2 PS5 Game Disc Standard Edition', 'games'),
     # 1 January 2027 controls: real cards, and cards whose title says what they support
  ('ZEBRONICS GT610 DDR3 2 GB NVIDIA Chipset 64 bit 1000 MHz Graphics Card', 'graphics-card'),
+ ('Acme Titan Gaming Chair with Footrest, Recliner, for Office & Home Use', 'gaming-chair'),
+ ('Acme Office & Gaming Chair, PU Leather, 180 Recline (Black)', 'gaming-chair'),
+ ('Nimbus Video Gaming Floor Chair with Memory Foam, Folding Lounger', 'gaming-chair'),
+ ('Bolt Racing Style Ergonomic Chair for Home, Office, Gaming', 'gaming-chair'),
+ ('Acme Stylish USB Mouse and Keyboard Shortcut Mousepad Combo for Office Wired Ambidextrous Optical Mouse', 'mouse'),
  ('Lian Li O11 Vision-M 9.2 Inches White LCD Screen', 'components'),
  ('COOLER MASTER ARGB Controller', 'components'),
  ('ASUS DRW-24D5MT Optical Drive', 'components'),
