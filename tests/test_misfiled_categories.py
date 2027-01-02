@@ -1491,6 +1491,9 @@ MISFILED = [
     ('Bolt Task Chair, Fabric Seat, Ideal for Clinic, Home, Gaming, Grey', 'other'),
     ('Acme Inflatable Chair and Footrest Set for Dorm, Camping, Gaming', 'other'),
     ('Nimbus Floor Lounger that Folds Flat, Chair for Gaming, Naps & Reading', 'other'),
+    # lounge furniture sold as a gaming chair: couches, sleeper beds and lazy loungers
+    ('Bolt Floor Gaming Chair that Folds, Lazy Lounger Couch for E-Sports and TV, Blue', 'other'),
+    ('Acme Gaming Sofa Chair, Folds Out to a Sleeper Bed, Purple', 'other'),
     # a keyboard and mouse set whose title ends with the store's mouse or keyboard type
     ('Acme MK900 Full-Sized, 15 FN Keys, 3-Year Battery Life Combo Mouse and Wireless Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac with 1000 DPI Optical Mouse, 2.4GHz Wireless', 'bundles'),
     ('Acme Wireless Mouse Combo Pack of 2 - RGB Gaming & Silent Click Ergonomic Mouse Right Handed Optical Gaming Mouse', 'mouse'),
@@ -1600,6 +1603,7 @@ STAYS = [
  ('Acme Titan Gaming Chair with Footrest, Recliner, for Office & Home Use', 'gaming-chair'),
  ('Acme Office & Gaming Chair, PU Leather, 180 Recline (Black)', 'gaming-chair'),
  ('Nimbus Video Gaming Floor Chair with Memory Foam, Folding Lounger', 'gaming-chair'),
+ ('Bolt Gaming Floor Chair Rocker with Headrest Speakers, Foldable', 'gaming-chair'),
  ('Bolt Racing Style Ergonomic Chair for Home, Office, Gaming', 'gaming-chair'),
  ('Acme Stylish USB Mouse and Keyboard Shortcut Mousepad Combo for Office Wired Ambidextrous Optical Mouse', 'mouse'),
  ('Lian Li O11 Vision-M 9.2 Inches White LCD Screen', 'components'),

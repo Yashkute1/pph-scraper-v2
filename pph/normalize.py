@@ -333,6 +333,10 @@ def _amazon_audit(cat, low):
         # A real gaming chair says so as a phrase ("gaming chair", "office & gaming chair", "racing") or by its brand.
         if not _s(_CHAIR_PHRASE, low) and _s(_CHAIR_USES, low):
             return "Other"
+        # lounge furniture sold as a gaming chair: couches, sleeper beds and lazy loungers.
+        # Floor rockers and folding gaming floor chairs stay.
+        if _s(r"\bcouch\b|\bsleeper bed\b|\blazy (lounger?|chair|sofa)\b", low):
+            return "Other"
     if cat == "Components":
         # beauty, furniture, cameras, lamps, glasses and books
         if _s(r"\bhair clip\b|\bblotting paper\b|\bsunscreen\b|\bfurniture\b|\bcat scratcher\b|\b(computer|driving) glasses\b|\bcctv\b|\bdigital camera\b"
