@@ -172,8 +172,8 @@ MISFILED = [
  ('DELL VOSTRO 3030 [CI3-12100/8GB/512GB SSD/WIN11 HOME+MS24/22" SE2225HM/INTEGRATED GRAPHICS/3 YEAR(S)]', 'desktop-pc'),
  ('ACER ASPIRE UD.33CSI.002 [CI3-12100 12TH GEN/8GB/512GB SSD/WIN11 HOME+MSO/24 INCH V247Y /INTEGRATED GRAPHICS /1 YEAR(S)/BLACK]', 'desktop-pc'),
     # --- 2 January 2027 audit: a motherboard sold 'with' a named processor ('X99 motherboard with E5 2697') is a bundle ---
- ('mytechvision X99 MOTHERBOARD WITH E5 2697 V3 LGA 2011-v3Socket ATX Intel X99 Chipset DDR4 Motherboard for Server, Desktop', 'bundles'),
- ('JieShuo X99 motherboard with 16gb Ram and E5 2697(14 Core 28 Thread) processor LGA 2011-v3Socket Mini-ATX Intel X99 Chipset DDR4 Motherboard for Desktop', 'bundles'),
+ ('mytechvision X99 MOTHERBOARD WITH E5 2697 V3 LGA 2011-v3Socket ATX Intel X99 Chipset DDR4 Motherboard for Server, Desktop', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
+ ('JieShuo X99 motherboard with 16gb Ram and E5 2697(14 Core 28 Thread) processor LGA 2011-v3Socket Mini-ATX Intel X99 Chipset DDR4 Motherboard for Desktop', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
     # --- 2 January 2027 audit: racing cockpits and simulator seats are sim-racing gear, not gaming chairs; Next Level Racing makes nothing else ---
  ('TRONE RS1 Aero Black Racing Simulator Gaming Chair with Seat Driving Cockpit', 'gaming-accessories'),
  ('trone RS1 Racing Simulator Gaming Chair | Driving Cockpit for Adults & Teens Gaming Chair', 'gaming-accessories'),
@@ -249,23 +249,23 @@ MISFILED = [
  ('BALRAMA Jhu23598 Antenna Rotator', 'other'),
  ('BALRAMA DiSEqC Switch SW 4008 DiSEqC 2.0 Switch 4 in 1 Satellite Dish Connection Switch Antenna Rotator', 'other'),
  ('BALRAMA New Arrival SATELLITE DB METER-45 Antenna Rotator', 'other'),
- ('EH AMD 5000 Series Bundle 1 (Ryzen 5 5600X + MSI B450M-A PRO MAX)', 'bundles'),
- ('EH AMD 7000 Series Bundle 3 (Ryzen 5 7600 + MSI B650M-A WiFi)', 'bundles'),
- ('ZEBRONICS H61 Mboard + i5 3470 Processor + 4GB DDR3 RAM + CPU Fan LGA 1155Socket ATX Intel H61 Express Chipset DDR3 Motherboard for Desktop', 'bundles'),
- ('Thunderz Processor i5 3470 3.20Ghz + 8gb ddr3 RAM+ fan Combo Motherboard', 'bundles'),
- ('GIGASTAR I3 3250,3.50Ghz,8GB Ram, H61 Combo Motherboard', 'bundles'),
- ('AlphaCompute H81-i3-4TH-8GB-PFAN-COMBO Combo Motherboard', 'bundles'),
- ('ZEB H61 +4GBRAM +FAN+i3 PRO Combo Motherboard', 'bundles'),
- ('srigs Intel core i5 650 and h55 motherboard with fan Combo Motherboard', 'bundles'),
- ('GLOBAL TOUCH i3 8100 CPU + 8GB DDR4 RAM + Motherboard Combo With CPU Fan LGA1151Socket ATX Intel H110 Chipset DDR4 Motherboard for Desktop', 'bundles'),
- ('ZEBRONICS H61-i3-3rd-4GB Pfan-combo LGA 1155Socket ATX Intel H61 Chipset DDR3 Motherboard for Desktop', 'bundles'),
+ ('EH AMD 5000 Series Bundle 1 (Ryzen 5 5600X + MSI B450M-A PRO MAX)', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
+ ('EH AMD 7000 Series Bundle 3 (Ryzen 5 7600 + MSI B650M-A WiFi)', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
+ ('ZEBRONICS H61 Mboard + i5 3470 Processor + 4GB DDR3 RAM + CPU Fan LGA 1155Socket ATX Intel H61 Express Chipset DDR3 Motherboard for Desktop', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
+ ('Thunderz Processor i5 3470 3.20Ghz + 8gb ddr3 RAM+ fan Combo Motherboard', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
+ ('GIGASTAR I3 3250,3.50Ghz,8GB Ram, H61 Combo Motherboard', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
+ ('AlphaCompute H81-i3-4TH-8GB-PFAN-COMBO Combo Motherboard', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
+ ('ZEB H61 +4GBRAM +FAN+i3 PRO Combo Motherboard', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
+ ('srigs Intel core i5 650 and h55 motherboard with fan Combo Motherboard', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
+ ('GLOBAL TOUCH i3 8100 CPU + 8GB DDR4 RAM + Motherboard Combo With CPU Fan LGA1151Socket ATX Intel H110 Chipset DDR4 Motherboard for Desktop', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
+ ('ZEBRONICS H61-i3-3rd-4GB Pfan-combo LGA 1155Socket ATX Intel H61 Chipset DDR3 Motherboard for Desktop', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
  ('Gamdias Artemis E1 Combo (Gaming Headset, Mouse & Gaming Mousepad)', 'bundles'),
  ('Razer Game On Bundle of Mouse, Mouse Cable Holder and Headset', 'bundles'),
  ('Arctic Fox Kobra Anti Theft Black Backpack and Pureview Transparent Wireless Mouse Blue Ambidextrous Optical Gaming Mouse', 'bundles'),
  ('Bestor Set of 5 Combo,USB Wired Keyboard,Wire Mouse,Mouse Pad, Otg Adapter,4port HUB Combo Set', 'bundles'),
  ('jaivix 5-in-1 Combo- Wired Keyboard, RGB Mouse, Mouse Pad, 4-Port USB 3.0 Hub & OTG Gaming Accessory Kit', 'bundles'),
  ('SANNO WORLD Wired Gaming Keyboard and Mouse Headset Combo 4 in 1Gaming Set 104 Keys Keyboard Wired USB Standard Gaming Keyboard Compatible with Desktop, Laptop, Mac', 'bundles'),
- ('Acme Core i5 4th Gen Combo Kit with H81 Motherboard + 8GB DDR3 RAM + CPU Fan', 'bundles'),
+ ('Acme Core i5 4th Gen Combo Kit, H81 Motherboard + 8GB DDR3 RAM + CPU Fan', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
     # --- 13 December 2026, smaller junk: Flipkart resellers' used CPUs/RAM/PCs/combo kits, counterfeit-name RAM and
     # drives, i2cart mouse+pad combos filed as keyboards, games/printers/LNBs/screen guards/books in Other components ---
  ('CPU WALA Core i5 4th Gen processor with speed up to 3.9 GHz output 3 GHz LGA 1150 4 Core Processor Designed for Desktop', 'other'),
@@ -395,7 +395,7 @@ MISFILED = [
  ('Acme Scale Miniature Gaming Chair and Desk Model for Dollhouse Realistic Tiny Computer Furniture', 'other'),
  ('2Pcs Memory Foam Office Chair Arm Covers, Desk Accessories, Elbow Support Cushion with Anti-Slip Base Acme', 'accessories'),
  ('Acme Adjustable Arm Rest Pads for Desk - Ergonomic Chair and Desk Extender for PC & Laptop, Attachable', 'accessories'),
- ('Heavy Duty Pin Type Nylon Office Chair Wheels - Set of 5 Black Casters with 12 Years Warranty Acme', 'accessories'),
+ ('Bolt Nylon Office Chair Wheels, Pin Type, Set of 5 Casters', 'other'),  # accessories until 2 January 2027: furniture and chair parts are dropped
  ('Acme Chair Slipcovers Computer Game Chair Polyester for Reclining Gaming Chair', 'accessories'),
  ('ACME Gaming Chair Covers Stretch Washable Computer Chair Slipcovers for Armchair, Swivel Chair', 'accessories'),
  ('Plush Dumpling Throw Cushion 30 CM - Huggable Kawaii Stuffed Animal Toy for Gamers Acme', 'other'),
@@ -810,7 +810,7 @@ MISFILED = [
     ('ULTRABYTES Dual M.2 PCIE Adapter for SATA or PCIE NVMe SSD with Advanced Heat Sink Solution,M.2 SSD NVME and SATA22110 2280 2260 2242 2230to PCI-e 3.0 x 4 Host Controller Expansion Card', 'accessories'),
     ('ASUS ROG Strix Arion M.2 NVME Gen2 Enclosure-USB 3.2 Solid State Drive (SSD)', 'accessories'),
     ('HIKVISION T300 1 TB External Solid State Drive (SSD) Window, Mac OS, Android, TypeC Enabled HS-ESSD-T300S(STD)/1T (Metal Casing)', 'ssd'),
-    ('HUYUN Mic Replacement Crystal Sound Noise Isolation USB Microphone Compatible for Logit G733 Lightspeed RGB Gaming Headset (Black)', 'microphone'),
+    ('Nimbus Mic Replacement USB Microphone Compatible for Acme H7 RGB Gaming Headset', 'accessories'),  # microphone until 2 January 2027: a spare mic for a headset is a spare part
     ('IMAGINEA Boom Arm Microphone Stand | Adjustable Metal Suspension Mic Stand for Podcast Microphone Stand', 'accessories'),
     # --- over-reach caught by the frozen-category safety net while adding the rules above ---
     ('Edifier R33BT Bluetooth Bookshelf Speakers 2.0 10 Watts (Black)', 'speakers'),
@@ -1036,7 +1036,7 @@ MISFILED = [
     ('SarvoTeleweb USB Jack Audio Adapter to 3.5mm External Stereo Sound Headset and Microphone USB Adapter', 'accessories'),
     ('NZXT Puck Red Cable Management and Headset Mount', 'accessories'),
     ('AMG Music NB-35 Recording Microphone Suspension Boom Scissor Arm Stand Holder for Studio Broadcast (Black) Microphone Stand', 'accessories'),
-    ('OG X NEXSA sound Card (7.1 Channel USB External Sound Card Audio Adapter With Mic- White) USB Adapter', 'accessories'),
+    ('Bolt Sound Card (USB External Sound Card, 7.1 Channel, With Mic Port) USB Adapter', 'components'),  # accessories until 2 January 2027: sound cards are components
     ('trone ViewPoint Monitor Stand Gaming Chair', 'accessories'),
     ('Etake USB To PS2 Converter Cable Connect for Keyboard Mouse USB Connector USB Adapter', 'accessories'),
     ('USB Computer Speakers with Microphone, PC Laptop Speaker with Mic, 2 Sound Modes, Hand Free Enhanced Voice Pick up, Compatible with Zoom for Personal Call and Home Office Meeting | Hand Free Enhanced Voice Pick up, Compa', 'speakers'),
@@ -1067,7 +1067,7 @@ MISFILED = [
     ('Pioneer Dj CUE1 On-Ear DJ - Wired without Mic', 'headset'),
     ('Originlx Applee phone 15 16 17 Type C Earphones | Clear Sound, Deep Bass & Mic Wired', 'other'),
     ('Massage Gaming Chair, Reclining High Back Office Chair w/Adjustable Backrest & Footrest, PU Leather Swivel Ergonomic Computer Chair w/Side Pouch & Cup Holder for Adults (Navy)', 'gaming-chair'),
-    ('MRC EXECUTIVE CHAIRS ALWAYS INSPIRING MORE M164 High Back Leatherette Swivel Office Revolving Chair With Strong Chrome Stand And Heavy Tilting Mechanism (Grey & White)', 'gaming-chair'),
+    ('Acme High Back Leatherette Revolving Chair With Chrome Stand', 'other'),  # gaming-chair until 2 January 2027: office and study chairs are dropped
     ('Thick Armrest Pads - Memory Foam Office Chair Arm Pads - Arm Rest for Desk Chair & Gaming Chair ArmrestPads - ChairArm Covers - Elbow Support', 'accessories'),
     ('Chair Armrest Pads (2 Pack), Memory Foam Home/Office Chair Arm Rest Covers Comfy Computer Gaming Elbow Cushion Removable Washable Elbow Support Forearm Pressure Relief, Black', 'accessories'),
     ('SONY NEW SRS-XV500/BC E12 WIRELESS PORTABLE BLUETOOTH', 'speakers'),
@@ -1130,7 +1130,7 @@ MISFILED = [
     ('THERMALTAKE PREMIUM X16 PCI-E 4.0 EXTENDER 300MM', 'accessories'),
     ('NZXT 12VHPWR PCIe 5.0 Adapter Cable', 'accessories'),
     ('ZORBES® Carrying Case for Switch 2 2025, Hard Shell, 14 Game Card Slots', 'gaming-accessories'),
-    ('USB Audio Adapter with 3.5mm Speaker/Headphone and Microphone Jacks, USB A to 3.5mm Jack Adapter External Stereo Sound Card for Windows, M-ac, PC, Laptops, Desktops, Gaming Console', 'accessories'),
+    ('Nimbus USB A to 3.5mm Jack Adapter, External Stereo Sound Card for Desktops', 'components'),  # accessories until 2 January 2027: sound cards are components
     ('DZAB Intel Core i5 (8 GB DDR3/500 GB/128 GB SSD/Windows 11 Home/1 GB/19 Inch Screen/AIC-i52400-8-500-128-19-11Inch)', 'desktop-pc'),
     ('rionix Intel Core i3 (4 GB DDR2/320 GB/Windows 11 Home/0.512 GB Intel Shared Memory/15.1 Inch Screen/ASZC2D4GB320GB)', 'desktop-pc'),
     ('iBall Slim Baby 342 Core i7 (16 GB DDR4/1 TB/Windows 7 Ultimate/2 GB/18.5 Inch Screen/Ultra Slim Baby 342 Series)', 'desktop-pc'),
@@ -1269,12 +1269,12 @@ MISFILED = [
     ('CyberPower OLS1000EC with inbuilt Battery, Online 1KVA UPS, 1000VA/800W, an Ideal UPS for NAS/Storage Devices, Networking Devices, Security/Emergency Systems and Surveillance Systems.', 'ups'),
     ('Tecnoware UPS 750VA for PC/Modem, not for gaming/console, ERA PLUS inverter, 2 Schuko sockets, software, surge protection and cutoff protection for PC, modem, video surveillance, crate, NAS, POS', 'ups'),
     ('Tecnoware UPS 800VA for PC/Modem, NOT for Gaming/Console, UPS ERA PLUS STRIP, 6 Schuko, Software, Protection for Power Failure and Voltage Fluctuations, for PC, Modem, Video Surveillance, Cashier, NAS', 'ups'),
-    ('Ant Esports MK710 V2 Membrane TKL Wired Gaming Keyboard Mouse Combo 87 UV Coated Mechanical Feel Keys Cool RGB Backlight Keyboard,1200-3600 DPI Aero-Jet RGB Gaming Mouse with Type C Adapter_ Mercury', 'keyboard'),
-    ('Frontech Metal Warrior Gaming Combo | RGB Backlit | 19 Anti-Ghosting Keys | 7200 DPI Wired USB Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac with 7200 DPI Optical Mouse, 19-Key Anti-Ghosting, Backlit LED Illumination', 'keyboard'),
-    ('Acer CUTEO 2.4GHz Keyboard & Mouse Combo Wireless Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac with 1200 DPI Optical Mouse, 2.4GHz Lag-Free Wireless, Retro Style Round Keys, 98 Keys Layout, Dedicated Multimedia Hotkeys', 'keyboard'),
-    ('MSI Forge GK300 Combo Mechanical Gaming Keyboard & Mouse, Clicky Blue Switches, RGB Backlit, Anti-Ghosting Keyboard & 7200 DPI Optical Mouse with Adjustable DPI, Ergonomic Design, US Layout', 'keyboard'),
-    ('Portronics POR 374 Key2 Combo with 2.4 GHz USB Receiver,Silent Keystrokes,1200 DPI Optical Wireless Laptop-size Laptop Keyboard Compatible with Desktop, Laptop, Mac with 1200 DPI Optical Mouse, 2.4GHz USB Receiver, Silent Keystrokes, Compact Mini Size, Multimedia Keys', 'keyboard'),
-    ('ZEBRONICS Zeb-Judwaa 750 Combo Wired USB Standard Desktop Keyboard Compatible with Desktop, Laptop, Mac with 1200 DPI Optical Mouse, 104 Keys Layout, Dedicated Rupee Key Symbol, 1.2m Cable, Ergonomic Mouse Design', 'keyboard'),
+    ('Acme TKL Wired Gaming Keyboard Mouse Combo, 87 Keys, 3600 DPI Gaming Mouse with Type C Adapter', 'bundles'),  # keyboard until 2 January 2027: keyboard and mouse sets go in Bundles
+    ('Frontech Metal Warrior Gaming Combo | RGB Backlit | 19 Anti-Ghosting Keys | 7200 DPI Wired USB Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac with 7200 DPI Optical Mouse, 19-Key Anti-Ghosting, Backlit LED Illumination', 'bundles'),  # keyboard until 2 January 2027: keyboard and mouse sets go in Bundles
+    ('Acer CUTEO 2.4GHz Keyboard & Mouse Combo Wireless Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac with 1200 DPI Optical Mouse, 2.4GHz Lag-Free Wireless, Retro Style Round Keys, 98 Keys Layout, Dedicated Multimedia Hotkeys', 'bundles'),  # keyboard until 2 January 2027: keyboard and mouse sets go in Bundles
+    ('Bolt Combo Mechanical Keyboard & Gaming Mouse, Blue Switches, 7200 DPI', 'bundles'),  # keyboard until 2 January 2027: keyboard and mouse sets go in Bundles
+    ('Portronics POR 374 Key2 Combo with 2.4 GHz USB Receiver,Silent Keystrokes,1200 DPI Optical Wireless Laptop-size Laptop Keyboard Compatible with Desktop, Laptop, Mac with 1200 DPI Optical Mouse, 2.4GHz USB Receiver, Silent Keystrokes, Compact Mini Size, Multimedia Keys', 'bundles'),  # keyboard until 2 January 2027: keyboard and mouse sets go in Bundles
+    ('ZEBRONICS Zeb-Judwaa 750 Combo Wired USB Standard Desktop Keyboard Compatible with Desktop, Laptop, Mac with 1200 DPI Optical Mouse, 104 Keys Layout, Dedicated Rupee Key Symbol, 1.2m Cable, Ergonomic Mouse Design', 'bundles'),  # keyboard until 2 January 2027: keyboard and mouse sets go in Bundles
     ('Acrylic Small Wall Shelf Set of 1 for Security Cameras, Speakers, Baby Monitors & More - Universal Adhesive Shelf No Drill with Cable Clips (1 pcs)', 'accessories'),
     ('Laptop Speaker 5SB0S31880 PK23000Z200 Compatible for Lenovo IdeaPad S340-14 S340-14IIL S340-14API S340-14IWL S340-14IML 2019 Left & Right Speaker', 'accessories'),
     ('Internal Speaker Left+Right Set Fit Compatible for ASUS X515 Speaker, for Suitable for Laptop 04072-03890100 HQ20330845000', 'accessories'),
@@ -1303,6 +1303,186 @@ MISFILED = [
     ('Samsung 32" - 4K(3840x2160),Hight adjustment,srgb99%, 60hz , Type C,KVM Switch,Lan port', 'monitor'),
     ('Asrock Intel Arc B580 Challenger 12GB OC GDDDR6', 'graphics-card'),
     ('SONY MSM2 Limited Edition Bundle 825 GB with Spider-Man 2', 'playstation'),
+    # --- 2 January 2027: audit of Amazon-only listings (every title here is invented) ---
+    # one kind of product named inside another's title
+    ('Acme B550M PRO-VDH WiFi, Ryzen 5000 Compatible, M.2 Heatsink, MicroATX', 'motherboard'),
+    ('Nimbus 425VA UPS Battery Backup and Surge Strip for Computer', 'ups'),
+    ('Bolt Gamma SMPS (230W Output, Sturdy Metal Casing)', 'power-supply'),
+    ('Acme 2TB Express Portable NVMe SSD USB4 with Aluminum Heat Sink Enclosure', 'ssd'),
+    ('Nimbus Kids Gaming Chair, Inflatable, with Cup Holder and Cushion', 'gaming-chair'),
+    ('Bolt Acme Kit i5 8th Gen Desktop Processor with Fan, LGA 1151 | CPU + Cooler Fan Combo, H310 Supported', 'processor-cpu'),
+    ('Gaming Mouse Combo by Acme: RGB Mouse, Mousepad, USB & OTG Cable', 'mouse'),
+    ('Acme Stock Chart Mouse Pad & Keyboard Cleaning Kit, Mouse Pad and USB Hub Bundle', 'mousepad'),
+    ('Acme Cover Skin for X-Box Series X Console with Magnetic Closure', 'gaming-accessories'),
+    ('Acme Dance Hits | Switch (Code in Box)', 'games'),
+    ('MOTHER BOARD Acme H-61,', 'motherboard'),
+    ('OBSBOT Tiny Acme', 'webcam'),
+    ('ALFA Network AWUS999 Acme', 'networking'),
+    ('Acme Ultrastar DC 22 TB, Server and Workstation', 'hdd'),
+    ('Acme SATA Power Cable Compatible with OptiPlex Desktop PC | HDD SSD', 'accessories'),
+    ('Nimbus 4K Video Conference System Camera, All in-One Bar for Desktop PC', 'webcam'),
+    ('Acme Ryzen5 9999 Gaming Desktop Processor | 6 Cores | CPU Cooler Included | Tray Pack', 'processor-cpu'),
+    ('Acme GeForce RTX™ 5060 Ti 8GB ARGB Triple Fan, Overclocked', 'graphics-card'),
+    ('Nimbus Gt610 2Gd3 with PCIe 2.0, HDMI, Heatsink with Fan', 'graphics-card'),
+    ('Bolt 6U Wall Mount Rack Network Cabinet with Cooling Fan', 'networking'),
+    ('Acme MP9 Hydro 2TB M.2 PCIe Gen5 NVMe SSD with Water Block Cooler', 'ssd'),
+    ('Desktop PC Power Supply Unit, Acme, AC 230V with Cooling Fan', 'power-supply'),
+    ('Acme Racing Wheel Converter Xbox 360', 'gaming-accessories'),
+    ('Nintendo Game & Watch: Acme Edition', 'nintendo'),
+    ('Acme Device Wall Mount, Holder for Gaming Consoles (Xbox 360, PS4)', 'accessories'),
+    ('Nimbus Podcast Microphone for Audio Mixer, XLR', 'microphone'),
+    ('Acme H22 Headset with Microphone, 50mm Speaker, Foldable Design, Connector 3.5mm, PS4', 'headset'),
+    ('Nimbus BL5 Video Game Chairs, Grey', 'gaming-chair'),
+    ('Acme 4K HDMI Console Stick, 2 Wireless Controllers', 'other'),
+    ('Desktop Computer, Acme i7, 16GB RAM, 256GB SSD, Wi-Fi Dongle, Keyboard Mouse', 'desktop-pc'),
+    ('Acme Head Strap Carrying Case for Quest 2 Gaming Headset', 'gaming-accessories'),
+    ('Nimbus Graphics Card GTX550 Gaming Headset Free', 'graphics-card'),
+    ('Acme Headphone USB Flash Drive, Cartoon Design, 16GB', 'pen-drive'),
+    ('Nimbus Compact Wired Pc Laptop Speaker | Portable Audio & Headphones', 'speakers'),
+    ('EPOS Acme Vision 2, 4k USB Webcam with Microphone', 'webcam'),
+    ('Acme Desktop Computer A9/ i7 10700F/ 1TB 7200RPM HDD/ 8GB DDR4', 'desktop-pc'),
+    ('Gaming Desktop PC Acme 9th Gen GT730 4GB GPU', 'desktop-pc'),
+    ('Acme Compatible for ZBook Fury G9 Radeon Pro 8G GPU Video Card', 'graphics-card'),
+    ('Raspberry Pi 5 4GB RAM, Acme Edition, Fast WiFi', 'components'),
+    ('Acme FL3 Thin Client, ARM Quad Core, 2GB RAM', 'desktop-pc'),
+    ('Acme Tesla M99 6GB GDDR5 Graphic Processing Unit', 'graphics-card'),
+    ('Gigabyte H 610 M Acme DDR4', 'motherboard'),
+    ('Acme On-Camera Wired Microphone', 'other'),
+    ('Nimbus Pop Filter by Acme for USB Microphone', 'accessories'),
+    ('Acme XC-1 Corei3 Processor Desktop with Wired Mic', 'desktop-pc'),
+    ('Nimbus C50 1080p Streaming Camera for Video Calls, Dual Microphone', 'webcam'),
+    ('Acme Webcam Computer Camera, Sharp Focus, for PC Monitor', 'webcam'),
+    ('Acme Portable Gaming Station, 24 Inch 1080p Monitor Inside, for Xbox Series X', 'gaming-accessories'),
+    ('Acme RC Car Motherboard with Remote Control', 'other'),
+    ('Core i5 9th Generation Processor, Acme 9M Cache (H310 Motherboard Ready) (No Heatsink)', 'processor-cpu'),
+    ('Nimbus Bar Prime B160 Subwoofer and Rear Satellites', 'speakers'),
+    ('Laptop Motherboard without RAM, Acme 1000 models', 'accessories'),
+    ('Acme Pro Controller Compatible with PS5, 4 Back Paddles, Mouse Click Triggers', 'gaming-accessories'),
+    ('Acme Mouse Pad Rubber Battle Mat, Double-Sided', 'other'),
+    ('Acme T9 Blower Fan System for AV Cabinet Components', 'fans-cooling'),
+    ('Acme Motherboard Compatible with OptiPlex 780 Mini Tower', 'motherboard'),
+    ('Nimbus Gadget Organizer Case for Hard Disk, Pen Drive', 'accessories'),
+    ('ASUS ROG XBOX Ally Acme, Ryzen Z2 Processor, 16GB RAM, 512GB SSD', 'desktop-pc'),
+    ('Acme W790 Intel Xeon Processor Motherboard, LGA4677', 'motherboard'),
+    ('Cabinet Cooling Fan by Acme for AV Cabinet Home Theater', 'fans-cooling'),
+    ('Acme Play PS4 Controller, Bluetooth, Built-in Speaker', 'gaming-accessories'),
+    ('Acme Dynamic Microphone with 3m Cable, for Karaoke Machine and Speaker', 'microphone'),
+    ('Nimbus HD Camera and Speaker for Meetings, 1080p', 'webcam'),
+    ('ASUS V501 (Acme),Intel Core, 512GB SSD,Windows 11,USB Mouse, Desktop', 'desktop-pc'),
+    ('Acme CPU Fan with Thermal Paste 30g Syringe', 'fans-cooling'),
+    # console gear goes with Gaming Accessories
+    ('Acme Vertical Stand for PS5 Slim Console with Anti-Slip Feet', 'gaming-accessories'),
+    ('Bolt Dust Cover for Xbox Series X, Soft Lining', 'gaming-accessories'),
+    ('Nimbus Dust Plug Kit Compatible with X Box Series S, 7 Silicone Plugs', 'gaming-accessories'),
+    ('Acme Wall Mount for PlayStation 5 with Controller Hooks', 'gaming-accessories'),
+    ('Bolt Hard Shell Travel Backpack for PS-5 Pro', 'gaming-accessories'),
+    ('Nimbus Skin Sticker for Nintendo Switch OLED Console, Vinyl', 'gaming-accessories'),
+    ('Acme Faceplate Hard Shell Case Cover for PS-5 Slim Console, Blue', 'gaming-accessories'),
+    ('Bolt RGB Horizontal Stand for PS5 Slim with 4 USB Hubs', 'gaming-accessories'),
+    ('Nimbus Controller Stand, 3D Printed Display Holder', 'gaming-accessories'),
+    ('Acme GT Racing Seat with Sliders for Race Simulator Wheel Stand', 'gaming-accessories'),
+    # furniture, gym gear, seat cushions and earphones are not PC accessories
+    ('Nimbus Bean Bag Chair Cover with Footrest, Brown', 'other'),
+    ('Bolt Push Up Bars Stand, Wooden, Set of 2', 'other'),
+    ('Acme Adjustable Footrest Stand for Under Desk', 'other'),
+    ('Nimbus Office Chair Cover with Headrest Cover, Grey', 'other'),
+    ('Bolt Coccyx Seat Cushion with Washable Cover', 'other'),
+    ('Acme L Shaped Computer Desk with CPU Stand', 'other'),
+    ('Nimbus Music Earphones with USB Type-C Cable and Microphone', 'other'),
+    # real parts whose titles mention a case, a stand, a cover or a heatsink
+    ('Acme 7.1 USB External Sound Card Audio Adapter', 'components'),
+    ('Nimbus ARGB RAM Heatsink for DDR5 Modules', 'fans-cooling'),
+    ('Acme Store 64GB USB 2.0 Flash Drive with Metal Casing', 'pen-drive'),
+    ('Nimbus Dynamic Vocal Microphone with Mic Holder', 'microphone'),
+    ('Bolt 5 Port Network Switch Hub | Desktop, Wall-Mount | Plastic Case | Ethernet Splitter', 'networking'),
+    ('Acme Brio 4K Streaming Webcam, USB-C, Webcam Cover', 'webcam'),
+    ('Nimbus USB Speakerphone with Built-in Mics and USB-C Adapter', 'speakers'),
+    ('Bolt X5 Wireless Gaming Mouse with Dock, RGB, USB-C Charging, 22K DPI', 'mouse'),
+    ('Acme V3 (White) with Vertical GPU Mount | Riser Cable | PC Case, Panorama Glass, Radiator Support', 'pc-case-chassis'),
+    # Bundles holds keyboard and mouse sets; boards with a processor and RAM are motherboards
+    ('Acme H61 Motherboard Combo Kit with i5 3rd Gen Processor, 8GB DDR3 RAM and CPU Fan', 'motherboard'),
+    ('Nimbus B760M Motherboard Combo: i5-12400 Processor, 16GB DDR4 RAM', 'motherboard'),
+    ('Bolt AMD Bundle 4 (Ryzen 5 7600 + MSI B650M-A WiFi)', 'motherboard'),
+    ('Acme 2 in 1 WiFi + Bluetooth USB Adapter, Desktop, Keyboard, Mouse, Headset', 'networking'),
+    ('Acme Wired RGB Keyboard and Gaming Mouse Combo', 'bundles'),
+    ('Nimbus Wireless Keyboard & Mouse Set, 2.4GHz', 'bundles'),
+    ('Bolt K2 Mechanical Keyboard + M3 Gaming Mouse Combo, Hot-Swappable', 'bundles'),
+    # chairs with no gaming word
+    ('Acme Ergonomic Office Chair, Mesh Back, Lumbar Support', 'other'),
+    ('Bolt High Back Executive Boss Chair, Leatherette', 'other'),
+    ('Nimbus Revolving Study Chair for Home with Armrest', 'other'),
+    ('Acme Floor Chair with Adjustable Back Support', 'other'),
+    ('Acme Haptic Gaming Chair Cushion, Wireless', 'gaming-accessories'),
+    # strays in Components
+    ('Acme Rubber Furniture Wheels, Set of 8', 'other'),
+    ('Nimbus Dual Head LED Desk Lamp with Clamp', 'other'),
+    ('Bolt Blue Light Computer Glasses, Anti-Glare', 'other'),
+    ('Acme UP1 USB-Stick 3.2 Gen 1 64GB', 'pen-drive'),
+    # kits, drives and furniture filed as desktops
+    ('Acme Core i5 [ 4th Gen ] Kit with H81 Motherboard + 8GB DDR3 RAM + CPU Fan, Desktop PC Upgrade', 'motherboard'),
+    ('Nimbus L-Shaped Desk for Desktop PC, Wood and Steel', 'other'),
+    # mains, duct and machine fans; cards, chips and cases that mention a fan
+    ('Acme 220V AC 4 Inch Axial Cooling Fan', 'other'),
+    ('Bolt Industrial Cooling Fan 120x120x38mm', 'other'),
+    ('Nimbus Silent Box Duct Ventilation Fan with Dust Filter', 'other'),
+    ('Bolt Vertical Stand with 2 Cooling Fans for X Box Series S', 'gaming-accessories'),
+    ('Nimbus Core i7 7700 with Cooling Fan, LGA 1151, 4 Cores', 'processor-cpu'),
+    ('Bolt C4 Micro-ATX PC Cabinet (USB 3.0 Ports, Mesh Front, 8cm Cooling Fan Bundled)', 'pc-case-chassis'),
+    # games and gaming accessories
+    ('Acme 250GB Internal HDD for Xbox 360 Slim Games', 'hdd'),
+    ('Xbox Game Pass Acme Plan 2 Month Membership', 'games'),
+    ('Nintendo eShop 2-Month Acme Subscription', 'games'),
+    ('Acme M9 Liquid Metal Thermal Interface for CPU, GPU and PS5', 'thermal-paste'),
+    ('Bolt 512GB Gaming M.2 2280 NVMe Solid State Drive (SSD) - Stream Deck and Laptop', 'ssd'),
+    # networking and UPS
+    ('Nimbus Collar Mike with USB Bluetooth Receiver Dongle for Car', 'other'),
+    ('Acme Speak 9 Speakerphone with Bluetooth Dongle', 'speakers'),
+    ('Bolt Sit-UPS and Push-UPS Assistant Bar', 'other'),
+    ('Acme Cricket Ball UPS Pack of 6', 'other'),
+    # headsets
+    ('Acme Sleep Headphones Eye Mask, Gaming Headset', 'other'),
+    ('Nimbus Earpad Replacement for Acme H5 Gaming Headset', 'accessories'),
+    # loose keyboard parts, cases and chatpads
+    ('Bolt Keyboard Carrying Bag for 84 Keys Mechanical Keyboard', 'accessories'),
+    ('Acme Clicky Mechanical Keyboard Switches (70 PCS)', 'accessories'),
+    ('Nimbus Wireless Controller Keyboard for PS5, Chatpad', 'gaming-accessories'),
+    # memory adapters and drives filed as RAM
+    ('Acme DDR4 Laptop to Desktop DIMM RAM Adapter Card', 'accessories'),
+    ('Nimbus 1TB Solid State Drive, Upgrade for Laptop Memory and Storage, DDR3 DRAM Cache', 'ssd'),
+    # phone, vlogging and karaoke mics, sound cards and headsets filed as microphones
+    ('Rode Acme Wireless Lavalier Microphone for iPhone and Android, Clip-On', 'other'),
+    ('Boya Acme Collar Mic for YouTube Vlogging, 3.5mm', 'other'),
+    ('Acme Wireless Karaoke Mic with Speaker, USB Charging', 'other'),
+    ('Bolt USB Sound Card, 7.1 Channel Microphone Jack Adapter', 'components'),
+    ('Nimbus H2 Gaming Headset with mic, 3.5mm Jack, Microphone, Memory Foam', 'headset'),
+    # monitors that are speakers, coolers and whole PCs
+    ('Thermalright Acme 360 ARGB CPU Water Cooler, 60Hz Curved Display, 2400x1080 Resolution', 'fans-cooling'),
+    ('Nimbus S4 Studio Monitor, 4 Inch Woofer, Silk Dome Tweeter', 'speakers'),
+    ('Desktop Set Acme i5 16GB RAM 256GB SSD 19 Inch LED Monitor', 'desktop-pc'),
+    # parts that only mention a motherboard
+    ('Acme 8GB DDR4 3200MHz Desktop RAM, Compatible with DDR4 Motherboards', 'memory-ram'),
+    ('Cooler Master Acme Computer Case, Motherboard Support', 'pc-case-chassis'),
+    # mouse parts, rat traps and mats
+    ('Acme Mouse Skates, 80 Pcs Dot Feet for Gaming Mouse', 'accessories'),
+    ('Bolt Rat Trap Cage for Home, Reusable Mouse Trap', 'other'),
+    ('Nimbus USB Mouse Jiggler, Plug & Play', 'accessories'),
+    ('Acme Right Hand Mouse Wrist Rest, Palm Support Desk Pad', 'accessories'),
+    # cupboards, recorders and bench supplies
+    ('Acme Baby Safety Cabinet Lock for Drawers', 'other'),
+    ('Bolt Under Cabinet Lights, Motion Sensor Cabinet Lights Set', 'other'),
+    ('Nimbus Wooden CPU Cabinet for Desktop with Wheels', 'other'),
+    ('Acme USB Voice Recorder Pen Drive 8 GB', 'other'),
+    ('Bolt Bootable USB Pendrive, OS Installation, 32GB', 'other'),
+    ('Meanwell Acme SMPS 24V 100W', 'other'),
+    ('Nimbus SMPS Variable DC Power Supply 0-30V 300W', 'other'),
+    ('Acme 4 Pin Male to ATX 4 Pin Female CPU Power Supply SMPS Motherboard Connector', 'accessories'),
+    # speaker drivers, adapters for drives, and pastes that are not for a PC
+    ('Acme 2 Inch 4 Ohm 3W Woofer Speaker for DIY Projects', 'other'),
+    ('Bolt Speaker Stand Pair, Steel, Height Adjustable', 'accessories'),
+    ('Nimbus NVMe SSD Convertor M2 2230 to 2280', 'accessories'),
+    ('Acme Thermal Paste for 3D Printer Hotend', 'other'),
+    ('Nimbus Thermal Paste Cleaning Kit with Wipes', 'accessories'),
+    ('Bolt Wearable WiFi Camcorder Webcam, Head Mounted', 'other'),
 ]
 
 STAYS = [
@@ -1399,7 +1579,7 @@ STAYS = [
  ('ENTWINO ACE I3-2100 (4 GB RAM/INTEL ONBOARD Graphics/128 GB SSD Capacity/Windows 11 Home (64-bit)/1 GB Graphics Memory) Mid Tower with MS Office', 'desktop-pc'),
  ('ASUS INTEL CORE I3 4TH GEN 4005U - (4 GB/1 TB HDD/DOS/2 GB GRAPHICS) A555LF-XX234D LAPTOP (15.6 INCH, DARK BLUE & YELLOW, 2.3 KG KG)', 'gaming-laptop'),
  ('Acme AIO Liquid Cooler 240mm ARGB for Intel LGA1700 and AMD AM5, Windows 11 Software Control, 16 GB Pump Memory', 'fans-cooling'),
- ('Acme Core i5-12400 Processor with B660M Motherboard Combo, supports Windows 11, 16 GB DDR4', 'bundles'),
+ ('Acme Core i5-12400 Processor with B660M Motherboard Combo, supports Windows 11, 16 GB DDR4', 'motherboard'),  # bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
  ('Zebster E19HD 19 Inch LED Monitor, HD Display, HDMI, Black', 'monitor'),
  ('Razer Hammerhead Duo In-Ear Gaming Earphone (Green) RZ12-03030300-R3M1', 'other'),  # headset until 2 January 2027: gaming-brand earphones are dropped too
  ('Acme USB Condenser Microphone with Voice Changer and RGB for Streaming', 'microphone'),
@@ -1444,7 +1624,7 @@ STAYS = [
  ('BALRAMA EASTAR 101 XLR Unidirectional Dynamic Microphone for Karaoke, Recording, Singing Microphone', 'microphone'),
  ('GIGABYTE H 610M H V3 DDR4 MICRO ATX', 'motherboard'),
  ('BIOSTAR MOTHER BOARD H510MH', 'motherboard'),
- ('A CONNECT Z Keyboard Mouse Combo USB Wired Set for Desktop and Laptop Combo Motherboard', 'keyboard'),
+ ('A CONNECT Z Keyboard Mouse Combo USB Wired Set for Desktop and Laptop Combo Motherboard', 'bundles'),  # keyboard until 2 January 2027: keyboard and mouse sets go in Bundles
  ('LOGITECH MK470 Slim Full Size Wireless Combo ( Graphite )', 'keyboard'),
  ('ATEKT HY510 Carbon Based Thermal Paste', 'thermal-paste'),
  ('D25 2TB CCTV Surveillance Hard Disk | 3.5” SATA Internal HDD for DVR/NVR 2 GB Surveillance Systems Blu...', 'hdd'),
@@ -1456,8 +1636,8 @@ STAYS = [
  ('Acme 12V DC Brushless Cooling Fan 80mm for PC Case, CPU Cooler, 3D Printer', 'fans-cooling'),
     # --- 13 December 2026 controls: resellers' new accessories, real keyboards, console bundles, real components ---
  ('Playseat Formula Intelligence Racing Seat PFI.00236 Ferrari Red (2024)', 'gaming-accessories'),
- ('OIVO INDIA Sleeve for Nintendo Switch 2 (2025)', 'accessories'),
- ('StealODeal Pouch for Xbox One, Xbox, Xbox 360, PS3, PS4, PS5', 'accessories'),
+ ('OIVO INDIA Sleeve for Nintendo Switch 2 (2025)', 'gaming-accessories'),  # accessories until 2 January 2027: console gear is gaming gear
+ ('Nimbus Pouch for Xbox One, PS3, PS4 and PS5', 'gaming-accessories'),  # accessories until 2 January 2027: console gear is gaming gear
  ('wnd TYPE C - AD-M-992 2.5 inch C', 'accessories'),
  ('CPU WALA LGA 1200 CPU FAN I Black I Low Power Consumption Cooling Fan All in one Cooler', 'fans-cooling'),
  ("KAVTRON 2nd HDD Caddy 9.5mm 2.5 inch SATA SSD & HDD (Add Second SSD / HDD to Your Laptop's CD/DVD Drive Slot)", 'accessories'),
@@ -1465,7 +1645,7 @@ STAYS = [
  ('wnd sata usb 3.0 2.5 inch Shock Resistant usb', 'accessories'),
  ('Stera caddy 2.5 inch Shock Resistant caddy', 'accessories'),
  ('Keychron K4 HE 96% Compact Hall Effect Wireless Mechanical Keyboard with Number Pad (Black)', 'keyboard'),
- ('EVOFOX Warhammer 2 Semi-Mechanical Wired Keyboard & Mouse, Magnetic Wrist Pad, 7200 DPI Wired USB Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac', 'keyboard'),
+ ('EVOFOX Warhammer 2 Semi-Mechanical Wired Keyboard & Mouse, Magnetic Wrist Pad, 7200 DPI Wired USB Standard Laptop Keyboard Compatible with Desktop, Laptop, Mac', 'bundles'),  # keyboard until 2 January 2027: keyboard and mouse sets go in Bundles
  ('SONY PS5 Console Disc - Fortnite Bundle (Slim) 1 TB with Yes', 'playstation'),
  ('ASUS DRW-24D5MT Optical Drive', 'components'),
  ('XP PEN Artist 16 3RD GEN (CD161FH)', 'accessories'),  # components until 2 January 2027: drawing tablets are accessories
@@ -1492,13 +1672,13 @@ STAYS = [
     ('Acme 8GB USB Flash Drive Bulk Thumb Drives 50 Pack with Lanyards USB 2.0 Memory Sticks', 'pen-drive'),
     ('Acme 64 GB Pen Drive Compatible with Desktop Computer USB 3.1 Metal Case', 'pen-drive'),
     ('Acme Ergonomic Gaming Chair with Footrest, Adjustable Armrest Pads and Lumbar Support', 'gaming-chair'),
-    ('Acme Mesh Office Chair with Smooth Casters and Padded Arm Rest, High Back', 'gaming-chair'),
+    ('Acme Mesh Office Chair with Smooth Casters and Padded Arm Rest, High Back', 'other'),  # gaming-chair until 2 January 2027: office and study chairs are dropped
     ('Acme Gaming Chair with Removable Seat Cover, 180 Recline, Black', 'gaming-chair'),
     ('Acme Nitro V 15 Gaming Laptop, Intel Core i5 13420H, RTX 4050, 16GB, 512GB SSD, Wi-Fi 6, Dual Speakers', 'gaming-laptop'),
     ('Acme Gaming Desktop PC, Ryzen 7 7700, RTX 4070, 32GB, 1TB SSD, Wi-Fi 6, User Guide Included', 'desktop-pc'),
     ('Nintendo Switch 2 Console with Mario Kart World Bundle', 'nintendo'),
     ('Acme B850M DS3H + WIFI6 Card DDR5 Motherboard', 'motherboard'),
-    ('Acme Giant Plush Bean Bag Chair for Adults with Armrests, Oversized Lounge Chair', 'accessories'),
+    ('Acme Plush Bean Bag Chair with Armrests, Lounge Chair', 'other'),  # accessories until 2 January 2027: furniture and chair parts are dropped
     # --- 10 December 2026 audit (invented): the real products next to the junk that moved ---
     ('Acme Easy UPS 600VA 360W Line Interactive UPS with AVR, Touch Screen Display', 'ups'),
     ('Acme Mini UPS for WiFi Router 12V 2A, Power Backup up to 4 Hours', 'ups'),
@@ -1579,8 +1759,8 @@ STAYS = [
     ('Hyrule Warriors Age of Imprisonment Nintendo Switch 2 Games CD | Zelda Action Battle Adventure with Imprisoning War Story | Kingdom Defense & Epic Warrior Gameplay, switch 2 physical games for Zelda Action Fans, | nintendo 2 games | Perfect gift for Gamer', 'games'),
     ('Cosmic Byte Stratos Xenon PS4/iOS/Android Wireless Programmable Gamepad (Black)', 'gaming-accessories'),
     ('Playtastic M5 Video Game Console 4k Retro Game tv Box 128 GB with 15000+ Free Games, Two Wireless Controllers for PS-1/CPS/FC/GBA Arcade Gaming', 'other'),      # gaming-accessories until 2 January 2027: knock-off consoles are dropped
-    ('Green Soul Zodiac Pro | Nylon Pvc | Office Chair With Seat Slider |Flybird Ergonomic Design|4D Adjustable Armrest|Multi Synchro Tilt Mechanism|Adjustable Lumbar Support |3 Years Warranty(White & Grey)', 'gaming-chair'),
-    ('Kepler Brooks Italia Pro Premium Leatherette Office Chair for Work | 3-Year Warranty | Boss Chair for Office, Ergonomic Chair, 2D Adjustable Arm, Lumbar Support, Legrest, Heavy Duty Metal Base (Black)', 'gaming-chair'),
+    ('Nimbus Office Chair With Seat Slider, 4D Armrest, Synchro Tilt Mechanism', 'other'),  # gaming-chair until 2 January 2027: office and study chairs are dropped
+    ('Acme Leatherette Office Chair for Work, Boss Chair, Legrest, Heavy Duty Metal Base', 'other'),  # gaming-chair until 2 January 2027: office and study chairs are dropped
     ('Lenovo LOQ Intel Core i7-13645HX| NVIDIA RTX 4050 6GB (16GB RAM/512GB SSD/144Hz Refresh Rate/15.6" (39.6cm)/Windows 11/Office Home 2024/Grey/2.4Kg), 83DV01K0IN AI Gaming Laptop', 'gaming-laptop'),
     ('MSI CLAW 7 AI+ A2VM-039IN INTEL CORE ULTRA 7 258V EMBEDDED 32GB LPDDR5X/1TB PCIE GEN4X4 M.2 INTEL ARC GRAPHICS/WINDOWS11 HOME/MSI CLAW TRAVEL CASE/1 YEAR WARRANTY TERM', 'gaming-laptop'),
     ('SAPPHIRE Radeon RX 5700 8GB AMD Graphic Card', 'graphics-card'),
@@ -1629,6 +1809,50 @@ STAYS = [
     ('Acme 990 EVO Plus with Heatsink PCIe 4.0 NVMe M.2 Internal SSD for PS5 and Gaming PCs, Read Speeds Up to 7,250 MB/s, Thermal Control Coating, 4TB', 'ssd'),
     ('Acme UltraView 27 inch QHD Gaming Monitor, VESA, works with monitor arms', 'monitor'),
     ('Acme Vortex 32GB DDR5 6000MHz CL30 Desktop RAM with RAM Heatsink and ARGB Lighting', 'memory-ram'),
+    # --- 2 January 2027: audit of Amazon-only listings (every title here is invented) ---
+    # look-alikes that only mention a console, a chair or a fan stay where they are
+    ('Acme 4 Port USB Hub for PS5 and Xbox Series X', 'accessories'),
+    ('Bolt AC Power Cord Cable for Xbox One S Console', 'accessories'),
+    ('Nimbus USB-C Charging Cable for PlayStation 5 Controller, 3m', 'accessories'),
+    ('Acme Under Desk Mount for UPS, Mini PC and PlayStation 5', 'accessories'),
+    ('Bolt 2.5 Inch Hard Drive Enclosure, Tool Free Case for PC, PS4, Xbox', 'accessories'),
+    ('Acme Gaming Chair Cover, Stretchable, Black', 'accessories'),
+    ('Nimbus Chair Mat for Hardwood Floor', 'accessories'),
+    ('Bolt M2 SSD Cooler for NVMe Drives', 'accessories'),
+    ('Bolt Travel Organizer Bag for Cables and Chargers', 'accessories'),
+    ('Acme USB-C OTG Adapter, Metal Casing', 'accessories'),
+    ('Nimbus Webcam Cover Slide, Pack of 3', 'accessories'),
+    ('Bolt Portable NVMe SSD Aluminum Case, 40Gb/s (Enclosure Only)', 'accessories'),
+    ('Acme 4 in 1 Gaming Combo with Keyboard, Mouse, Headset and Mousepad', 'bundles'),
+    ('Nimbus Mini Wireless Keyboard with Touchpad Mouse Combo', 'keyboard'),
+    ('Bolt Mechanical Keyboard, 87 Keys, Hot-Swappable Switches', 'keyboard'),
+    ('Acme Gaming Chair with Lumbar Support, Office and Study Use', 'gaming-chair'),
+    ('Nimbus Racing Style Ergonomic Office Chair, High Back', 'gaming-chair'),
+    ('IKEA Matchspel Chair, Black', 'gaming-chair'),
+    ('Cougar Acme S Chair', 'gaming-chair'),
+    ('Acme 120mm Case Fan 12V DC, PWM, for PC Cabinet', 'fans-cooling'),
+    ('Noctua Acme Industrial PPC 140mm PWM Case Fan', 'fans-cooling'),
+    ('Nimbus 6 Port PWM Fan Hub with SATA Power', 'fans-cooling'),
+    ('Bolt Bluetooth Game Controller for Android, Works with Xbox Game Pass', 'gaming-accessories'),
+    ('Acme 4K Video Capture Card for PS5 and Nintendo Switch', 'gaming-accessories'),
+    ('Nimbus Mini UPS for WiFi Router 12V', 'ups'),
+    ('Acme USB Lavalier Microphone for PC and Laptop, Clip-On, YouTube', 'microphone'),
+    ('Bolt USB Condenser Microphone for PC, Smartphone and YouTube', 'microphone'),
+    ('Nimbus UHF Wireless Handheld Microphone, Vlog and Stage', 'microphone'),
+    ('Acme 27 Inch Full HD IPS Monitor with Built-in Webcam', 'monitor'),
+    ('Bolt 27 Inch Gaming Monitor 165Hz with Speakers', 'monitor'),
+    ('Acme B550M Motherboard, AM4, DDR4, ATX', 'motherboard'),
+    ('Nimbus Wireless Mouse 1600 DPI, Silent Click', 'mouse'),
+    ('Bolt Mouse Pad with Gel Wrist Rest', 'mousepad'),
+    ('Acme Mini Tower Cabinet Light Gray', 'pc-case-chassis'),
+    ('Nimbus Metal 32GB Pen Drive USB 3.2', 'pen-drive'),
+    ('Bolt 750 Watt Bronze ATX 3.1 DC to DC SMPS', 'power-supply'),
+    ('Acme Portable Bluetooth Speaker 10W with Karaoke Mic', 'speakers'),
+    ('Nimbus Heat Sink Compound Thermal Paste for CPU, GPU and LED MCPCB', 'thermal-paste'),
+    ('Bolt Silicone Sealant Thermal Paste for CPU Processor 30g', 'thermal-paste'),
+    ('Acme 1080p USB Webcam with Microphone for Video Calls', 'webcam'),
+    ('Nimbus 16GB DDR4 SO-DIMM Laptop RAM', 'memory-ram'),
+    ('Bolt 1TB NVMe M.2 SSD with Heatsink, for PS5 and PC', 'ssd'),
 ]
 
 

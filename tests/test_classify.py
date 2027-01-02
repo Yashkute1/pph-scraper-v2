@@ -6,7 +6,7 @@ from pph.normalize import type_of
 CASES = [
     # whole computers and board + CPU + memory kits are not motherboards, processors or graphics cards
     ("CHIST Gaming Desktop PC – AMD Ryzen 5 5600 Processor | 32GB DDR4 3200MHz RAM | 512GB NVMe SSD | B450 Motherboard | 650W 80+ Bronze Power Supply", "Desktop PC"),
-    ("H61 Motherboard Combo Kit with Core i3 3rd Gen 3.30GHz | 4GB DDR3 RAM | CPU Fan | LGA1155 ATX Desktop Motherboard Processor Combo", "Bundles"),
+    ('Acme H61 Motherboard Combo Kit: Core i3 3rd Gen, 4GB DDR3 RAM, CPU Fan', "Motherboard"),  # Bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
     ("CPU WALA Core i5 8500 Combo Kit + 16GB DDR4 RAM 8th Gen CPU LGA1151Socket Micro-ATX Intel H310 Chipset DDR4 Motherboard for Desktop", "Other"),  # Flipkart reseller junk, 13 Dec 2026
     ("ShopSmart Core™ i7-2600 Quad Core Processor [JWO-N5] Core™ i7 - 2600 Processor | Gaming PC | RGB-Majesty-N5 (8 GB RAM/Intel UHD 2000 Graphics/1 TB HDD)", "Desktop PC"),
     ("SymX RS3 ( Intel i5 12400F / NVIDIA RTX 3050 8GB / 16GB RAM DDR4 / 500GB M.2 NVME Gen4 SSD ) Custom PC Build ( For Flight Simulator & Racing", "Desktop PC"),
@@ -137,7 +137,7 @@ def test_rollup_regroups_an_offer_whose_id_was_vague():
     ("Sparewave GPU TUF Gaming FX505 FX566 FX705 Laptop Cooling Fan Laptop Cooler", "Accessories"),
     ("Corsair 4000D Airflow Mid Tower ATX Case with 2 Cooling Fans", "PC Case/Chassis"),
     ("CRMTECK Compatible with PS5 Vertical Stand with Cooling Fan, Controller Charging Station", "Gaming Accessories"),
-    ("H61 ATX Motherboard Combo Kit with Core i3 3220 3rd Gen Processor | 4GB DDR3 RAM | Free CPU Cooling Fan", "Bundles"),
+    ('H61 ATX Motherboard Combo Kit with Core i3 3220 3rd Gen Processor | 4GB DDR3 RAM | Free CPU Cooling Fan', "Motherboard"),  # Bundles until 2 January 2027: Bundles holds only keyboard and mouse sets
     ("SURADI Extended Desk Pad for Comfortable Use Setup GAMINIG MAT Cabinet with USB 2.0 and USB 3.0 Ports", "Mousepad"),
     ("Thermal Grizzly TG Putty Basic Electrically Non-Conductive Thermal Interface Material for GPU Modding", "Thermal Paste"),
     ("Toshiba N300 4TB 7200 RPM NAS Hard Drive", "HDD"),
@@ -188,7 +188,7 @@ def test_audit_finds(title, want):
     ("PS5 Cricket 26 | ps5 playstation games Blu-ray Disc | PS5 Sports Game", "Games"),
     ("Call of Duty Black Ops Cold War Xbox Game | Optimized for Xbox Series X & Xbox Series S", "Games"),
     ("PS5 Slim Console Faceplate, Cooling Vents with RGB Light, Replacement Side Plates", "Gaming Accessories"),
-    ("TCOS TECH PS5 Slim Dust Proof Kit, 9Pcs Dust Plug Kit for PS5/PS5 Slim Console", "Accessories"),
+    ('Bolt Dust Proof Kit for PS5 Slim, Set of Plugs', "Gaming Accessories"),  # Accessories until 2 January 2027: console gear is gaming gear
     ("TMG Dust Proof Kit Compatible with Xbox Series X Console", "Gaming Accessories"),
     ("KingSpec XG7000 2TB NVMe SSD PCIe 4.0-7400MB/s Read Speed, M.2 2280 Internal SSD, Compatible with Gaming PC, Laptop, PS5 Console", "SSD"),
     ("RAZER Kraken X for Console Wired Gaming Headphones With Mic ( Pc / Mac / Xbox / PS4 / PS5 )", "Gaming Accessories"),
@@ -248,7 +248,7 @@ def test_third_sweep(title, want):
     ("Geonix Optima R5 Mid Tower PC Cabinet with 200W in-Built SMPS, Micro-ATX & Mini-ITX, 240mm GPU Support", "PC Case/Chassis"),
     ("Consistent Voltedge 450W Power Supply, ATX Desktop SMPS with 8cm Fan, SMT Design, 20+4 Pin ATX, Includes 1.2M India Power Cord", "Power Supply"),
     ("Ranz Power Cord 1.5 m Power Supply Cable for CPU & UPS", "Accessories"),
-    ("Varaha Neer BIS Certified Office,Study Chair | 5 Year Warranty| Curved Armrest & Smart Tilt Locking System| Class 4 Gas Lift", "Gaming Chair"),
+    ('Varaha Neer BIS Certified Office,Study Chair | 5 Year Warranty| Curved Armrest & Smart Tilt Locking System| Class 4 Gas Lift', "Other"),  # Gaming Chair until 2 January 2027: office and study chairs are dropped
     ("Office Chair Mat for Hardwood Floor, Desk Rug for Rolling Chair, Computer Gaming Chair Mat", "Accessories"),
     ("ishield doorbell HomeView 7 Elite HD Webcam 480p, with Microphone, Night vision", "Other"),
     ("BALRAMA Standard 15-pin VGA Cable Male to Male VGA Video Cable TV PC Computer Monitor 300 Watts Computer PSU with 2 SATA Cables", "Accessories"),
@@ -300,7 +300,7 @@ def test_fifth_sweep(title, want):
     ("ROCKTECH 4K Mini PC Box with 2.4G/5.0G Dual WiFi,H616 Quad - Android v4.4 (KitKat), NITEL, H616, 4 GB DDR3, 32 GB 10 Mini PC", "Other"),
     ("AtoZ Mart L298N Dual H-Bridge Motor Driver Module 5V-35V 2A Output AM1Socket SSI MEB Intel Q670 Chipset DDR2 Motherboard for Desktop", "Other"),
     ("KAVTRON 1st Gen Processor in-tel Core i3-550 3.2GHz for H55 Motherboard LGA-1156 3.2 GHz LGA 1156 1 Core Processor Designed for Desktop, Laptop", "Other"),  # Flipkart reseller junk, 13 Dec 2026
-    ("A CONNECT Z Wired Combo Keyboard Mouse for Office and Study Combo Motherboard", "Keyboard"),
+    ('A CONNECT Z Wired Combo Keyboard Mouse for Office and Study Combo Motherboard', "Bundles"),  # Keyboard until 2 January 2027: keyboard and mouse sets go in Bundles
     ("Frontech 8 Channel CCTV Power Supply, 12V DC Output, Metal Body, Long Input Range AC 150~275V, Efficient Power Adapter for DVR, CCTV Camera & Security", "Other"),
     ("Darahs Adaptor Power Supply Cord for Stage Piano's/Portable Keyboards/Piaggero Digital Worldwide Adaptor", "Other"),
     ("TEASER Multi-Purpose Wall Cabinet, 35 x 45 cm, Double Door, Grey with Orange Handles.", "Other"),

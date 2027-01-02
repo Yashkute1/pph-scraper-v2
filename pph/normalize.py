@@ -215,6 +215,351 @@ _MIC_PC = re.compile(r"\bxlr\b|condenser|\bhandheld\b|\bsinging\b|\bstudio\b|\bs
                      r"|\bheadworn\b|\bconference\b", A)
 
 
+# --- 2 January 2027: audit of Amazon-only listings ---
+# 12,119 listings that only Amazon sells were read one by one; 1,248 were in the wrong category. These rules run last, each
+# one guarded by the category the listing was wrongly given, so they cannot touch a listing filed anywhere else.
+_CONSOLE = (r"\bps ?-?[345]\b|\bplay ?[-/]?station ?\d?\b|\bdual ?sense\b|\bdual ?shock\b|\bx-? ?box\b|\bbox series [sx]\b|\bnin-?tendo\b"
+            r"|\bswitch (2|lite|oled)\b|\bsteam ?deck\b|\brog (xbox )?ally\b|\bjoy-?cons?\b|\blegion go\b")
+_CONSOLE_GEAR = (r"\bstands?\b|\bdock(s|ing)?\b|\bcharging (station|base)\b|\bcase\b|\bcover\b|\bdust\b|\bskins?\b|\bstickers?\b|\b(face ?|cover |side )plates?\b"
+                 r"|\bmounts?\b|\bthumb|\bgrips?\b|\bcard holder\b|\bbag\b|\bbackpack\b|\bpouch\b|\bsleeve\b|\bholder\b|\btower\b|\bcooling fan\b"
+                 r"|\breplacement\b|\bshell\b|\borgani[sz]er\b|\bstorage\b|\bstrap\b|\bprotector\b|\bhook\b|\bkit\b|\brack\b|\bbracket\b")
+# things that only mention a console among what they work with: cables, hubs, chargers, drive enclosures, mounts for a mini PC
+_CONSOLE_PLAIN = (r"\bhubs?\b|\benclosure\b|\bhard (drive|disk)\b|\b(hdmi|vga|power|charging|usb|optical|aux|extension|type[- ]?c)( \S+){0,2} (cables?|cord)\b"
+                  r"|\bextender\b|\bscrewdriver\b|\bmini pc\b|\bnas\b|tv-out|\badapter\b|\bcharger\b")
+# a chair stays when it says it is for gaming, or comes from a brand or line that sells only gaming chairs
+_CHAIR_GAMING = (r"\bgam(e|es|er|ers)\b|gaming|\brac(e|er|ing)\b|\be-?sports?\b|\bsimulator\b|\bcockpit\b|\bplayseat\b|\bmatchspel\b|\bcougar\b|\bcybeart\b"
+                 r"|\bdxracer\b|\bsecret ?lab\b")
+_PHONE_USE = (r"\bandroid\b|\biphone\b|\bios\b|\bsmart ?phones?\b|\bmobile phones?\b|\bfor mobile\b|\byoutube, mobile\b|\bvlog\w*|\byoutubers\b|\bvideo recording\b"
+              r"|\bfor youtube\b")
+# a wired USB clip mic for a computer, a stage mic and a desk mic stay, whatever phones they also work with
+_MIC_KEEP = (r"\bxlr\b|\bhandheld\b|\buhf\b|\bboom arm\b|\bsinging\b(?! youtube)|\busb (a )?(lavalier|lapel|microphone|computer|condenser)\b|\bcomputers?\b"
+             r"|\brgb\b|\bspeakers?\b|\bgaming\b|\bdongle\b|\bpc (and|&) mac\b|\bcompatible with pc\b")
+
+
+def _amazon_audit(cat, low):
+    """The right category for a listing the Amazon-only audit found in the wrong one, or None to leave it where it is."""
+    low = low.replace("\ufffd", " ")        # a few titles carry a broken character at the start
+    head = low[:70]
+    if cat == "Accessories":
+        # furniture, gym gear, seat cushions, phone tripods, cameras and earphones are not PC accessories
+        if _s(r"\bbean ?bag\b|\bpush[- ]?up (bars?|board|stand)\b|^.{0,30}\bfoot ?rest\b|\bsecurity camera\b|\b(coccyx|tailbone)\b|\bcollar clip mic\b"
+              r"|\boffice chair (seat )?(cover|wheels|casters?|cushion)\b|\bseat cushion for office\b|\bgas lift cylinder\b"
+              r"|\b(l[- ]shaped computer desk|gaming table|home/office desk)\b|\btripod stand with mobile phone\b", head):
+            return "Other"
+        if _s(r"\bearphones\b|\brevolving chair\b", low) \
+                and not _s(r"\bcase\b|pouch|cover|adapter|splitter|holder|hook|\bmat\b|\bcable\b.{0,30}\bfor\b|\bstand\b.{0,40}\bear", head):
+            return "Other"
+        # gear for a console or its controllers, but not a cable, hub or charger that only works with one
+        if not _s(r"\bcharger cable\b", low):
+            if _s(_CONSOLE, low) and ((_s(_CONSOLE_GEAR, low) and not _s(_CONSOLE_PLAIN, low[:100]))
+                                      or _s(r"\b(vertical|horizontal|side|desk) stand\b|\bcover plates\b|\bdock station\b|\bcontroller charg(er|ing)\b"
+                                            r"|\bcharging port\b.{0,20}\bsocket\b|\bhdd caddy case\b", low[:110])):
+                return "Gaming Accessories"
+            # controller stands, gaming arm sleeves and sim-racing seats name no console
+            if _s(r"\bcontroller (& |and )?(headset )?(holder )?stand\b|\bcontroller and headset holder\b|\bgaming (arm )?sleeves?\b"
+                  r"|\bracing seat\b.{0,60}\bsimulator\b|\bdust cover\b.{0,40}\bfor console\b|\bp5 mount\b", low):
+                return "Gaming Accessories"
+        # real parts and peripherals whose titles mention a case, a stand, a cover or a heatsink
+        if _s(r"\b(usb|external)\b.{0,20}\bsound card\b", low):
+            return "Components"
+        if _s(r"\b(ram|memory) (cooler|cooling|heat ?sink)\b", head):
+            return "Fans & Cooling"
+        if _s(r"\bflash drive\b|\bpen ?drive\b|\btype[- ]?c otg\b", head) and _s(r"\b\d+ ?gb\b", low) \
+                and not _s(r"adapter|reader|\bcase\b|enclosure|cable|\bhub\b", head):
+            return "Pen Drive"
+        if _s(r"\b(vocal|conference|usb lavalier) microphone\b|\bmicrophone (for )?(pc|computer)\b", head):
+            return "Microphone"
+        if _s(r"\bnetwork switch\b|\bto rj45 (gigabit )?(ethernet )?network adapter\b", low[:80]):
+            return "Networking"
+        if _s(r"\b(usb|streaming) webcam\b", low[:85]):
+            return "Webcam"
+        if _s(r"\bspeakerphone\b|\bstudio monitor speakers\b", head):
+            return "Speakers"
+        if _s(r"\bwireless gaming mouse with\b", head):
+            return "Mouse"
+        if _s(r"\bpc case,|\be-atx pc case\b|\bmini-itx pc gaming case\b", low):
+            return "PC Case/Chassis"
+        if _s(r"\b[bhxz]\d{3}m pro-vdh\b|\bcrosshair x\d{3}e?\b.{0,30}\bboard\b", head):
+            return "Motherboard"
+        if _s(r"\b\d+ ?va\b.{0,10}\bups battery backup\b", head):
+            return "UPS"
+        if _s(r"\bsmps \(\d+ ?w\b", head):
+            return "Power Supply"
+        if _s(r"\bportable nvme ssd\b", head) and not _s(r"\benclosure only\b", low):
+            return "SSD"
+        if _s(r"\bkids gaming chair\b", head):
+            return "Gaming Chair"
+    if cat == "Bundles":
+        # the owner keeps Bundles for keyboard and mouse sets; a board sold with its processor and RAM is a motherboard
+        if _s(r"\bmotherboard\b|\bmboard\b|\b(msi|gigabyte|asus|asrock) [abxhz]\d{3}", low) and not _s(r"\bkeyboard\b.{0,80}\bmouse\b", head):
+            return "Desktop PC" if _s(r"\bgraphics? card\b", low) else "Motherboard"
+        if _s(r"\bi[3579] \d+th gen desktop processor with\b", head):
+            return "Processor/CPU"
+        if _s(r"^\W*gaming mouse combo\b", low):
+            return "Mouse"
+        if _s(r"\bwi-?fi ?(\+|&|and) ?bluetooth\b.{0,8}\badapter\b", head):
+            return "Networking"     # "for keyboard, mouse, headset" is what it connects
+        if _s(r"\bmouse pad & keyboard cleaning kit\b", low):
+            return "Mousepad"
+    if cat == "Keyboard":
+        # stands, cases, loose switches, keycaps and O-rings for a keyboard
+        if _s(r"\bkeyboard (stand|case|carrying|switches \()|\bo-ring\b.{0,40}\bkeyboard\b|\bkey(set|cap)\b.{0,40}\b(keycaps|upgrade set)\b"
+              r"|\bcarrying case travel storage bag\b", low):
+            return "Accessories"
+        if _s(r"\bcontroller keyboard for\b|\bmini controller for xbox\b", low):
+            return "Gaming Accessories"     # a chatpad that clips to a console controller
+        # a keyboard sold with a mouse; a keyboard with its own touchpad or a converter for both is not a set
+        if _s(r"\bmouse\b(?! ?(pad|mat|control|function))", low) and _s(r"\bkeyboard\b|\bgaming combo\b", low) \
+                and _s(r"\bcombo\b|\bset\b|\bbundle\b|\bkeyboard (and|&|\+|with) .{0,40}\bmouse\b", low) \
+                and not _s(r"\btouchpad\b|\bmouse conver", low):
+            return "Bundles"
+    if cat == "Gaming Chair":
+        if _s(r"\bhaptic\b.{0,30}\bcushion\b", low):
+            return "Gaming Accessories"
+        # office, study, executive, visitor and floor chairs
+        if not _s(_CHAIR_GAMING, low):
+            return "Other"
+    if cat == "Components":
+        # beauty, furniture, cameras, lamps, glasses and books
+        if _s(r"\bhair clip\b|\bblotting paper\b|\bsunscreen\b|\bfurniture\b|\bcat scratcher\b|\b(computer|driving) glasses\b|\bcctv\b|\bdigital camera\b"
+              r"|\bdesk lamp\b|\brecliner\b|\bbackrest chair\b|\bclock insert\b|\bcollar mic\b|\bdocument tray\b|\bvirtual pet\b|\bmemoir\b"
+              r"|\(\d(st|nd|rd|th) edition\)|\([^)]*\b(technology|series|book \d+)\)\s*$", low):
+            return "Other"
+        if _s(r"\busb-stick\b|\bjump ?drive\b|\bphoto stick\b", low) and _s(r"\d ?gb\b", low):
+            return "Pen Drive"
+        if _s(_CONSOLE, low) and _s(r"\bskin\b|\bscreen protector\b", low) or _s(r"\bhori\b.{0,20}\bwheel\b", low):
+            return "Gaming Accessories"
+        if _s(r"\bswitch \(code in box\)", low):
+            return "Games"
+        if _s(r"^\W*mother board\b", low):
+            return "Motherboard"
+        if _s(r"^\W*obsbot (tiny|meet)\b", low):
+            return "Webcam"
+        if _s(r"^\W*alfa network awus", low):
+            return "Networking"
+    if cat == "Desktop PC":
+        # a board and processor kit for a desktop is not a desktop
+        if _s(r"\bmotherboard (\+|combo)|\bwith [a-z]\d{2,3} motherboard\b", low) and not _s(r"monitor|cabinet|tower|windows 1\d pro", low):
+            return "Motherboard"
+        if _s(r"\bultrastar\b|\binternal hard drive\b", low):
+            return "HDD"
+        if _s(r"\bsata power cable\b", head):
+            return "Accessories"
+        if _s(r"\bconference system camera\b", head):
+            return "Webcam"
+        if _s(r"\bl-shaped desk\b", head):
+            return "Other"
+        if _s(r"\bdesktop processor \|.*\btray\b", low):
+            return "Processor/CPU"
+    if cat == "Fans & Cooling":
+        if _s(_CONSOLE, low) and _s(r"\b(vertical|charging) stand\b", low):
+            return "Gaming Accessories"
+        # a PC fan runs on 12 V or 5 V: mains, duct, cabin, engine and industrial fans are not for a PC. Noctua's 12 V "Industrial PPC" is.
+        if _s(r"\b(220|230|240) ?v(olts?)?\b|\b220/240vac\b|\bduct ventilation\b|\bexhaust/ventilation\b|\bventilation fan\b|\bcabin fan\b|\bmini fan\b"
+              r"|\bengine cooling\b|\bfan blade\b|\bindustrial\b(?! ppc)|\brexnord\b", low) \
+                and not _s(r"\b(5|12) ?v\b|\bpower supply\b|\bcpu cooler\b", low):
+            return "Other"
+        # cards, chips, cases and a drive that only mention their fans or cooling
+        if _s(r"\brtx\W{0,3} ?\d{4}\b|\bgt ?\d{3}\b", head) and _s(r"\d ?gb|\dgd[345]", head):
+            return "Graphics Card"
+        if _s(r"\bcore i[3579][- ]\d{4}\w?\b.{0,40}\bwith (cpu|cooling) fan\b", low):
+            return "Processor/CPU"
+        if _s(r"\brack network cabinet\b", head):
+            return "Networking"
+        if _s(r"\batx pc cabinet\b|\bview \d+ tg\b|\btempered glass, water cooling support\b", low):
+            return "PC Case/Chassis"
+        if _s(r"\b\d+ ?tb m\.2\b.{0,30}\bssd\b", low):
+            return "SSD"
+        if _s(r"^\W*desktop pc power supply unit\b", low):
+            return "Power Supply"
+    if cat == "Games":
+        if _s(r"\binternal hdd\b|\bhard disk drive\b", low):
+            return "HDD"        # a spare drive for an Xbox 360
+        if _s(r"\bwheel converter\b|\bps5 dualsense\b|\bfaceplates\b|\bsuitcase\b", low):
+            return "Gaming Accessories"
+        if _s(r"^\W*nintendo game & watch\b", low):
+            return "Nintendo"
+        if _s(r"\bdevice wall mount\b", low):
+            return "Accessories"
+    if cat == "Gaming Accessories":
+        # memberships and shop codes, not a controller that "works with Game Pass"
+        if _s(r"^.{0,15}\bgame pass\b|^.{0,15}\be-?shop\b|\bswitch online\b.{0,30}\bmembership\b", low):
+            return "Games"
+        if _s(r"\bliquid metal\b", head) and _s(r"thermal interface|w/m", low):
+            return "Thermal Paste"
+        if _s(r"\bm\.2\b.{0,40}\b(ssd|solid state drive)\b", low) and _s(r"\b\d+ ?[gt]b\b", head):
+            return "SSD"
+        if _s(r"\b(dynamic|podcast) microphone for\b", head):
+            return "Microphone"
+        if _s(r"^.{0,30}\bheadset with microphone\b", low):
+            return "Headset"
+        if _s(r"\bvideo game chairs\b", head):
+            return "Gaming Chair"
+        if _s(r"\bhdmi console\b|\bwith r36s gaming console\b|\bmang ?mi\b", low):
+            return "Other"      # knock-off consoles
+    if cat == "Networking":
+        if _s(r"\bcollar mike\b", low):
+            return "Other"
+        if _s(r"^\W*desktop computer\b", low):
+            return "Desktop PC"
+        if _s(r"\bspeakerphone\b", head):
+            return "Speakers"
+    # "UPS" inside another word: warm-ups, sit-ups, dress ups
+    if cat == "UPS" and _s(r"\b(warm|sit|push|touch|dress|hang|ball)[- ]ups\b|\bups wind ball\b|\babdominal\b|\bfurniture repair\b|\bled bulb with\b", low):
+        return "Other"
+    if cat == "Headset":
+        if _s(r"\bheadphones? eye mask\b|\benamel pin\b|^\W*user's guide\b", low):
+            return "Other"
+        if _s(r"\bear ?pads? replacement\b|\breplaces microphone\b|\bheadphone splitter\b", head):
+            return "Accessories"
+        if _s(r"\bhead strap\b.{0,40}\bcase\b|\bheadset & dual controller stand\b", head):
+            return "Gaming Accessories"
+        if _s(r"\bgraphics card gt", head):
+            return "Graphics Card"
+        if _s(r"\busb flash drive\b", head):
+            return "Pen Drive"
+        if _s(r"^\W*epos expand \d+t?\b|\blaptop speaker\b", head):
+            return "Speakers"
+        if _s(r"\b4k usb webcam\b", head):
+            return "Webcam"
+    if cat == "HDD" and _s(r"\bdesktop computer\b.{0,60}\bi[3579]\b", head):
+        return "Desktop PC"
+    if cat == "Graphics Card" and _s(r"^\W*gaming desktop pc\b|\bveriton desktop\b", head):
+        return "Desktop PC"
+    if cat == "Gaming Laptop" and _s(r"\bgpu video card\b", low):
+        return "Graphics Card"
+    if cat == "Memory/RAM":
+        # an adapter that puts laptop RAM in a desktop slot
+        if _s(r"\bto desktop\b.{0,40}\badapter\b|\bram adapter\b|\bmemory (ram )?converter\b|\badapter card\b", low):
+            return "Accessories"
+        if _s(r"\bsolid state drive\b|\binternal ssd\b", low):
+            return "SSD"
+        if _s(r"^\W*raspberry pi\b", low):
+            return "Components"
+        if _s(r"\bthin client\b", head):
+            return "Desktop PC"
+        if _s(r"^\W*graphics card\b|\btesla [a-z]\d+\b.{0,60}\bgraphic", low):
+            return "Graphics Card"
+        if _s(r"^\W*gigabyte h ?\d{3} ?m", low):
+            return "Motherboard"
+    if cat == "Microphone":
+        # karaoke mics with a speaker inside, and clip-on or wireless mics sold for phones and vlogging, real brands included
+        if _s(r"\bkaraoke\b", low) and _s(r"\bwith speaker\b", low):
+            return "Other"
+        if _s(r"\blavalier\b|\blapel\b|\bcollar\b|\bclip[- ]?on\b|\bclip mic\b|\btie mic|\bwireless (microphone|mic|mike|lavalier)\b", low) \
+                and _s(_PHONE_USE, low) and not _s(_MIC_KEEP, low):
+            return "Other"
+        # a mic for a camera, a CCTV recorder or a stage radio, and a telephone handset
+        if _s(r"\bon-camera\b.{0,30}\bwired\b|\bphone handset\b|\bseries recorders\b|\bvhf wireless mic\b", low):
+            return "Other"
+        if _s(r"\bpop filter by\b|\bmic replacement\b|\bphantom power supply for\b", head):
+            return "Accessories"
+        if _s(r"\busb (external )?sound card\b", low[:90]) and not _s(r"condenser|\b(mic|microphone)\b.{0,40}\bsound card\b", low):
+            return "Components"
+        if _s(r"\bgaming headset\b", low[:80]):
+            return "Headset"
+        if _s(r"\bprocessor desktop\b", head):
+            return "Desktop PC"
+        if _s(r"\bstreaming camera\b", low):
+            return "Webcam"
+    if cat == "Monitor":
+        # a cooler with a screen, studio monitors (speakers), whole PCs sold with a monitor, webcams "for a monitor"
+        if _s(r"\bcpu (water |aio )?cool(er|ing)\b|\bdesktop cooling system\b", low[:90]):
+            return "Fans & Cooling"
+        if _s(r"\bstudio monitors?\b.{0,60}\b(tweeter|woofer|class d)\b|\b(woofer|multimedia) monitors\b", low):
+            return "Speakers"
+        if _s(r"^\W*desktop set\b|\baio, intel\b", low):
+            return "Desktop PC"
+        if _s(r"^.{0,15}\bwebcam (computer )?camera\b|\bcamera for computer monitor\b", low):
+            return "Webcam"
+        if _s(r"\bportable gaming station\b", low):
+            return "Gaming Accessories"
+    if cat == "Motherboard":
+        # RAM, a case, a processor, a soundbar and a toy board that only mention a motherboard
+        if _s(r"\b\d+ ?gb ddr\d \d+ ?mhz desktop ram\b|\bdesktop gaming memory\b", low):
+            return "Memory/RAM"
+        if _s(r"\brc car\b", head):
+            return "Other"
+        if _s(r"\bcomputer case\b", head):
+            return "PC Case/Chassis"
+        if _s(r"^\W*core i[3579] \d+th generation processor,", low):
+            return "Processor/CPU"
+        if _s(r"\bsubwoofer\b", low):
+            return "Speakers"
+        if _s(r"^\W*laptop motherboard\b", low):
+            return "Accessories"
+    if cat == "Mouse":
+        if _s(r"\b(rat|rodent|mouse) trap\b|\blearner laptop\b", low):
+            return "Other"
+        if _s(r"\bmouse (micro switch|skates|feet|wrist rest|jiggler)\b|\bcase cover for\b", head):
+            return "Accessories"
+        if _s(r"\bcontroller compatible with ps5\b", head):
+            return "Gaming Accessories"
+    if cat == "Mousepad":
+        if _s(r"\bbattle mat\b", head):
+            return "Other"
+        if _s(r"\blaptop skin\b", head) or (_s(r"\bmouse wrist rest\b", head) and not _s(r"mouse ?pad", low)):
+            return "Accessories"
+    if cat == "PC Case/Chassis":
+        # "cabinet" the cupboard: locks, lights, desks and wooden stands
+        if _s(r"\b(child|baby) safety\b|\bcabinet lights\b|\bstudy desk\b|\bwooden cpu cabinet\b|\bstorage cabinet\b|\bcleaning brush\b", head):
+            return "Other"
+        if _s(r"\bblower fan system\b", head):
+            return "Fans & Cooling"
+        if _s(r"^.{0,12}\bmotherboard compatible with\b", low):
+            return "Motherboard"
+    if cat == "Pen Drive":
+        # voice recorders and spy cameras shaped like a pen drive, and sticks that sell an operating system
+        if _s(r"\bvoice recorder\b|\bmini camera\b|\bbootable\b", head):
+            return "Other"
+        if _s(r"\borgani[sz]er (case|bag)\b", head):
+            return "Accessories"
+    if cat == "Power Supply":
+        # bench, LED-strip, CCTV and industrial supplies do not fit a PC. "DC to DC SMPS" is a PC unit's design.
+        if _s(r"\bvac to\b|\bmean ?well\b|\bvariable dc\b|\bindustrial\b|(?<!to )\bdc smps power supply\b|\bsmps (adapter|module)\b|\bcp ?plus\b"
+              r"|\bstrip and module\b|\b(24|36|48) ?v \d+ ?a\b", low):
+            return "Other"
+        if _s(r"\btester?\b|\bmale to atx\b", low):
+            return "Accessories"
+    if cat == "Processor/CPU":
+        if _s(r"\brog xbox ally\b", head):
+            return "Desktop PC"     # a handheld gaming PC
+        if _s(r"\b[bxz]\d{3}-[a-z] gaming wifi\b|\bprocessor motherboard\b", low):
+            return "Motherboard"
+    if cat == "Speakers":
+        # bare drivers for DIY projects, car speakers and phone parts
+        if _s(r"\d ?(ohms?|\u03c9)(?![a-z])|\bcoaxial car speaker\b|\bwoofer\b.{0,12}\bcar speaker\b|\bspeaker mesh\b", low) \
+                and _s(r"\bdiy\b|\bpcs\b|\bwoofer\b|\binch\b|\bcar speaker\b|\bspeaker mesh\b|\brms\b", low):
+            return "Other"
+        if _s(r"\bspeaker stand\b|\bbanana(/speaker)? plugs\b|\bwireless usb extender\b", head):
+            return "Accessories"
+        if _s(r"\bcabinet cooling fan\b", head):
+            return "Fans & Cooling"
+        if _s(r"\bps4 controller\b", head):
+            return "Gaming Accessories"
+        if _s(r"^.{0,15}\bdynamic microphone\b", low):
+            return "Microphone"
+        if _s(r"\bvideo conferencing system\b|\bhd camera and speaker\b", head):
+            return "Webcam"
+    if cat == "SSD":
+        if _s(r"\bssd conver?tor\b|\bextended transfer\b|\bssd to m2\b|\bto pcie x16 adapter\b|\bmsata ssd card\b", low):
+            return "Accessories"
+        if _s(r"^\W*asus [vs]\d{3} ?\(", low):
+            return "Desktop PC"
+    if cat == "Thermal Paste":
+        # grease for 3D printers, plumbing, soldering and LED bulbs
+        if _s(r"\b3d printers?\b|\bbambu\b|\bsealant for plumbing\b|\bsoldering\b|\bmcpcb led\b", low):
+            return "Other"
+        if _s(r"\bpaste guard\b|\bremover kits?\b|\bcleaning kit\b", head):
+            return "Accessories"
+        if _s(r"\bcpu (cooling )?fan with\b", head):
+            return "Fans & Cooling"
+    # worn, body and home-security cameras are not webcams
+    if cat == "Webcam" and _s(r"\bcamcorder\b|\bbody cam\w*\b|\bwireless network camera\b|\bloop recording\b|\baction (built in )?camera\b", low):
+        return "Other"
+    return None
+
+
 def type_of(title):
     """The site category for a listing title, or "Other" when it is not a PC product."""
     cat = _rules_console(title, _type_of(title))
@@ -284,7 +629,7 @@ def type_of(title):
     # audio mixers and mic interfaces are streaming gear, not microphones or PC parts
     if cat in ("Microphone", "Components") and re.search(r"\b(audio|streaming|dsp|sound) (mixer|interface|matrix)\b|\bmic interface\b"
                                                          r"|^\W*elgato wave xlr\b", low) \
-            and not re.search(r"\b(microphone|mic) (kit|set|with)\b|condenser|karaoke", low):
+            and not re.search(r"\b(microphone|mic) (kit|set|with|for)\b|condenser|karaoke", low):
         return "Gaming Accessories"
     if cat == "Components":
         # software keys, furniture, classroom and signage screens, smart glasses and blank discs are not PC parts
@@ -321,6 +666,8 @@ def type_of(title):
     # A bare brand ("ZORBES", "Case Club") lands in the catch-all; it says nothing about what the product is.
     if cat == "Components" and len(re.findall(r"[a-z0-9]+", str(title).lower())) < 3:
         return "Other"
+    # --- 2 January 2027: audit of Amazon-only listings --- (rules in _amazon_audit, tests in tests/test_misfiled_categories.py)
+    cat = _amazon_audit(cat, low) or cat
     # books about computers are not computers
     if re.search(r"comprehensive guide|\bpaperback\b|\bhardcover\b|\bkindle edition\b|\bebook\b|\bhandbook\b", str(title), re.I):
         return "Other"
